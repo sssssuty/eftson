@@ -1,24 +1,14 @@
 {
-  "name": "eftson-design-system",
+  "name": "youlify-build",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build && node scripts/build-standalone.mjs",
-    "build:web": "vite build",
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build-standalone.mjs",
+    "build:web": "node scripts/build-standalone.mjs",
     "build:standalone": "node scripts/build-standalone.mjs",
-    "preview": "vite preview --host 0.0.0.0"
-  },
-  "dependencies": {
-    "antd": "6.7.0",
-    "dayjs": "^1.11.19",
-    "lucide-react": "^1.75.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^5.1.1",
-    "vite": "^7.2.2"
+    "preview": "node scripts/serve.mjs dist",
+    "test": "node --test"
   }
 }

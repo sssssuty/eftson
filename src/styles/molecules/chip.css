@@ -1,0 +1,27 @@
+/* Chips 97:824, 2603:347, 8172:8508 and 8299:7761. */
+.youlify-chip {
+  --chip-border: var(--youlify-gray-100);
+  --chip-hover-border: var(--youlify-blue-200);
+  --chip-hover: var(--youlify-blue-50);
+  --chip-selected: var(--youlify-blue-200);
+  --chip-selected-hover: var(--youlify-blue-300);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 16px; border: 0; border-radius: 1000px; white-space: nowrap;
+  background: var(--youlify-gray-0); color: var(--youlify-gray-900);
+  box-shadow: inset 0 0 0 1px var(--chip-border);
+  font: var(--youlify-type-label-medium-medium);
+}
+.youlify-chip.is-orange {
+  --chip-border: var(--youlify-orange-light2);
+  --chip-hover-border: var(--youlify-orange-light2);
+  --chip-hover: var(--youlify-orange-light);
+  --chip-selected: var(--youlify-orange-light2);
+  --chip-selected-hover: var(--youlify-orange-medium);
+}
+.youlify-chip.is-large { padding-inline: 24px; gap: 12px; font: var(--youlify-type-label-large-medium); }
+.youlify-chip.is-small { font: var(--youlify-type-label-small-medium); }
+.youlify-chip:hover:not(:disabled) { background: var(--chip-hover); box-shadow: inset 0 0 0 1px var(--chip-hover-border); }
+.youlify-chip:is([aria-pressed='true'], :active):not(:disabled) { background: var(--chip-selected); box-shadow: none; }
+.youlify-chip[aria-pressed='true']:hover:not(:active, :disabled) { box-shadow: inset 0 0 0 1px var(--chip-selected-hover); }
+.youlify-chip:disabled { color: var(--youlify-gray-500); box-shadow: inset 0 0 0 1px var(--youlify-gray-100); }
+.youlify-chip[aria-pressed='true']:disabled { background: var(--youlify-gray-100); }

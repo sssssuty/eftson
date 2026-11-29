@@ -1,0 +1,13 @@
+/* InputOuterContainer 2231:2999, Input 71:1495. */
+.native-control {
+  min-width: 0; min-height: 40px; padding: 0 var(--youlify-space-12);
+  color: var(--youlify-gray-900); background: var(--youlify-gray-0);
+  border: 1px solid var(--youlify-gray-100); border-radius: var(--youlify-corner-4);
+  font: var(--youlify-type-label-medium-medium);
+}
+textarea.native-control { padding-block: var(--youlify-space-8); }
+.native-control:hover:not(:disabled) { border-color: var(--youlify-gray-900); }
+.native-control:focus:not(:disabled) { border-color: var(--youlify-blue-600); box-shadow: 0 0 0 3px var(--youlify-blue-100); outline: none; }
+.native-control:disabled { background: var(--youlify-gray-50); color: var(--youlify-gray-500); }
+.native-control:user-invalid { border-color: var(--youlify-status-red-dark); }
+.native-control::placeholder { color: var(--youlify-gray-600); }

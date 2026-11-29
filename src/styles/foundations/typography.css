@@ -1,65 +1,55 @@
-/* Foundation: Typography — Elza type styles */
+/* Elza type styles shared by the reference samples and the application. */
 :root {
-  --eftson-font: Elza, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --eftson-weight-regular: 500;
-  --eftson-weight-medium: 500;
-  --eftson-weight-semibold: 600;
+  --youlify-font: Elza, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --youlify-weight-medium: 500;
+  --youlify-weight-semibold: 600;
+
+  --youlify-type-h1: var(--youlify-weight-semibold) 40px/48px var(--youlify-font);
+  --youlify-type-h2: var(--youlify-weight-semibold) 36px/44px var(--youlify-font);
+  --youlify-type-h3: var(--youlify-weight-semibold) 32px/40px var(--youlify-font);
+  --youlify-type-h4: var(--youlify-weight-semibold) 28px/36px var(--youlify-font);
+  --youlify-type-h5: var(--youlify-weight-semibold) 24px/32px var(--youlify-font);
+  --youlify-type-h6: var(--youlify-weight-semibold) 20px/24px var(--youlify-font);
+
+  --youlify-type-label-xlarge-semibold: var(--youlify-weight-semibold) 18px/24px var(--youlify-font);
+  --youlify-type-label-xlarge-medium: var(--youlify-weight-medium) 18px/24px var(--youlify-font);
+  --youlify-type-label-large-semibold: var(--youlify-weight-semibold) 16px/22px var(--youlify-font);
+  --youlify-type-label-large-medium: var(--youlify-weight-medium) 16px/22px var(--youlify-font);
+  --youlify-type-label-medium-semibold: var(--youlify-weight-semibold) 14px/20px var(--youlify-font);
+  --youlify-type-label-medium-medium: var(--youlify-weight-medium) 14px/20px var(--youlify-font);
+  --youlify-type-label-small-semibold: var(--youlify-weight-semibold) 12px/16px var(--youlify-font);
+  --youlify-type-label-small-medium: var(--youlify-weight-medium) 12px/16px var(--youlify-font);
+  --youlify-type-label-extra-small-semibold: var(--youlify-weight-semibold) 10px/12px var(--youlify-font);
+  --youlify-type-label-extra-small-medium: var(--youlify-weight-medium) 10px/12px var(--youlify-font);
+
+  --youlify-type-overline-medium: var(--youlify-weight-semibold) 14px/18px var(--youlify-font);
+  --youlify-type-overline-small: var(--youlify-type-label-small-semibold);
+  --youlify-type-overline-tracking: .08em;
+
+  font: var(--youlify-type-label-medium-medium);
 }
 
-.eftson-type-h1,
-.eftson-type-h2,
-.eftson-type-h3,
-.eftson-type-h4,
-.eftson-type-h5,
-.eftson-type-h6,
-.eftson-type-label-xlarge-semibold,
-.eftson-type-label-xlarge-medium,
-.eftson-type-label-large-semibold,
-.eftson-type-label-large-medium,
-.eftson-type-label-medium-semibold,
-.eftson-type-label-medium-medium,
-.eftson-type-label-small-semibold,
-.eftson-type-label-small-medium,
-.eftson-type-label-extra-small-semibold,
-.eftson-type-label-extra-small-medium,
-.eftson-type-paragraph-xlarge,
-.eftson-type-paragraph-large,
-.eftson-type-paragraph-medium,
-.eftson-type-paragraph-small,
-.eftson-type-overline-medium,
-.eftson-type-overline-small {
-  font-family: var(--eftson-font);
-  margin: 0;
-}
+:where(h1), .youlify-type-h1 { font: var(--youlify-type-h1); }
+:where(h2), .youlify-type-h2 { font: var(--youlify-type-h2); }
+:where(h3), .youlify-type-h3 { font: var(--youlify-type-h3); }
+:where(h4), .youlify-type-h4 { font: var(--youlify-type-h4); }
+:where(h5), .youlify-type-h5 { font: var(--youlify-type-h5); }
+:where(h6), .youlify-type-h6 { font: var(--youlify-type-h6); }
 
-.eftson-type-h1 { font-size: 40px; line-height: 48px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-h2 { font-size: 36px; line-height: 44px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-h3 { font-size: 32px; line-height: 40px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-h4 { font-size: 28px; line-height: 36px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-h5 { font-size: 24px; line-height: 32px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-h6 { font-size: 20px; line-height: 24px; font-weight: var(--eftson-weight-semibold); }
+.youlify-type-label-xlarge-semibold { font: var(--youlify-type-label-xlarge-semibold); }
+.youlify-type-label-xlarge-medium { font: var(--youlify-type-label-xlarge-medium); }
+.youlify-type-label-large-semibold { font: var(--youlify-type-label-large-semibold); }
+.youlify-type-label-large-medium { font: var(--youlify-type-label-large-medium); }
+:where(strong, b), .youlify-type-label-medium-semibold { font: var(--youlify-type-label-medium-semibold); }
+.youlify-type-label-medium-medium { font: var(--youlify-type-label-medium-medium); }
+.youlify-type-label-small-semibold { font: var(--youlify-type-label-small-semibold); }
+:where(small, code, kbd), .youlify-type-label-small-medium { font: var(--youlify-type-label-small-medium); }
+.youlify-type-label-extra-small-semibold { font: var(--youlify-type-label-extra-small-semibold); }
+.youlify-type-label-extra-small-medium { font: var(--youlify-type-label-extra-small-medium); }
 
-.eftson-type-label-xlarge-semibold { font-size: 18px; line-height: 28px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-label-xlarge-medium { font-size: 18px; line-height: 28px; font-weight: var(--eftson-weight-medium); }
-.eftson-type-label-large-semibold { font-size: 16px; line-height: 22px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-label-large-medium { font-size: 16px; line-height: 22px; font-weight: var(--eftson-weight-medium); }
-.eftson-type-label-medium-semibold { font-size: 14px; line-height: 18px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-label-medium-medium { font-size: 14px; line-height: 18px; font-weight: var(--eftson-weight-medium); }
-.eftson-type-label-small-semibold { font-size: 12px; line-height: 16px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-label-small-medium { font-size: 12px; line-height: 16px; font-weight: var(--eftson-weight-medium); }
-.eftson-type-label-extra-small-semibold { font-size: 10px; line-height: 12px; font-weight: var(--eftson-weight-semibold); }
-.eftson-type-label-extra-small-medium { font-size: 10px; line-height: 12px; font-weight: var(--eftson-weight-medium); }
-
-.eftson-type-paragraph-xlarge { font-size: 18px; line-height: 22px; font-weight: var(--eftson-weight-regular); }
-.eftson-type-paragraph-large { font-size: 16px; line-height: 20px; font-weight: var(--eftson-weight-regular); }
-.eftson-type-paragraph-medium { font-size: 14px; line-height: 18px; font-weight: var(--eftson-weight-regular); }
-.eftson-type-paragraph-small { font-size: 12px; line-height: 16px; font-weight: var(--eftson-weight-regular); }
-
-.eftson-type-overline-medium {
-  font-size: 14px; line-height: 18px; font-weight: var(--eftson-weight-semibold);
-  letter-spacing: .08em; text-transform: uppercase;
-}
-.eftson-type-overline-small {
-  font-size: 12px; line-height: 16px; font-weight: var(--eftson-weight-semibold);
-  letter-spacing: .08em; text-transform: uppercase;
+.youlify-type-overline-medium { font: var(--youlify-type-overline-medium); }
+.youlify-type-overline-small { font: var(--youlify-type-overline-small); }
+:is(.youlify-type-overline-medium, .youlify-type-overline-small) {
+  letter-spacing: var(--youlify-type-overline-tracking);
+  text-transform: uppercase;
 }

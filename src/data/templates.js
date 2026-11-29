@@ -1,16 +1,20 @@
-export const eftsonTemplates = [
+export const templates = [
   {
     id: 'clearinghouse',
     name: 'Clearinghouse Rejection',
-    category: 'Table',
-    description: 'Filter, assign, and resolve rejected claims in a dense operations workspace.',
-    tags: ['Table', 'Filters', 'Bulk actions'],
+    category: 'Record management',
+    description: 'Find rejected claims, inspect rejection reasons, and assign work from the queue.',
+  },
+  {
+    id: 'underpayments',
+    name: 'Underpaid Claims',
+    category: 'Workflow',
+    description: 'Compare payment shortfalls by payer and create appeal drafts for selected claims.',
   },
   {
     id: 'denial-insights',
     name: 'Denial Insights Copilot',
-    category: 'AI Copilot',
-    description: 'Explore denial trends, inspect chart data, and continue the analysis in a conversational workspace.',
-    tags: ['Dashboard', 'AI Copilot', 'Analytics'],
+    category: 'Analytics',
+    description: 'Review a six-month denial trend, then use a sample follow-up to explore the selected month.',
   },
 ];

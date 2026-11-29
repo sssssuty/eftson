@@ -1,59 +1,19 @@
-# Eftson Design System
+# Youlify Build
 
-An open-source design library site with light documentation chrome, hash routes, and healthcare-ready tokens (indigo `#2D40CB`, Elza, `controlHeight` 40, radius 8).
+Youlify's internal workspace for reviewing the component library and testing interactive revenue cycle prototypes with sample data.
 
-## Open without a server
+Open **Youlify Build.html** in a modern browser. Components contains the inventory and native examples. Templates contains the three sample workflows. In Playground, edit a template, validate JSON, try the interactions, or export a review snapshot. Prototype changes are saved in the current browser when local storage is available.
 
-Double-click **`index.html`** or **`Eftson Design System.html`** in the project folder. When opened through `file://`, `index.html` automatically hands off to the self-contained offline build. The application code, styles, logos, and Elza fonts are embedded in that single file, which can also be copied to another device and opened directly in a modern browser.
+The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use `npm run dev` to open source files locally and `npm run build` to refresh the self-contained HTML after a change. Both scripts use Node's built-in modules.
 
-Run `npm run build` after source changes to refresh this standalone file.
-
-## Run locally
-
-```bash
-npm install
-npm run dev
-```
-
-Open the network URL shown by Vite to view it on another device connected to the same local network.
-
-## Production build
-
-```bash
-npm run build
-npm run preview
-```
-
-For a Vite-only web build (no offline HTML packaging):
-
-```bash
-npm run build:web
-```
-
-## Site map
-
-| Route | Purpose |
+| Area | Content |
 | --- | --- |
-| `#/` | Landing — brand-first hero, CTAs, floating component previews |
-| `#/docs/getting-started` | AI-first docs getting started |
-| `#/components/overview` | Components browse landing |
-| `#/components/:slug` | Component detail (Usage → Anatomy → Best practices → Examples → States → Static measurements → API → Tokens) |
-| `#/templates` | Healthcare product templates |
-| `#/playground` | Local template playground |
+| Components | Foundations, atoms, molecules, components, and a filterable coverage inventory |
+| Docs | Getting started, design guidelines, writing style, and the prototype specification |
+| Patterns | Fifteen workflow examples spanning analytics, records, review, data entry, and conversational follow-up |
+| Templates | Clearinghouse Rejection, Underpaid Claims, and Denial Insights Copilot |
+| Playground | Local text edits, validated JSON, undo and redo, appearance controls, preview sizes, JSON import and export, and interactive review HTML export |
 
-Top navigation: **Docs · Components · Templates · Playground**. The logo returns to the landing page.
+The component registry is in `src/prototype/spec.js`. To start with a natural-language brief, copy the generation prompt into a coding assistant and open the returned JSON in Playground. The built-in text editor handles the supported short edits shown in the interface.
 
-## Source layout
-
-```
-src/
-  data/           component, design, and template catalogs
-  lib/routing.js  hash routing helpers and default Eftson tokens
-  components/
-    shell/        header, sidebar, search, toc, app shell
-    demos/        DemoRenderer (full switch), DemoBox, MiniPreview
-    templates/    Clearinghouse + Denial template visuals
-  pages/          Landing, Docs, Components, Themes, Templates, Playground
-  main.jsx        entry
-  styles.css      site chrome + page styles
-```
+Use synthetic records in prototypes. The preview simulates state changes in the browser.

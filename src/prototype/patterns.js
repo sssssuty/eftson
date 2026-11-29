@@ -1,0 +1,61 @@
+import { patterns } from '../data/patterns.js';
+import { makeSpec, validateSpec } from './spec.js';
+
+function block(id, type, props) {
+  return { id, type, props };
+}
+
+export function makePatternSpec(id) {
+  const pattern = patterns.find((entry) => entry.id === id);
+  if (!pattern) return null;
+  const spec = makeSpec(pattern.template);
+  const [heading] = spec.nodes;
+  const find = (type) => spec.nodes.find((node) => node.type === type);
+  const queue = find('queue');
+  const chart = find('chart');
+  const metrics = find('metrics');
+  const chat = find('chat');
+  const claimId = spec.template === 'clearinghouse' ? 'CLM-10465' : 'CLM-10482';
+  const checklist = block('eligibility-review', 'checklist', {
+    title: 'Review appeal eligibility',
+    items: ['Verify expected reimbursement', 'Review timely filing', 'Collect remittance evidence'],
+  });
+  const record = block('claim-record', 'record', { title: 'Payment details', claim: claimId });
+  const form = block('claim-review', 'form', { title: 'Review missing information', claim: claimId, mode: 'review' });
+
+  heading.props.title = pattern.name;
+  heading.props.description = pattern.use;
+
+  const layouts = {
+    'analytics-dashboard': [metrics, chart],
+    'payer-drilldown': [chart, queue],
+    'period-comparison': [chart],
+    'work-queue': [queue],
+    'filter-panel': [queue],
+    'empty-results': [queue],
+    'claim-details': [queue],
+    'remittance-detail': [record],
+    'bulk-assignment': [queue],
+    'appeal-confirmation': [queue],
+    'eligibility-checklist': [record, checklist],
+    'exception-review': [
+      block('verification-needed', 'note', { title: 'Subscriber information is missing', body: 'Verify the subscriber ID before returning the claim to the billing queue.', tone: 'warning' }),
+      queue, form,
+    ],
+    'review-form': [record, form],
+    'appeal-wizard': [block('appeal-review', 'wizard', { title: 'Prepare an appeal draft', claim: claimId })],
+    'denial-follow-up': [chart, chat],
+  };
+
+  if (id === 'period-comparison') chart.props.style = 'line';
+  if (id === 'filter-panel') queue.props.filters = 'panel';
+  if (id === 'empty-results') queue.props.initialQuery = 'CLM-00000';
+  if (id === 'appeal-confirmation') queue.props.initialSelection = ['CLM-10482', 'CLM-10473'];
+  if (id === 'bulk-assignment') queue.props.initialSelection = ['CLM-10465', 'CLM-10421'];
+  spec.nodes = [heading, ...layouts[id]];
+  if (id === 'analytics-dashboard') spec.layout = [[heading.id], [metrics.id, chart.id]];
+  if (['eligibility-checklist', 'review-form'].includes(id)) {
+    spec.layout = [[heading.id], layouts[id].map((node) => node.id)];
+  }
+  return validateSpec(spec);
+}

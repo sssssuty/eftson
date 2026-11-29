@@ -1,184 +1,205 @@
-/* Molecule: Button — defined only by foundation tokens */
-.eftson-btn {
+/* Molecule: Button — Figma Youlify Design System New · ❖ Button */
+.youlify-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--eftson-space-8);
+  gap: var(--youlify-space-8);
   border: 1px solid transparent;
-  border-radius: var(--eftson-corner-4);
+  border-radius: var(--youlify-corner-4);
   cursor: pointer;
   white-space: nowrap;
-  font-family: var(--eftson-font);
-  font-size: 14px;
-  font-weight: var(--eftson-weight-medium);
-  line-height: 1;
+  font: var(--youlify-type-label-large-medium);
+  min-width: 64px;
   transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
   text-decoration: none;
   box-sizing: border-box;
 }
 
-.eftson-btn.is-lg {
-  min-height: var(--eftson-space-40);
-  padding: 0 var(--eftson-space-16);
-  border-radius: var(--eftson-corner-4);
+/* Large / Primary default — height 48, pad 16, Corner-4, Elza Medium 16/22 */
+.youlify-btn.is-lg {
+  min-height: var(--youlify-space-48);
+  max-height: var(--youlify-space-48);
+  height: var(--youlify-space-48);
+  padding: 0 var(--youlify-space-16);
+  border-radius: var(--youlify-corner-4);
 }
 
-.eftson-btn.is-md {
-  min-height: var(--eftson-space-32);
-  padding: 0 var(--eftson-space-12);
-  font-size: 13px;
-  border-radius: var(--eftson-corner-2);
+.youlify-btn.is-md {
+  min-height: var(--youlify-space-40);
+  height: var(--youlify-space-40);
+  padding: 0 var(--youlify-space-12);
+  font: var(--youlify-type-label-medium-medium);
+  border-radius: var(--youlify-corner-2);
 }
 
-.eftson-btn.is-sm {
-  min-height: calc(var(--eftson-space-24) + var(--eftson-space-4));
-  padding: 0 var(--eftson-space-8);
-  font-size: 12px;
-  gap: var(--eftson-space-4);
-  border-radius: var(--eftson-corner-2);
+.youlify-btn.is-sm {
+  min-height: calc(var(--youlify-space-24) + var(--youlify-space-4));
+  max-height: calc(var(--youlify-space-24) + var(--youlify-space-4));
+  height: calc(var(--youlify-space-24) + var(--youlify-space-4));
+  padding: 0 var(--youlify-space-8);
+  font: var(--youlify-type-label-small-medium);
+  gap: var(--youlify-space-8);
+  border-radius: var(--youlify-corner-2);
 }
 
-.eftson-btn.is-icon-only.is-lg {
-  width: var(--eftson-space-40);
+.youlify-btn.is-icon-only.is-lg {
+  width: var(--youlify-space-48);
+  min-width: var(--youlify-space-48);
   padding: 0;
 }
 
-.eftson-btn.is-icon-only.is-md {
-  width: var(--eftson-space-32);
+.youlify-btn.is-icon-only.is-md {
+  width: var(--youlify-space-32);
+  min-width: var(--youlify-space-32);
   padding: 0;
 }
 
-.eftson-btn.is-icon-only.is-sm {
-  width: calc(var(--eftson-space-24) + var(--eftson-space-4));
+.youlify-btn.is-icon-only.is-sm {
+  width: calc(var(--youlify-space-24) + var(--youlify-space-4));
+  min-width: calc(var(--youlify-space-24) + var(--youlify-space-4));
   padding: 0;
 }
 
-.eftson-btn.is-block { width: 100%; }
+.youlify-btn.is-block { width: 100%; }
 
-.eftson-btn.is-solid {
-  color: var(--eftson-gray-0);
-  background: var(--eftson-gray-900);
+/* Primary solid — Root tokens / Primary / default */
+.youlify-btn.is-solid {
+  color: var(--youlify-solid-label, var(--youlify-gray-0));
+  background: var(--youlify-primary-default);
 }
 
-.eftson-btn.is-solid.is-hover,
-.eftson-btn.is-solid:hover:not(:disabled) {
-  background: var(--eftson-blue-900);
-  color: var(--eftson-gray-0);
+.youlify-btn.is-solid.is-hover,
+.youlify-btn.is-solid:hover:not(:disabled) {
+  background: var(--youlify-solid-hover, var(--youlify-blue-600));
+  color: var(--youlify-solid-label, var(--youlify-gray-0));
 }
 
-.eftson-btn.is-solid.is-pressed,
-.eftson-btn.is-solid:active:not(:disabled) {
-  background: var(--eftson-blue-950);
-  color: var(--eftson-gray-0);
+.youlify-btn.is-solid.is-pressed,
+.youlify-btn.is-solid:active:not(:disabled) {
+  background: var(--youlify-solid-pressed, var(--youlify-blue-600));
+  color: var(--youlify-solid-label, var(--youlify-gray-0));
 }
 
-.eftson-btn.is-soft {
-  color: var(--eftson-gray-900);
-  background: var(--eftson-gray-100);
+.youlify-btn.is-soft {
+  color: var(--youlify-gray-900);
+  background: var(--youlify-gray-100);
 }
 
-.eftson-btn.is-soft.is-hover,
-.eftson-btn.is-soft:hover:not(:disabled) {
-  background: var(--eftson-blue-100);
-  color: var(--eftson-blue-900);
+.youlify-btn.is-soft.is-hover,
+.youlify-btn.is-soft:hover:not(:disabled) {
+  background: var(--youlify-blue-100);
+  color: var(--youlify-blue-900);
 }
 
-.eftson-btn.is-soft.is-pressed,
-.eftson-btn.is-soft:active:not(:disabled) {
-  background: var(--eftson-blue-200);
-  color: var(--eftson-blue-900);
+.youlify-btn.is-soft.is-pressed,
+.youlify-btn.is-soft:active:not(:disabled) {
+  background: var(--youlify-blue-200);
+  color: var(--youlify-blue-900);
 }
 
-.eftson-btn.is-outline {
-  color: var(--eftson-gray-900);
-  background: var(--eftson-gray-0);
-  border-color: var(--eftson-gray-200);
+.youlify-btn.is-outline {
+  color: var(--youlify-gray-900);
+  background: var(--youlify-gray-0);
+  border-color: var(--youlify-gray-100);
 }
 
-.eftson-btn.is-outline.is-hover,
-.eftson-btn.is-outline:hover:not(:disabled) {
-  color: var(--eftson-gray-900);
-  border-color: var(--eftson-gray-300);
-  background: var(--eftson-gray-0);
+.youlify-btn.is-outline.is-hover,
+.youlify-btn.is-outline:hover:not(:disabled) {
+  color: var(--youlify-gray-900);
+  border-color: var(--youlify-gray-100);
+  background: var(--youlify-blue-100);
 }
 
-.eftson-btn.is-outline.is-pressed,
-.eftson-btn.is-outline:active:not(:disabled) {
-  background: var(--eftson-gray-100);
+.youlify-btn.is-outline.is-pressed,
+.youlify-btn.is-outline:active:not(:disabled) {
+  background: var(--youlify-blue-200);
 }
 
-.eftson-btn.is-text,
-.eftson-btn.is-link {
-  color: var(--eftson-gray-900);
+.youlify-btn.is-text,
+.youlify-btn.is-link {
+  color: var(--youlify-gray-900);
   background: transparent;
-  padding-inline: var(--eftson-space-4);
+  padding: 0;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
 }
 
-.eftson-btn.is-link {
+.youlify-btn.is-link {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.eftson-btn.is-text.is-hover,
-.eftson-btn.is-text:hover:not(:disabled),
-.eftson-btn.is-link.is-hover,
-.eftson-btn.is-link:hover:not(:disabled) {
-  color: var(--eftson-blue-900);
-  background: var(--eftson-blue-50);
+.youlify-btn.is-text.is-hover,
+.youlify-btn.is-text:hover:not(:disabled),
+.youlify-btn.is-link.is-hover,
+.youlify-btn.is-link:hover:not(:disabled) {
+  color: var(--youlify-gray-900);
+  background: transparent;
+  text-decoration: underline;
 }
 
-.eftson-btn.is-text.is-pressed,
-.eftson-btn.is-text:active:not(:disabled),
-.eftson-btn.is-link.is-pressed,
-.eftson-btn.is-link:active:not(:disabled) {
-  color: var(--eftson-blue-950);
-  background: var(--eftson-blue-100);
+.youlify-btn.is-text.is-pressed,
+.youlify-btn.is-text:active:not(:disabled),
+.youlify-btn.is-link.is-pressed,
+.youlify-btn.is-link:active:not(:disabled) {
+  color: var(--youlify-gray-900);
+  background: transparent;
+  text-decoration: underline;
 }
 
-.eftson-btn.is-danger.is-solid {
-  background: var(--eftson-red-dark);
+.youlify-btn.is-danger.is-solid {
+  background: var(--youlify-red-dark);
 }
 
-.eftson-btn.is-danger.is-solid:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--eftson-red-dark) 85%, var(--eftson-gray-900));
+.youlify-btn.is-danger.is-solid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--youlify-red-dark) 85%, var(--youlify-gray-900));
 }
 
-.eftson-btn.is-danger.is-soft,
-.eftson-btn.is-danger.is-outline {
-  color: var(--eftson-red-dark);
+.youlify-btn.is-danger.is-soft,
+.youlify-btn.is-danger.is-outline {
+  color: var(--youlify-red-dark);
 }
 
-.eftson-btn-spinner {
-  animation: eftson-spin 0.9s linear infinite;
+.youlify-btn-spinner {
+  animation: youlify-spin 0.9s linear infinite;
 }
 
-@keyframes eftson-spin {
+@keyframes youlify-spin {
   to { transform: rotate(360deg); }
 }
 
-.eftson-btn:disabled {
-  color: var(--eftson-gray-400) !important;
-  background: var(--eftson-gray-100) !important;
+.youlify-btn:disabled {
+  color: var(--youlify-gray-600) !important;
+  background: var(--youlify-gray-100) !important;
   border-color: transparent !important;
   cursor: not-allowed;
   text-decoration: none;
 }
 
-.editor-tabs .eftson-btn.active,
-.preview-toolbar .eftson-btn.active {
-  color: var(--eftson-blue-900);
-  background: var(--eftson-blue-100);
+.editor-tabs .youlify-btn.active,
+.preview-toolbar .youlify-btn.active {
+  color: var(--youlify-blue-900);
+  background: var(--youlify-blue-100);
   border-color: transparent;
 }
 
-.claim-filters .eftson-btn { flex: 0 0 auto; }
+.claim-filters .youlify-btn { flex: 0 0 auto; }
 
-.site-header .search-trigger.eftson-btn,
-.site-header .mobile-menu.eftson-btn {
+.site-header .search-trigger.youlify-btn,
+.site-header .mobile-menu.youlify-btn {
   background: transparent;
 }
 
-.site-header .search-trigger.eftson-btn:hover,
-.site-header .mobile-menu.eftson-btn:hover {
+.site-header .search-trigger.youlify-btn:hover,
+.site-header .mobile-menu.youlify-btn:hover {
   background: var(--soft);
 }
+
+/* Icon Only Button 10579:12050: circular hover surface and centered glyph. */
+.youlify-btn.is-icon-only { border-radius: 8px; }
+.youlify-btn.is-icon-only.is-md { height: 32px; min-height: 32px; }
+.youlify-btn.is-icon-only.is-sm { height: 28px; min-height: 28px; }
+.youlify-btn.is-icon-only:hover:not(:disabled) { border-radius: 16px; background: var(--youlify-blue-50); text-decoration: none; }
+.youlify-btn.is-icon-only:active:not(:disabled) { border-radius: 16px; background: var(--youlify-blue-100); }
+.youlify-btn.is-text:disabled, .youlify-btn.is-link:disabled { background: transparent !important; }

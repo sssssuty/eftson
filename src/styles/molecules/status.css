@@ -1,0 +1,22 @@
+/* Status 2053:3305, with an 8px gap and 24px disc from the .fig variants. */
+.native-status {
+  display: inline-flex; align-items: center; gap: var(--youlify-space-8);
+  color: var(--status-color, var(--youlify-gray-900)); white-space: nowrap;
+  font: var(--youlify-type-label-medium-medium);
+}
+.youlify-status-icon {
+  width: var(--youlify-icon-24); height: var(--youlify-icon-24);
+  flex: 0 0 var(--youlify-icon-24); display: inline-grid; place-items: center;
+  border-radius: 50%; background: var(--status-background, var(--youlify-gray-100));
+}
+.native-status:is(.is-quarter, .is-draft) { --status-color: var(--youlify-blue-400); --status-background: var(--youlify-blue-50); }
+.native-status.is-half { --status-color: var(--youlify-purple-dark); --status-background: var(--youlify-purple-light); }
+.native-status.is-threeQuarters { --status-color: var(--youlify-yellow-dark); --status-background: var(--youlify-yellow-light2); }
+.native-status.is-done { --status-color: var(--youlify-green-dark); --status-background: var(--youlify-green-light2); }
+.native-status.is-denied { --status-color: var(--youlify-red-dark); --status-background: var(--youlify-red-light); }
+.native-status.is-archived { --status-color: var(--youlify-gray-700); }
+.native-status.is-ai { --status-color: var(--youlify-primary-default); --status-background: var(--youlify-blue-100); font: var(--youlify-type-label-small-semibold); }
+.native-status.is-teal { --status-color: var(--youlify-teal-dark); --status-background: var(--youlify-teal-light); }
+.native-status.is-lime { --status-color: var(--youlify-lime-dark); --status-background: var(--youlify-lime-light2); }
+.native-status.is-pink { --status-color: var(--youlify-pink-dark); --status-background: var(--youlify-pink-light); }
+.native-status:is(.is-teal, .is-lime, .is-pink) { font: var(--youlify-type-label-small-medium); }

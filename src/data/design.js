@@ -1,91 +1,57 @@
-export const designGroups = [
-  { title: 'Eftson Design', items: ['Introduction', 'Design Values', 'Cases'] },
-  { title: 'Global Styles', items: ['Colors', 'Layout', 'Font', 'Icons', 'Shadow'] },
-  { title: 'Design Patterns', items: ['Overview', 'Global Rules', 'Feedback', 'Navigation', 'Data Entry', 'Data Display', 'Copywriting', 'Data format', 'Button', 'Data List'] },
-  { title: 'Principles', items: ['Proximity', 'Alignment', 'Contrast', 'Repetition', 'Make it Direct', 'Stay on the Page', 'Keep it Lightweight', 'Provide an Invitation', 'Use Transition', 'React Immediately'] },
-  { title: 'Template Document', items: ['Visualization Page', 'Detail Page'] },
-  { title: 'Design Patterns (Research)', items: ['Overview', 'Template Document', 'Form Page', 'Workbench', 'List Page', 'Result Page', 'Exception Page', 'Global Rules', 'Navigation', 'Message and Feedback', 'Empty Status', 'Visualization'] },
-  { title: 'Motion', items: ['Motion'] },
-  { title: 'Illustrations', items: ['Illustrations'] },
+export const docs = [
+  {
+    id: 'getting-started',
+    title: 'Getting started',
+    description: 'Turn a product brief into an interactive Youlify prototype for review.',
+    groups: [
+      { title: 'Define the workflow', copy: 'Name the role, the decision they need to make, and the next action. Include the data fields and states the reviewer needs to exercise.', example: 'Billing managers need to identify underpaid claims by payer, inspect shortfalls, and move eligible claims into an appeal draft.' },
+      { title: 'Start with a template', copy: 'Use Clearinghouse Rejection for an operations queue or Denial Insights Copilot for an analytics flow. Use the component inventory to inspect coverage before adding a new interaction.', links: [['Browse templates', '#/templates'], ['Browse patterns', '#/patterns'], ['Review component coverage', '#/components/all']] },
+      { title: 'Review the prototype', copy: 'Walk through default, empty, error, and completion states. Use synthetic records and confirm labels, actions, and state changes with the team. Export a review HTML file for a teammate to open directly, or share JSON for further edits.', links: [['Open Playground', '#/playground']] },
+    ],
+  },
+  {
+    id: 'design-guidelines',
+    title: 'Design guidelines',
+    description: 'Choose layouts and feedback around the decisions people make in revenue cycle workflows.',
+    groups: [
+      { title: 'Keep context visible', copy: 'Use a table for repeated records with comparable fields. Open a detail panel for one record while keeping the queue in view. Give a multi-step workflow its own screen when it needs drafts, dependencies, or review.' },
+      { title: 'Make actions predictable', copy: 'Keep the primary action near the information it affects. When selection spans filters, name the affected count before confirmation. Show status updates where the user initiated the action.' },
+      { title: 'Design every outcome', copy: 'Specify loading, empty, validation, failure, and success. Keep typed values when a form fails. Describe how to recover from a failed action.' },
+      { title: 'Use consistent data formats', copy: 'Label monetary values with currency where ambiguity is possible. Use consistent date formatting within a view. Align numeric columns and use a dash for unavailable values.', links: [['Browse foundations', '#/components/typography']] },
+    ],
+  },
+  {
+    id: 'writing-style',
+    title: 'Writing style',
+    description: 'Use clear, specific interface language that helps revenue cycle teams decide what to do next.',
+    groups: [
+      { title: 'Write for the task', copy: 'Use sentence case and familiar terms from the workflow. Match labels across the queue, detail view, and confirmation. Use claim, payer, denial, and appeal where each term describes the record or action.', example: 'Claims with missing information' },
+      { title: 'Name the action and object', copy: 'Start action labels with a verb. Make the affected object and scope clear when the action is consequential.', example: 'Create appeal draft · Assign 3 claims · Export filtered claims' },
+      { title: 'Explain errors and recovery', copy: 'Say what happened and give a next step. When possible, put the message next to the field or action it refers to.', example: 'Enter an appeal reason before creating the draft.' },
+      { title: 'Write useful empty and success states', copy: 'Explain what the result means. Distinguish a queue with no records from a search with zero matches. For a bulk update, include the count and outcome.', example: 'No claims match these filters. Clear filters to see all claims. · Appeal drafts created for 3 claims.' },
+      { title: 'Use believable prototype data', copy: 'Use synthetic claim IDs, roles, dates, and amounts. Keep status labels consistent across views and distinguish a draft from a submitted appeal.', example: 'Appeal drafted · Submitted to payer · Closed' },
+    ],
+  },
+  {
+    id: 'prototype-spec',
+    title: 'Prototype specification',
+    description: 'Use the prototype JSON to review, share, and reproduce changes.',
+    groups: [
+      { title: 'Edit a prototype', copy: 'Open a template and change its title, components, or appearance. In the Playground, Apply JSON validates the changes before updating the preview. Undo and redo preserve earlier versions.' },
+      { title: 'Take a draft from a coding assistant', copy: 'Open a template and copy the generation prompt from the Playground. Paste it with a brief into your coding assistant. Review the returned JSON and apply it in Youlify Build.' },
+      { title: 'Share a review snapshot', copy: 'Export review HTML to share a self-contained interactive copy. Export valid JSON to share an editable copy for the Playground. Use Reset demo data to replay the flow.', links: [['Open Playground', '#/playground']] },
+    ],
+  },
 ];
 
-export const designSlugs = {
-  Introduction: 'introduce',
-  'Design Values': 'values',
-  Cases: 'cases',
-  Colors: 'colors',
-  Layout: 'layout',
-  Font: 'font',
-  Icons: 'icons',
-  Shadow: 'shadow',
-  Overview: 'overview',
-  'Global Rules': 'rules',
-  Feedback: 'feedback',
-  Navigation: 'navigation',
-  'Data Entry': 'data-entry',
-  'Data Display': 'data-display',
-  Copywriting: 'copywriting',
-  'Data format': 'data-format',
-  Button: 'buttons',
-  'Data List': 'data-list',
-  Proximity: 'proximity',
-  Alignment: 'alignment',
-  Contrast: 'contrast',
-  Repetition: 'repetition',
-  'Make it Direct': 'direct',
-  'Stay on the Page': 'stay',
-  'Keep it Lightweight': 'lightweight',
-  'Provide an Invitation': 'invitation',
-  'Use Transition': 'transition',
-  'React Immediately': 'react',
-  'Visualization Page': 'visualization-template',
-  'Detail Page': 'detail-page',
-  'Template Document': 'template',
-  'Form Page': 'form-page',
-  Workbench: 'workbench',
-  'List Page': 'list-page',
-  'Result Page': 'result-page',
-  'Exception Page': 'exception-page',
-  'Message and Feedback': 'message-feedback',
-  'Empty Status': 'empty',
-  Visualization: 'visual',
-  Motion: 'motion',
-  Illustrations: 'illustration',
+export const legacyDocRoutes = {
+  '/docs': 'getting-started',
+  '/docs/spec/introduce': 'getting-started',
+  '/docs/spec/copywriting': 'writing-style',
+  '/docs/spec/data-format': 'design-guidelines',
+  '/docs/spec/values': 'design-guidelines',
+  '/docs/spec/feedback': 'design-guidelines',
+  '/docs/spec/navigation': 'design-guidelines',
+  '/docs/spec/data-entry': 'design-guidelines',
+  '/docs/spec/data-display': 'design-guidelines',
 };
-
-export const designCopy = {
-  'Design Values': ['Natural', 'Certain', 'Meaningful', 'Growing'],
-  'Global Rules': ['Keep it clear', 'Keep it consistent', 'Respect the user', 'Make progress visible'],
-  Overview: ['Efficiency', 'Clarity', 'Consistency', 'Adaptability'],
-  Feedback: ['Success', 'Information', 'Warning', 'Error'],
-  Navigation: ['Know where you are', 'Know where you can go', 'Move with confidence', 'Preserve context'],
-  'Data Entry': ['Good defaults', 'Timely validation', 'Forgiving inputs', 'Clear completion'],
-  'Data Display': ['Prioritize meaning', 'Support scanning', 'Reveal detail progressively', 'Keep comparisons aligned'],
-  Proximity: ['Related items belong together', 'Spacing communicates relationships', 'Groups reduce cognitive load'],
-  Alignment: ['Create a visual axis', 'Prefer intentional edges', 'Use grids to reveal structure'],
-  Contrast: ['Lead attention', 'Make hierarchy visible', 'Reserve emphasis for what matters'],
-  Repetition: ['Reuse patterns', 'Reinforce recognition', 'Build a coherent rhythm'],
-};
-
-export function designDescription(title, group) {
-  const map = {
-    Cases: 'Examples of Eftson Design in complex, real-world healthcare products.',
-    Layout: 'Create stable page structures with consistent grids, spacing, and responsive behavior.',
-    Icons: 'Use clear, geometric symbols to communicate actions and status at a glance.',
-    Copywriting: 'Write concise interface language that helps people act with confidence.',
-    'Data format': 'Format numbers, dates, time, and structured values consistently across products.',
-    Button: 'Choose button hierarchy and placement according to the importance of the action.',
-    'Data List': 'Organize repeated data so users can scan, compare, and act efficiently.',
-    'Make it Direct': 'Reduce layers between intent and action so the interface feels immediate.',
-    'Stay on the Page': 'Preserve context and let people complete related work without unnecessary navigation.',
-    'Keep it Lightweight': 'Use the lightest interaction that fully supports the task.',
-    'Provide an Invitation': 'Make possible actions visible through useful cues and affordances.',
-    'Use Transition': 'Use motion to explain relationships and changes in state.',
-    'React Immediately': 'Acknowledge every user action promptly and clearly.',
-  };
-  return map[title] || `${title} guidance for designing clear, consistent, and efficient healthcare experiences within ${group}.`;
-}
-
-export function principleDescription(title) {
-  return `Use ${title.toLowerCase()} to reduce ambiguity, strengthen hierarchy, and help people understand the next useful action.`;
-}

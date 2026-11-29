@@ -1,46 +1,48 @@
 /* Foundation: Spacing */
 :root {
-  --eftson-space-0: 0px;
-  --eftson-space-4: 4px;
-  --eftson-space-8: 8px;
-  --eftson-space-12: 12px;
-  --eftson-space-16: 16px;
-  --eftson-space-24: 24px;
-  --eftson-space-32: 32px;
-  --eftson-space-40: 40px;
-  --eftson-space-48: 48px;
-  --eftson-space-56: 56px;
-  --eftson-space-64: 64px;
-  --eftson-space-72: 72px;
+  --youlify-space-0: 0px;
+  --youlify-space-2: 2px;
+  --youlify-space-4: 4px;
+  --youlify-space-8: 8px;
+  --youlify-space-12: 12px;
+  --youlify-space-16: 16px;
+  --youlify-space-24: 24px;
+  --youlify-space-32: 32px;
+  --youlify-space-40: 40px;
+  --youlify-space-48: 48px;
+  --youlify-space-56: 56px;
+  --youlify-space-64: 64px;
+  --youlify-space-72: 72px;
 }
 
-.eftson-space-0 { --eftson-space: var(--eftson-space-0); }
-.eftson-space-4 { --eftson-space: var(--eftson-space-4); }
-.eftson-space-8 { --eftson-space: var(--eftson-space-8); }
-.eftson-space-12 { --eftson-space: var(--eftson-space-12); }
-.eftson-space-16 { --eftson-space: var(--eftson-space-16); }
-.eftson-space-24 { --eftson-space: var(--eftson-space-24); }
-.eftson-space-32 { --eftson-space: var(--eftson-space-32); }
-.eftson-space-40 { --eftson-space: var(--eftson-space-40); }
-.eftson-space-48 { --eftson-space: var(--eftson-space-48); }
-.eftson-space-56 { --eftson-space: var(--eftson-space-56); }
-.eftson-space-64 { --eftson-space: var(--eftson-space-64); }
-.eftson-space-72 { --eftson-space: var(--eftson-space-72); }
+.youlify-space-0 { --youlify-space: var(--youlify-space-0); }
+.youlify-space-2 { --youlify-space: var(--youlify-space-2); }
+.youlify-space-4 { --youlify-space: var(--youlify-space-4); }
+.youlify-space-8 { --youlify-space: var(--youlify-space-8); }
+.youlify-space-12 { --youlify-space: var(--youlify-space-12); }
+.youlify-space-16 { --youlify-space: var(--youlify-space-16); }
+.youlify-space-24 { --youlify-space: var(--youlify-space-24); }
+.youlify-space-32 { --youlify-space: var(--youlify-space-32); }
+.youlify-space-40 { --youlify-space: var(--youlify-space-40); }
+.youlify-space-48 { --youlify-space: var(--youlify-space-48); }
+.youlify-space-56 { --youlify-space: var(--youlify-space-56); }
+.youlify-space-64 { --youlify-space: var(--youlify-space-64); }
+.youlify-space-72 { --youlify-space: var(--youlify-space-72); }
 
-.eftson-p-0 { padding: var(--eftson-space-0); }
-.eftson-p-4 { padding: var(--eftson-space-4); }
-.eftson-p-8 { padding: var(--eftson-space-8); }
-.eftson-p-12 { padding: var(--eftson-space-12); }
-.eftson-p-16 { padding: var(--eftson-space-16); }
-.eftson-p-24 { padding: var(--eftson-space-24); }
+.youlify-p-0 { padding: var(--youlify-space-0); }
+.youlify-p-4 { padding: var(--youlify-space-4); }
+.youlify-p-8 { padding: var(--youlify-space-8); }
+.youlify-p-12 { padding: var(--youlify-space-12); }
+.youlify-p-16 { padding: var(--youlify-space-16); }
+.youlify-p-24 { padding: var(--youlify-space-24); }
 
-.eftson-px-4 { padding-inline: var(--eftson-space-4); }
-.eftson-px-8 { padding-inline: var(--eftson-space-8); }
-.eftson-px-12 { padding-inline: var(--eftson-space-12); }
-.eftson-px-16 { padding-inline: var(--eftson-space-16); }
+.youlify-px-4 { padding-inline: var(--youlify-space-4); }
+.youlify-px-8 { padding-inline: var(--youlify-space-8); }
+.youlify-px-12 { padding-inline: var(--youlify-space-12); }
+.youlify-px-16 { padding-inline: var(--youlify-space-16); }
 
-.eftson-gap-4 { gap: var(--eftson-space-4); }
-.eftson-gap-8 { gap: var(--eftson-space-8); }
-.eftson-gap-12 { gap: var(--eftson-space-12); }
-.eftson-gap-16 { gap: var(--eftson-space-16); }
-.eftson-gap-24 { gap: var(--eftson-space-24); }
+.youlify-gap-4 { gap: var(--youlify-space-4); }
+.youlify-gap-8 { gap: var(--youlify-space-8); }
+.youlify-gap-12 { gap: var(--youlify-space-12); }
+.youlify-gap-16 { gap: var(--youlify-space-16); }
+.youlify-gap-24 { gap: var(--youlify-space-24); }

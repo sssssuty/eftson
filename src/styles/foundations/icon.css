@@ -1,0 +1,45 @@
+/* Foundation: Icon — Product symbols sized by Youlify icon classes */
+:root {
+  --youlify-icon-12: 12px;
+  --youlify-icon-14: 14px;
+  --youlify-icon-16: 16px;
+  --youlify-icon-20: 20px;
+  --youlify-icon-24: 24px;
+  --youlify-icon-48: 48px;
+  --youlify-icon-stroke: 1.75;
+}
+
+.youlify-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--youlify-icon-16);
+  height: var(--youlify-icon-16);
+  stroke-width: var(--youlify-icon-stroke);
+  vertical-align: middle;
+  color: currentColor;
+}
+
+.youlify-icon-12 { width: var(--youlify-icon-12); height: var(--youlify-icon-12); }
+.youlify-icon-14 { width: var(--youlify-icon-14); height: var(--youlify-icon-14); }
+.youlify-icon-16 { width: var(--youlify-icon-16); height: var(--youlify-icon-16); }
+.youlify-icon-20 { width: var(--youlify-icon-20); height: var(--youlify-icon-20); }
+.youlify-icon-24 { width: var(--youlify-icon-24); height: var(--youlify-icon-24); }
+.youlify-icon-48 { width: var(--youlify-icon-48); height: var(--youlify-icon-48); }
+
+/* Unmodified vector sheet exported from Figma Product Icon 49:2590. */
+:root {
+  --youlify-icon-32: 32px;
+  --youlify-product-icon-sheet: url('/icons/product-icon.svg');
+}
+.youlify-icon.youlify-product-icon {
+  display: inline-block;
+  width: var(--youlify-glyph-size);
+  height: var(--youlify-glyph-size);
+  flex: 0 0 var(--youlify-glyph-size);
+  background: currentColor;
+  mask-image: var(--youlify-product-icon-sheet);
+  mask-mode: alpha;
+  mask-repeat: no-repeat;
+  mask-position: var(--youlify-glyph-position);
+  mask-size: var(--youlify-glyph-sheet-size);
+}

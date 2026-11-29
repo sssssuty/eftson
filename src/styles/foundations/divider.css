@@ -1,0 +1,22 @@
+/* Foundation: Divider — hairline separators */
+:root {
+  --youlify-divider-primary: var(--youlify-gray-300);
+  --youlify-divider-secondary: var(--youlify-gray-200);
+  --youlify-divider-tertiary: var(--youlify-gray-100);
+  --youlify-divider-blue: var(--youlify-blue-200);
+  --youlify-divider-weight: 1px;
+}
+
+.youlify-divider {
+  display: block;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--youlify-divider-weight) solid var(--youlify-divider-secondary);
+}
+
+.youlify-divider-primary { border-top-color: var(--youlify-divider-primary); }
+.youlify-divider-secondary { border-top-color: var(--youlify-divider-secondary); }
+.youlify-divider-tertiary { border-top-color: var(--youlify-divider-tertiary); }
+.youlify-divider-blue { border-top-color: var(--youlify-divider-blue); }

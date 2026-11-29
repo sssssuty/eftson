@@ -1,0 +1,25 @@
+/* System Notification Popup 7278:7362 / 7278:7364. */
+.native-alert {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 6px var(--youlify-space-12);
+  color: var(--youlify-gray-900); background: var(--alert-surface, var(--youlify-blue-100));
+  border-radius: var(--youlify-corner-4);
+  font: var(--youlify-type-label-medium-medium);
+}
+.youlify-alert-copy { min-width: 0; }
+.youlify-alert-copy strong { font: inherit; }
+.native-alert p { margin-top: var(--youlify-space-4); }
+.native-alert.is-success { --alert-surface: var(--youlify-green-light2); }
+.native-alert.is-warning { --alert-surface: var(--youlify-yellow-light2); }
+.native-alert.is-error { --alert-surface: var(--youlify-red-light2); }
+.youlify-alert-icon {
+  display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%;
+  color: var(--alert-icon-color, var(--youlify-primary-default));
+  background: var(--alert-icon-fill, var(--youlify-blue-100));
+}
+.youlify-alert-icon:is(.is-success, .is-pending) { --alert-icon-color: var(--youlify-green-dark); --alert-icon-fill: var(--youlify-green-light2); }
+.youlify-alert-icon:is(.is-warning, .is-timeout) { --alert-icon-color: var(--youlify-yellow-dark); --alert-icon-fill: var(--youlify-yellow-light2); }
+.youlify-alert-icon:is(.is-error, .is-delete) { --alert-icon-color: var(--youlify-red-dark); --alert-icon-fill: var(--youlify-red-light2); }
+.youlify-alert-icon.is-loading { --alert-icon-color: var(--youlify-blue-400); --alert-icon-fill: var(--youlify-blue-50); }
+.youlify-alert-icon.is-white { background: var(--youlify-gray-0); }
+.native-alert > button { margin-inline-start: auto; flex: 0 0 auto; }

@@ -1,0 +1,47 @@
+/* Molecule: Breadcrumbs / Breadcrumb Item */
+.youlify-breadcrumbs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--youlify-space-12);
+  font: var(--youlify-type-label-medium-medium);
+}
+
+.youlify-breadcrumb-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--youlify-gray-500);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.youlify-breadcrumb-item:hover {
+  color: var(--youlify-gray-700);
+}
+
+.youlify-breadcrumb-item.is-active {
+  color: var(--youlify-gray-900);
+  cursor: default;
+}
+
+.youlify-breadcrumb-item.is-active:hover {
+  color: var(--youlify-gray-900);
+}
+
+.youlify-breadcrumb-slash {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--youlify-gray-500);
+  font: var(--youlify-type-label-small-semibold);
+  user-select: none;
+}

@@ -1,0 +1,68 @@
+/* Landing Page Header 9893:8906, Section Detail 9893:8026 and Footer 3955:1902. */
+.youlify-page-header {
+  display: grid; gap: 24px; padding: 48px min(48px, 10%) 24px; background: var(--youlify-gray-0);
+}
+.youlify-page-header.is-detail { box-shadow: inset 0 -1px var(--youlify-gray-100); }
+.youlify-page-header-row { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+.youlify-page-header-copy { display: grid; min-width: 0; gap: 4px; }
+.youlify-page-header-copy :is(h1, h2) { font: var(--youlify-type-h6); }
+.youlify-page-header-copy p { color: var(--youlify-gray-500); font: var(--youlify-type-label-medium-medium); }
+.youlify-product-footer {
+  display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap;
+  padding: 0 min(40px, 6%) 40px; column-gap: min(64px, 10%); row-gap: 8px;
+  color: var(--youlify-gray-900); font: var(--youlify-type-label-small-medium);
+}
+.youlify-product-footer small { color: var(--youlify-gray-400); font: var(--youlify-type-label-extra-small-medium); }
+
+/* Display Form Text 2222:1607 and Card - Information 3526:8225. */
+.youlify-display-form-text { display: grid; align-content: start; gap: var(--youlify-space-8); min-width: 0; }
+.youlify-display-form-text dt { color: var(--youlify-gray-600); font: var(--youlify-type-label-medium-medium); }
+.youlify-display-form-text dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font: var(--youlify-type-label-large-medium); }
+.youlify-display-form-text.is-small dd { font: var(--youlify-type-label-medium-medium); }
+.youlify-information-card {
+  display: grid; gap: var(--youlify-space-24); padding: var(--youlify-space-24);
+  background: var(--youlify-gray-0); border: 1px solid var(--youlify-gray-100); border-radius: var(--youlify-corner-4);
+}
+.youlify-information-card h3 { font: var(--youlify-type-label-large-semibold); }
+.youlify-information-card dl { display: flex; flex-wrap: wrap; gap: var(--youlify-space-16); margin: 0; }
+
+/* Warning Banner 7265:6127 and Tooltip 3643:5467. */
+.youlify-warning-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--youlify-space-32);
+  min-height: 52px; padding: var(--youlify-space-16); border-radius: var(--youlify-corner-4);
+  color: var(--youlify-yellow-dark); background: var(--youlify-yellow-light2);
+}
+.youlify-warning-content { display: flex; align-items: center; gap: var(--youlify-space-16); }
+.youlify-warning-content p { font: var(--youlify-type-label-medium-medium); }
+.youlify-tooltip { position: relative; display: inline-flex; align-items: start; min-height: 96px; }
+.youlify-tooltip-text {
+  position: absolute; z-index: 2; top: 46px; left: 0; visibility: hidden; width: max-content; max-width: min(320px, 70vw);
+  padding: var(--youlify-space-16); color: var(--youlify-gray-0); background: var(--youlify-gray-800);
+  border-radius: var(--youlify-corner-4); font: var(--youlify-type-label-large-medium);
+}
+.youlify-tooltip-text::before {
+  content: ''; position: absolute; left: 8px; top: -6px; width: 0; height: 0;
+  border: solid transparent; border-width: 0 5px 6px; border-bottom-color: var(--youlify-gray-800);
+}
+.youlify-tooltip:is(:hover, :focus-within) .youlify-tooltip-text { visibility: visible; }
+
+/* Pagination 3608:4709. */
+.youlify-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: 40px; gap: var(--youlify-space-16); }
+.youlify-pagination-field, .youlify-pagination-actions, .youlify-pagination-pages { display: inline-flex; align-items: center; gap: var(--youlify-space-12); }
+.youlify-pagination-field > span { color: var(--youlify-gray-600); font: var(--youlify-type-label-small-medium); }
+.youlify-pagination .youlify-dropdown { min-width: 70px; }
+.youlify-pagination-entry { width: 60px; }
+.youlify-pagination-actions { gap: var(--youlify-space-16); }
+.youlify-pagination-pages [aria-current='page'] { color: var(--youlify-primary-default); font: var(--youlify-type-label-medium-semibold); }
+
+.native-dialog.youlify-popup-window {
+  width: min(600px, calc(100% - 32px)); padding: var(--youlify-space-32);
+  background: var(--youlify-gray-0); border: 0; border-radius: var(--youlify-corner-4);
+  box-shadow: var(--youlify-shadow-small); color: var(--youlify-gray-900);
+}
+.native-dialog.youlify-popup-window[open] { display: grid; gap: var(--youlify-space-32); }
+.native-dialog.youlify-popup-window > header { display: grid; gap: var(--youlify-space-12); padding: 0; border: 0; }
+.youlify-popup-window h2 { font: var(--youlify-type-label-large-semibold); }
+.youlify-popup-window p { font: var(--youlify-type-label-medium-medium); }
+.youlify-popup-fields { display: grid; gap: var(--youlify-space-12); }
+.youlify-popup-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--youlify-space-24); }
