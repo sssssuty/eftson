@@ -1,3 +1,4 @@
+import { formatDescription } from './copy-review.js';
 import { makeSpec, validateSpec } from './spec.js';
 
 export class UnsupportedPrototypeEdit extends Error {}
@@ -11,6 +12,11 @@ export function parseLocalEdit(brief, current) {
   const title = brief.trim().match(/^(?:rename|change|set)(?: the)?(?: page)? title to (.+)$/i);
   if (title) {
     find('heading').props.title = title[1].trim().replace(/^["“]|["”]$/g, '');
+    return validateSpec(next);
+  }
+  const description = brief.trim().match(/^(?:change|set|replace)(?: the)?(?: page)? description (?:to|with) (.+)$/i);
+  if (description) {
+    find('heading').props.description = formatDescription(description[1].trim().replace(/^["“]|["”]$/g, ''));
     return validateSpec(next);
   }
   if (/^(?:start|create|open)(?: with)? (?:an? )?(?:underpaid claims|underpayments)(?: prototype)?[.!]?$/.test(query)) return makeSpec('underpayments');
@@ -41,5 +47,5 @@ export function parseLocalEdit(brief, current) {
     next.appearance.compact = !query.startsWith('disable');
     return validateSpec(next);
   }
-  throw new UnsupportedPrototypeEdit('Try a title change, a line chart, a CPT column, or moving filters.');
+  throw new UnsupportedPrototypeEdit('Try a title or description change, a line chart, a CPT column, or moving filters.');
 }

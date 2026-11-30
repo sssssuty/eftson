@@ -2,15 +2,24 @@ import { button, el, input } from '../../lib/dom.js';
 import { select } from './dropdown.js';
 import { inputTag, status, tag } from './feedback.js';
 import { icon } from './icon.js';
-import { characterCount, countCharacters, response } from './input-feedback.js';
+import { characterCount, countCharacters, inlineFeedback, response } from './input-feedback.js';
 
 export function selectionInput(options, { label, value = '', state } = {}) {
   const control = select([{ value: '', label: 'Please select', disabled: true }, ...options], {
     value, disabled: state === 'disabled', variant: 'input-element', trailingIcon: 'chevronRight',
-    'aria-label': label, 'data-input-element': '', 'data-input-state': state,
+    'aria-label': label, 'aria-invalid': state === 'error' ? true : null,
+    'data-input-element': '', 'data-input-state': state,
   });
   control.classList.add('youlify-selection-input');
   return control;
+}
+
+export function shortTextInput({ label, value = '', state } = {}) {
+  return input({
+    class: 'youlify-short-text-input', type: 'text', placeholder: 'Please enter', value,
+    disabled: state === 'disabled', 'aria-label': label,
+    'aria-invalid': state === 'error' ? true : null, 'data-input-element': '', 'data-input-state': state,
+  });
 }
 
 export function multiSelectionInput(options, { state, values = [], label = 'Select tags' } = {}) {
@@ -18,7 +27,7 @@ export function multiSelectionInput(options, { state, values = [], label = 'Sele
   const selected = new Set(values);
   const tags = el('div', { class: 'youlify-input-tags' });
   const picker = select([{ value: '', label: 'Please select', disabled: true }, ...options], {
-    value: '', trailingIcon: null, 'aria-label': label,
+    value: '', variant: 'input-element', trailingIcon: null, 'aria-label': label,
     onChange: () => {
       selected.add(picker.value);
       picker.value = '';
@@ -92,7 +101,7 @@ export function textAreaInput({ label, state, value = '', composer = false, feed
   attachment.addEventListener('change', () => { filename.textContent = attachment.files[0]?.name || ''; });
   surface.append(el('div', { class: 'youlify-compose-actions' }, attach, filename, send), attachment);
   if (feedback) validate();
-  return el('div', { class: 'youlify-compose' }, surface, count ? el('div', { class: 'youlify-input-feedback' }, message, count.counter) : message);
+  return el('div', { class: 'youlify-compose' }, surface, count ? inlineFeedback(message, count.counter) : message);
 }
 
 export function selectionTagOption(label, tone) {

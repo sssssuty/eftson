@@ -13,15 +13,27 @@ const statusGlyphs = {
 };
 const statusAliases = { info: 'quarter', success: 'done', warning: 'threeQuarters', error: 'denied', neutral: 'archived' };
 
-export function chip(label, { selected = false, disabled = false, size = 'medium', tone = 'default', withIcon = false, onChange } = {}) {
+export function chip(label, {
+  selected = false, disabled = false, size = 'medium', tone = 'default', withIcon = false, variant = 'functional', palette, onChange,
+} = {}) {
+  const colorOnly = variant === 'color';
+  const tagChip = variant === 'tag';
   return el('button', {
-    class: 'youlify-chip is-' + size + ' is-' + tone, type: 'button', 'aria-pressed': selected, disabled,
+    class: 'youlify-chip is-' + size + ' is-' + tone + (variant === 'functional' ? '' : ' is-' + variant + '-chip'),
+    type: 'button', 'aria-pressed': selected, 'aria-label': colorOnly ? label : null, disabled,
+    style: palette && {
+      '--youlify-chip-palette-background': 'var(--youlify-color-' + palette.background + ')',
+      '--youlify-chip-palette-foreground': 'var(--youlify-color-' + palette.foreground + ')',
+      '--youlify-chip-palette-outline': 'var(--youlify-color-' + palette.outline + ')',
+    },
     onClick: ({ currentTarget }) => {
       selected = !selected;
       currentTarget.setAttribute('aria-pressed', String(selected));
       onChange?.(selected);
     },
-  }, withIcon && icon('Diamond'), label, withIcon && icon('close'));
+  }, (withIcon || tagChip) && icon('Diamond'), !colorOnly && label,
+  withIcon && icon('close'),
+  (tagChip || colorOnly) && el('span', { class: 'youlify-chip-indicator', 'aria-hidden': true }, icon('check')));
 }
 
 export function tag(label, tone = 'blue', { size = 'default', glyph = 'Diamond' } = {}) {
@@ -51,9 +63,12 @@ export function alertIcon(tone = 'info', label, { white = false, number } = {}) 
 }
 
 export function alertBox(title, detail, tone = 'info') {
+  const isOutcome = tone === 'success' || tone === 'error';
+  const message = detail && title ? title + (/\p{P}$/u.test(title) ? ' ' : '. ') + detail : title || detail;
   return el('div', { class: 'native-alert is-' + tone },
-    alertIcon(tone, undefined, { white: tone === 'success' || tone === 'error' }),
-    el('div', { class: 'youlify-alert-copy' }, el('strong', null, title), detail && el('p', null, detail)));
+    alertIcon(tone, undefined, { white: isOutcome }),
+    el('div', { class: 'youlify-alert-copy' }, isOutcome ? message
+      : [el('strong', null, title), detail && el('p', null, detail)]));
 }
 
 export function status(label, tone = 'neutral') {

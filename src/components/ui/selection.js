@@ -14,6 +14,10 @@ export function radio(attributes = {}) {
   return el('input', { type: 'radio', class: 'youlify-radio', ...attributes });
 }
 
+export function radioLabel(label, attributes) {
+  return el('label', { class: 'youlify-radio-label' }, radio(attributes), el('span', null, label));
+}
+
 // Toggle: 8939:8062 and 8939:8090.
 export function toggle(label, { checked = false, disabled = false, onChange } = {}) {
   const control = el('input', { type: 'checkbox', role: 'switch', checked, disabled, onChange, 'aria-label': label });

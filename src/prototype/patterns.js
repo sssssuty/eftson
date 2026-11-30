@@ -1,3 +1,4 @@
+import { workflowCopy } from '../data/writing-style.js';
 import { patterns } from '../data/patterns.js';
 import { makeSpec, validateSpec } from './spec.js';
 
@@ -39,7 +40,7 @@ export function makePatternSpec(id) {
     'appeal-confirmation': [queue],
     'eligibility-checklist': [record, checklist],
     'exception-review': [
-      block('verification-needed', 'note', { title: 'Subscriber information is missing', body: 'Verify the subscriber ID before returning the claim to the billing queue.', tone: 'warning' }),
+      block('verification-needed', 'note', { title: workflowCopy.reviewMissingTitle, body: workflowCopy.reviewMissingNext, tone: 'warning' }),
       queue, form,
     ],
     'review-form': [record, form],

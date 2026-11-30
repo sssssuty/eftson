@@ -1,7 +1,7 @@
 /* System Notification Popup 7278:7362 / 7278:7364. */
 .native-alert {
   display: flex; align-items: center; gap: 10px;
-  min-height: 44px; padding: 6px var(--youlify-spacing-12);
+  min-height: 44px; padding: var(--youlify-spacing-8) var(--youlify-spacing-12);
   color: var(--youlify-color-gray-900); background: var(--youlify-alert-background, var(--youlify-color-blue-100));
   border-radius: var(--youlify-corner-4);
   font: var(--youlify-type-label-medium-medium);
@@ -9,6 +9,11 @@
 .youlify-alert-copy { min-width: 0; }
 .youlify-alert-copy strong { font: inherit; }
 .native-alert p { margin-top: var(--youlify-spacing-4); }
+.native-alert:is(.is-success, .is-error) {
+  min-height: 56px;
+  padding: var(--youlify-spacing-12);
+  font: var(--youlify-type-label-small-medium);
+}
 .native-alert.is-success { --youlify-alert-background: var(--youlify-color-green-light-2); }
 .native-alert.is-warning { --youlify-alert-background: var(--youlify-color-yellow-light-2); }
 .native-alert.is-error { --youlify-alert-background: var(--youlify-color-red-light-2); }

@@ -9,11 +9,13 @@ The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use 
 | Area | Content |
 | --- | --- |
 | Components | Foundations, atoms, molecules, components, and a filterable coverage inventory |
-| Docs | Getting started, design guidelines, writing style, and the prototype specification |
+| Docs | Getting started, design guidelines, writing examples, a downloadable agent guide, and the prototype specification |
 | Patterns | Fifteen workflow examples spanning analytics, records, review, data entry, and conversational follow-up |
-| Templates | Clearinghouse Rejection, Underpaid Claims, and Denial Insights Copilot |
-| Playground | Brief-based creation for supported workflows, local edits, undo and redo, preview sizes, validated JSON, and interactive review HTML export |
+| Templates | Fourteen examples covering payment analysis, denial reporting, claims queues, resolution workflows, and conversational follow-up |
+| Playground | Brief-based creation for supported workflows, local edits, copy review, undo and redo, preview sizes, validated JSON, and interactive review HTML export |
 
-The component registry is in `src/prototype/spec.js`. The local Playground builder maps supported revenue-cycle briefs and named templates to catalog-backed prototypes with sample data. The composer accepts one brief at a time. Open **Prototype files** to import, edit, or export JSON.
+The component registry is in `src/prototype/spec.js`. The local Playground builder maps supported revenue-cycle briefs and named templates to catalog-backed prototypes with sample data. The composer accepts one brief at a time. After building a prototype from a brief, use **Download prototype** in the preview to save review HTML or the JSON configuration.
 
 Use synthetic records in prototypes. The preview simulates state changes in the browser.
+
+In an exported review HTML file, links between the included templates open in the same file. Use **Back to shared prototype** to return to the original snapshot.

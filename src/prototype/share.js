@@ -1,5 +1,7 @@
+import { templates } from '../data/templates.js';
 import { downloadFile } from '../lib/dom.js';
-import { validateSpec } from './spec.js';
+import { parseRoute } from '../lib/routing.js';
+import { makeSpec, validateSpec } from './spec.js';
 
 const embeddedId = 'shared-prototype';
 
@@ -11,6 +13,16 @@ export function readSharedSpec() {
   } catch {
     return null;
   }
+}
+
+export function resolveSharedReview(embedded, hash) {
+  const { section, params } = parseRoute(hash);
+  const template = params.get('template');
+  const claim = params.get('claim');
+  if (section !== 'playground' || !templates.some(({ id }) => id === template)) return embedded;
+  const original = embedded.nodes.find(({ type }) => type === 'denial-resolution');
+  if (template === embedded.template && (!claim || claim === original?.props.claim)) return embedded;
+  return makeSpec(template, { claim });
 }
 
 export async function exportReview(spec) {

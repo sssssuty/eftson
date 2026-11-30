@@ -1,3 +1,4 @@
+import { workflowCopy } from '../data/writing-style.js';
 import { cell, dataTable } from '../components/ui/data-table.js';
 import { popupWindow, showDialog } from '../components/ui/dialog.js';
 import { select } from '../components/ui/dropdown.js';
@@ -60,7 +61,7 @@ export function denialQueue(state) {
         const total = selected.size;
         for (const row of data) if (selected.has(row.id)) row.team = team.value;
         selected.clear();
-        feedback.textContent = total + (total === 1 ? ' claim assigned to ' : ' claims assigned to ') + team.value + '.';
+        feedback.textContent = workflowCopy.claimsAssigned(total, team.value);
         modal.close();
         refresh();
         encounter.focus();
@@ -124,7 +125,7 @@ export function denialQueue(state) {
       { kind: 'action' }),
     ]);
     table.replaceChildren(shown.length ? dataTable(headers, rows, { caption: 'Sample denial management claims' })
-      : el('p', { role: 'status' }, 'No claims match these filters.'));
+      : el('p', { role: 'status' }, workflowCopy.noClaimsMatch));
     assign.disabled = !selected.size;
     count.textContent = items.length + (items.length === 1 ? ' claim' : ' claims') + (selected.size ? ' · ' + selected.size + ' selected' : '');
     if (focusKey != null) table.querySelectorAll('thead th button')[focusKey]?.focus();
@@ -145,7 +146,7 @@ export function denialQueue(state) {
     } }) : []);
     drawRows();
   }
-  const clear = button('Clear filters', { tone: 'link', onClick: () => {
+  const clear = button(workflowCopy.clearFilters, { tone: 'link', onClick: () => {
     for (const key of ['patientQuery', 'encounterQuery', 'team', 'payer', 'reason', 'resolution', 'state', 'saved']) state[key] = '';
     patient.value = ''; encounter.value = ''; assignee.value = ''; namedState.value = ''; payer.value = ''; saved.value = '';
     refresh();

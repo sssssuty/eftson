@@ -5,7 +5,7 @@ import { componentDescriptions } from './components.js';
 const interactive = new Set([
   'Breadcrumbs Item', 'Button', 'Character Count', 'Checkbox', 'Dropdown Menu Item', 'Input Elements', 'Chips',
   'Navigation Tab', 'Radio Selection Element', 'Breadcrumbs', 'Chip',
-  'Input', 'Filter Item', 'Slider', 'Tabs', 'Data Table Cell', 'Warning Banner', 'Toggle',
+  'Input', 'Message Box', 'Filter Item', 'Slider', 'Tabs', 'Data Table Cell', 'Warning Banner', 'Toggle',
   'Tooltips', 'Radio Selection', 'Navigation Profile', 'Conversational AI', 'Date Picker',
   'Dropdown Menu', 'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Navigation',
   'Product Sidebar', 'Analytics Chart', 'Heatmap', 'Resolution Section', 'File Dropzone',
@@ -17,7 +17,7 @@ const registered = {
   'Data Table': 'queue',
   'Filter Bar & Dropdown Menu': 'queue',
   'Popup Window': 'queue',
-  Alert: 'note',
+  'System Notification Popup': 'note',
   'Warning Banner': 'note',
   'Conversational AI': 'chat',
   'Data Visualization Axis': 'chart',

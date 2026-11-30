@@ -1,7 +1,9 @@
 import { referenceTemplates } from '../data/templates.js';
 import { parseLocalEdit, UnsupportedPrototypeEdit } from './edits.js';
+import { formatDescription } from './copy-review.js';
 import { makePatternSpec } from './patterns.js';
-import { makeSpec, validatePlaygroundSpec } from './spec.js';
+import { makeSpec, validatePlaygroundSpec, withComponentUsage } from './spec.js';
+import { atomsFromBrief } from './atom-composition.js';
 
 const workflows = [
   [/eligibility checklist|prerequisite checklist|checklist|资格清单|检查清单/i, 'eligibility-checklist'],
@@ -25,7 +27,39 @@ const underpayments = /underpaid|underpayments?|shortfalls?|reimburse|少付|支
 const rejected = /clearinghouse|reject(?:ion|ed|s)?|清算所|退单/i;
 const denials = /denials?|拒付/i;
 const readEdit = /^(?:(?:rename|change|set|switch|replace|move|enable|disable|add)\b|use (?:a )?(?:bar|line|compact)\b|把|(?:表格|table)\s*(?:增加|添加|加))/i;
-const offCatalog = /\b(?:shadcn|bootstrap|material ui|tailwind|antd|ant design|custom widget|google maps|custom css)\b|自定义组件|第三方组件/i;
+const externalComponents = /\b(?:shadcn|bootstrap|material ui|tailwind|antd|ant design|google maps|custom css|custom html)\b|第三方组件/i;
+const customComposition = /\bcustom (?:[a-z-]+ ){0,3}(?:widgets?|components?|layouts?|sections?|screens?)\b|自定义组件/i;
+
+function checkBrief(text, usage) {
+  if (!text) throw new Error('Describe the screen and what people should be able to do with it.');
+  if (text.length > 600) throw new Error('Keep the brief to 600 characters or fewer.');
+  if (externalComponents.test(text)) throw new Error('Choose building blocks from the Youlify Components catalog.');
+  if (usage === 'catalog' && customComposition.test(text)) {
+    throw new Error('Choose components from the Youlify Components catalog or switch Component Usage to the flexible option to compose a section from atoms.');
+  }
+}
+
+function appendAtomSection(spec, atoms) {
+  const idBase = 'atom-section';
+  let id = idBase;
+  let index = 1;
+  while (spec.nodes.some((node) => node.id === id)) id = idBase + '-' + ++index;
+  return {
+    ...spec,
+    nodes: [...spec.nodes, { id, type: 'atom-section', props: { title: 'Review controls', atoms } }],
+    ...(spec.layout && { layout: [...spec.layout, [id]] }),
+  };
+}
+
+function makeAtomComposition(text, atoms) {
+  const requested = text.match(/^(?:build|create|make|design)\s+(?:an?\s+)?(.+?)(?=\s+(?:with|using|so|for)\s|[.!\n]|$)/i)?.[1]?.trim();
+  const title = requested && requested.length <= 180 ? requested[0].toUpperCase() + requested.slice(1) : 'Prototype';
+  const heading = screenCopy(text, { title, description: 'Use the controls below to try this workflow.' });
+  return appendAtomSection({
+    ...makeSpec(), template: 'atom-composition',
+    nodes: [{ id: 'page-heading', type: 'heading', props: heading }],
+  }, atoms);
+}
 
 function screenCopy(brief, fallback) {
   const title = brief.match(/(?:^|\n)\s*(?:title|标题)\s*[:：]\s*([^\n]+)/i)?.[1]
@@ -35,27 +69,34 @@ function screenCopy(brief, fallback) {
     || brief.match(/\bso (?:that )?([^.!?\n]+)/i)?.[1]
     || (audience && 'Help ' + audience[1] + ' ' + audience[2]))?.trim();
   if (goal) {
-    return { title: title?.trim() || fallback.title, description: goal[0].toUpperCase() + goal.slice(1).replace(/[.。]$/, '') + '.' };
+    return { title: title?.trim() || fallback.title, description: formatDescription(goal) };
   }
   return { title: title?.trim() || fallback.title, description: fallback.description || brief };
 }
 
-export function createPrototype(brief) {
+export function createPrototype(brief, usage = 'catalog') {
   const text = brief.trim();
-  if (!text) throw new Error('Describe the screen and what people should be able to do with it.');
-  if (text.length > 600) throw new Error('Keep the brief to 600 characters or fewer.');
-  if (offCatalog.test(text)) throw new Error('Choose components from the Youlify Components catalog for this prototype.');
+  checkBrief(text, usage);
+  const finish = (spec) => validatePlaygroundSpec(withComponentUsage(spec, usage));
+  const atoms = atomsFromBrief(text);
+  if (usage === 'atoms' && atoms.length) return finish(makeAtomComposition(text, atoms));
+  if (usage === 'atoms' && customComposition.test(text)) {
+    throw new Error('Name the Youlify atoms for this section, such as a checkbox, text area, or button.');
+  }
   const normalized = text.toLowerCase();
   const reference = referenceTemplates.find(({ name }) => normalized.includes(name.toLowerCase()));
   if (reference) {
     const spec = makeSpec(reference.id);
     spec.nodes[0].props = screenCopy(text, spec.nodes[0].props);
-    return validatePlaygroundSpec(spec);
+    return finish(spec);
   }
   const workflow = workflows.find(([matches]) => matches.test(text))?.[1];
   const template = underpayments.test(text) ? 'underpayments' : rejected.test(text) ? 'clearinghouse' : denials.test(text) ? 'denial-insights' : null;
   if (!workflow && !template) {
-    throw new Error('This brief doesn’t match a supported screen yet. Describe a claims queue, analytics dashboard, eligibility checklist, or appeal workflow.');
+    const examples = usage === 'atoms'
+      ? 'Name the atoms you need, such as a checkbox, text area, or button.'
+      : 'Describe a claims queue, analytics dashboard, eligibility checklist, or appeal workflow.';
+    throw new Error('This brief doesn’t match a supported screen yet. ' + examples);
   }
 
   const usesClaimsSeed = template && (!workflow || workflow === 'work-queue' || (template === 'underpayments' && workflow === 'analytics-dashboard'));
@@ -70,17 +111,22 @@ export function createPrototype(brief) {
   }
   const chart = spec.nodes.find(({ type }) => type === 'chart');
   if (chart && /line chart|折线图/i.test(text)) chart.props.style = 'line';
-  return validatePlaygroundSpec(spec);
+  return finish(spec);
 }
 
-export function applyPlaygroundBrief(brief, current) {
+export function applyPlaygroundBrief(brief, current, usage = current?.componentUsage ?? 'catalog') {
   const text = brief.trim();
-  if (!current || !readEdit.test(text)) return { spec: createPrototype(text), newScreen: true };
-  if (offCatalog.test(text)) throw new Error('Choose components from the Youlify Components catalog for this prototype.');
+  if (!current || !readEdit.test(text)) return { spec: createPrototype(text, usage), newScreen: true };
+  checkBrief(text, usage);
+  const finish = (spec) => ({ spec: validatePlaygroundSpec(withComponentUsage(spec, usage)), newScreen: false });
   try {
-    return { spec: validatePlaygroundSpec(parseLocalEdit(text, current)), newScreen: false };
+    return finish(parseLocalEdit(text, current));
   } catch (error) {
     if (!(error instanceof UnsupportedPrototypeEdit)) throw error;
+    if (usage === 'atoms' && /^(?:add\b|添加|增加)/i.test(text)) {
+      const atoms = atomsFromBrief(text);
+      if (atoms.length) return finish(appendAtomSection(current, atoms));
+    }
     throw new Error('That edit is unavailable. ' + error.message);
   }
 }

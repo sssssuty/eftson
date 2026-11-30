@@ -1,3 +1,5 @@
+import { workflowCopy } from '../data/writing-style.js';
+import { renderAtomSection } from './atom-composition.js';
 import { cell, dataTable, secondaryTable } from '../components/ui/data-table.js';
 import { popupWindow, showDialog } from '../components/ui/dialog.js';
 import { icon } from '../components/ui/icon.js';
@@ -15,7 +17,7 @@ const claimOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' 
 let queueSequence = 0;
 
 export function makeRuntime() {
-  return { queues: Object.create(null), month: monthlyDenials.at(-1)[0], checks: Object.create(null), forms: Object.create(null), wizards: Object.create(null), referenceScreens: Object.create(null) };
+  return { queues: Object.create(null), month: monthlyDenials.at(-1)[0], checks: Object.create(null), forms: Object.create(null), wizards: Object.create(null), referenceScreens: Object.create(null), atoms: Object.create(null) };
 }
 
 function queueState(runtime, id, config) {
@@ -79,7 +81,7 @@ function confirmBulk(config, state, onComplete) {
     event.preventDefault();
     const value = control.value.trim();
     if (!value) {
-      control.setCustomValidity(appeal ? 'Enter an appeal reason.' : 'Choose a team.');
+      control.setCustomValidity(appeal ? workflowCopy.appealReasonRequired : 'Choose a team.');
       control.reportValidity();
       return;
     }
@@ -90,8 +92,8 @@ function confirmBulk(config, state, onComplete) {
     }
     state.selected.clear();
     state.feedback = appeal
-      ? (count === 1 ? 'Appeal draft created for ' : 'Appeal drafts created for ') + countLabel + '.'
-      : countLabel + ' assigned to ' + value + '.';
+      ? workflowCopy.appealDraftsCreated(count)
+      : workflowCopy.claimsAssigned(count, value);
     modal.close();
     onComplete();
   });
@@ -159,8 +161,8 @@ function renderQueue(node, runtime, hooks) {
     filterTrigger.replaceChildren(icon('filter'), activeFilters ? 'Filters (' + activeFilters + ')' : 'Filters');
     if (config.source === 'underpayments') hooks.showPayer?.(state.payer);
     if (!visible.length) {
-      results.replaceChildren(el('div', { class: 'queue-empty' }, el('strong', null, 'No claims match these filters.'),
-        button('Clear filters', { onClick: clearFilters })));
+      results.replaceChildren(el('div', { class: 'queue-empty' }, el('strong', null, workflowCopy.noClaimsMatch),
+        button(workflowCopy.clearFilters, { onClick: clearFilters })));
       syncSelection();
       return;
     }
@@ -237,7 +239,7 @@ function renderQueue(node, runtime, hooks) {
   payer.addEventListener('change', () => { state.payer = payer.value; refreshRows(); });
   statusFilter.addEventListener('change', () => { state.status = statusFilter.value; refreshRows(); });
   summary.tabIndex = -1;
-  const clear = button('Clear filters', { tone: 'text', size: 'sm', onClick: clearFilters });
+  const clear = button(workflowCopy.clearFilters, { tone: 'text', size: 'sm', onClick: clearFilters });
   function openFilters() {
     const body = el('div', { class: 'youlify-popup-fields' }, field('Search claims', search), field('Payer', payer), field('Status', statusFilter));
     const modal = showDialog(popupWindow('Claim filters', null, body,
@@ -378,7 +380,13 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
     const props = node.props;
     let piece;
     switch (node.type) {
-      case 'heading': piece = workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description); break;
+      case 'heading':
+        piece = spec.template === 'atom-composition'
+          ? el('header', { class: 'prototype-atom-heading' }, el('h1', { class: 'youlify-type-h6' }, props.title),
+            props.description && el('p', { class: 'youlify-type-label-medium-medium' }, props.description))
+          : workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description);
+        break;
+      case 'atom-section': piece = renderAtomSection(node, runtime); break;
       case 'metrics': piece = renderMetrics(props); break;
       case 'chart': piece = renderChart(props, runtime, hooks); break;
       case 'queue': piece = renderQueue(node, runtime, hooks); break;

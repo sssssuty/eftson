@@ -1,3 +1,4 @@
+import { workflowCopy } from '../data/writing-style.js';
 import { alertBox, status } from '../components/ui/feedback.js';
 import { select } from '../components/ui/dropdown.js';
 import { formList, formListRow, formListSection } from '../components/ui/form-list.js';
@@ -45,7 +46,7 @@ export function formBlock({ id, props: { title, claim, mode } }, runtime) {
   ], { onSubmit: (event) => {
       event.preventDefault();
       if (!reason.value.trim()) {
-        reason.setCustomValidity(appeal ? 'Enter an appeal reason.' : 'Enter a review note.');
+        reason.setCustomValidity(appeal ? workflowCopy.appealReasonRequired : 'Enter a review note.');
         reason.reportValidity();
         return;
       }
@@ -66,7 +67,7 @@ export function wizardBlock({ id, props: { title, claim: claimId } }, runtime) {
 
   function draw(focus = false) {
     if (state.step === labels.length) {
-      stage.replaceChildren(alertBox('Appeal draft created', 'The sample appeal for ' + claimId + ' is ready for review.', 'success'),
+      stage.replaceChildren(alertBox(workflowCopy.appealDraftCreated, workflowCopy.draftReadyForReview(claimId), 'success'),
         button('Start over', { onClick: () => { state.step = 0; state.reason = ''; draw(true); } }));
       if (focus) stage.querySelector('button').focus();
       return;
@@ -83,7 +84,7 @@ export function wizardBlock({ id, props: { title, claim: claimId } }, runtime) {
     const form = el('form', { class: 'review-form', onSubmit: (event) => {
       event.preventDefault();
       if (state.step === 1 && !state.reason.trim()) {
-        textarea.setCustomValidity('Enter an appeal reason.');
+        textarea.setCustomValidity(workflowCopy.appealReasonRequired);
         textarea.reportValidity();
         return;
       }

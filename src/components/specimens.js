@@ -1,3 +1,5 @@
+import { buttonExample } from './button-specimens.js';
+import { chipFamilyExample } from './chip-specimens.js';
 import { referenceSpecimens } from './reference-specimens.js';
 import { breadcrumbs, displayFormText, informationCard, navigationSectionLabel, pagination, productFooter, steps, tooltip, warningBanner } from './ui/surfaces.js';
 import { pageHeaderExamples } from './page-header-specimens.js';
@@ -5,15 +7,15 @@ import { dataTable } from './ui/data-table.js';
 import { tableCellSpecimens, secondaryTableSpecimen } from './table-specimens.js';
 import { progressIndicator, progressMeter } from './ui/progress.js';
 import { popupWindow, showDialog } from './ui/dialog.js';
-import { checkboxLabel, radio, toggle } from './ui/selection.js';
+import { checkboxLabel, radioLabel, toggle } from './ui/selection.js';
 import { tabItem, tabs } from './ui/tabs.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { datePicker } from './ui/date-picker.js';
 import { alertIcon, alertBox, chip, status, tag, inputTag } from './ui/feedback.js';
 import { actionDropdown, dropdownItemList, select } from './ui/dropdown.js';
 import { icon, iconNames } from './ui/icon.js';
-import { multiSelectionInput, selectionInput, selectionStatusOption, selectionTagOption, textAreaInput } from './ui/input-elements.js';
-import { characterCount, countCharacters, response } from './ui/input-feedback.js';
+import { multiSelectionInput, selectionInput, shortTextInput, selectionStatusOption, selectionTagOption, textAreaInput } from './ui/input-elements.js';
+import { characterCount, countCharacters, inlineFeedback, response } from './ui/input-feedback.js';
 import { button, downloadJSON, el, field, input } from '../lib/dom.js';
 import { COLOR_GROUPS, CORNER_TOKENS, DIVIDER_TOKENS, ICON_TOKENS, SHADOW_TOKENS, SPACING_TOKENS, TYPE_STYLES } from '../data/foundations.js';
 import { claimFixtures } from '../prototype/fixtures.js';
@@ -74,15 +76,6 @@ function foundation(name) {
 
 }
 
-export function buttonExample(sizes = ['lg', 'md', 'sm']) {
-  const message = el('span', { role: 'status', class: 'specimen-feedback' });
-  const controls = sizes.map((size) => row(
-    ...[['solid', 'Save changes'], ['soft', 'Review'], ['outline', 'Cancel'], ['text', 'View details']].map(([tone, label]) =>
-      button(label, { tone, size, onClick: () => { message.textContent = label + ' selected.'; } })),
-    button('Disabled', { tone: 'solid', size, disabled: true })));
-  return stack(...controls, message);
-}
-
 export function checkboxExamples(size) {
   return row(checkboxLabel('Unselected', { size }),
       checkboxLabel('Selected', { size, checked: true }),
@@ -98,8 +91,8 @@ function checkExample() {
 
 function radioExample(name) {
   return el('fieldset', { class: 'native-fieldset' }, el('legend', null, name),
-    ['Billing review', 'Payer follow-up', 'Appeals', 'Closed team'].map((label, index) => el('label', null,
-      radio({ name: 'review-team', checked: index === 0, disabled: index === 3 }), label)));
+    ['Billing review', 'Payer follow-up', 'Appeals', 'Closed team'].map((label, index) =>
+      radioLabel(label, { name: 'review-team', checked: index === 0, disabled: index === 3 })));
 }
 
 function inputExample(elementsOnly) {
@@ -119,49 +112,45 @@ function characterCountExample() {
   return stack(field('Review note', control), count.counter);
 }
 
-export function inputElementExamples(primary, variant) {
-  if (primary) return field('Review message', textAreaInput({ composer: true, feedback: true }), 'Keep the message to 40 characters.');
+const inputDemoTags = ['Worker’s Comp', 'Medicare', 'Commercial', 'Appeals', 'Primary', 'Secondary', 'In network', 'Follow-up', 'Review'];
+const inputDemoText = ['Billing review', 'Appeals team', 'Payer follow-up'];
 
-  const states = ['Default', 'Hover', 'Focus', 'Filled', 'Error', 'Disabled'];
-  const tags = ['Worker’s Comp', 'Medicare', 'Commercial', 'Appeals', 'Primary', 'Secondary', 'In network', 'Follow-up', 'Review'];
-  const text = ['Billing review', 'Appeals team', 'Payer follow-up'];
-  const tagOptions = [selectionTagOption(tags[0], 'teal'), selectionTagOption(tags[1], 'yellow'), selectionTagOption(tags[2], 'purple')];
-  const statuses = [selectionStatusOption('1/4', 'quarter'), selectionStatusOption('Complete', 'done'), selectionStatusOption('Archived', 'archived')];
+export function inputElementExample(type, state, label) {
+  const value = state === 'filled' ? 'Ready for review.' : '';
+  if (type === 'tag-selection') {
+    const count = { hover: 3, focus: 3, filled: 3, error: 3, disabled: 3, wrapped: 8 }[state] || 0;
+    return multiSelectionInput(inputDemoTags, { state, label, values: inputDemoTags.slice(0, count) });
+  }
+  if (type === 'short-text-input') return shortTextInput({ label, state, value });
+  if (type === 'text-area' || type === 'message-box') {
+    return textAreaInput({ label, state, value, composer: type === 'message-box' });
+  }
+  return selectionInput(inputDemoText, { state, label, value: state === 'filled' ? inputDemoText[0] : '' });
+}
 
-  function group(name, examples, create) {
-    return el('section', { class: 'input-element-variants' },
-      el('h3', { class: 'youlify-type-label-large-semibold' }, name),
-      examples.map((caption) => el('div', { class: 'input-element-variant' },
-        el('strong', { class: 'youlify-type-label-small-semibold' }, caption), create(caption.toLowerCase(), name + ' – ' + caption))));
-  }
-  function single(name, options, filled, disabled = '') {
-    return group(name, states, (state, label) => selectionInput(options, {
-      state, label, value: state === 'filled' ? filled : state === 'disabled' ? disabled : '',
-    }));
-  }
-  function area(name, composer) {
-    return group(name, ['Default', 'Filled', 'Disabled'], (state, label) => textAreaInput({
-      state, label, composer, value: state === 'filled' || (composer && state === 'disabled') ? 'Ready for review.' : '',
-    }));
-  }
+export function inlineFeedbackExample(state = 'Empty') {
+  const count = { Empty: 0, 'Within limit': 26, 'Over limit': 41 }[state];
+  const message = {
+    Empty: 'Enter up to 40 characters.',
+    'Within limit': response('Message is within the limit.', 'success'),
+    'Over limit': response('Use 40 characters or fewer.', 'error'),
+  }[state];
+  return inlineFeedback(el('div', null, message), characterCount(count, 40).counter);
+}
 
-  const examples = {
-    'Single Selection': () => el('div', { class: 'input-element-grid' }, single('Single Selection Text', text, text[0]),
-      single('Single Selection Tag', tagOptions, tags[0], tags[0]), single('Single Selection Status', statuses, '1/4', 'Archived')),
-    'Multi Selection': () => group('Multi Selection', [...states, 'Wrapped'], (state, label) => multiSelectionInput(tags, {
-      state, label, values: tags.slice(0, state === 'wrapped' ? 8 : 3),
-    })),
-    'Text Area': () => area('Text Area', false),
-    'Message Box': () => area('Message Box', true),
-    'Inline feedback': () => stack(
-      row(button('Response', { href: '#/components/response', tone: 'link' }),
-        button('Character Count', { href: '#/components/character-count', tone: 'link' })),
-      el('div', { class: 'input-element-grid' },
-        field('Empty message', textAreaInput({ composer: true, feedback: true }), 'Enter up to 40 characters.'),
-        field('Message over the limit', textAreaInput({ composer: true, feedback: true,
-          value: 'Check the remittance before filing appeal' }), 'Shorten the message to clear the error.'))),
-  };
-  return variant ? examples[variant]() : stack(Object.values(examples).map((render) => render()));
+function inputElementExamples(mode, primary) {
+  const type = mode?.id || 'selection';
+  const name = mode?.name || 'Selection';
+  if (primary) return field(name, inputElementExample(type, 'default', name));
+  if (type !== 'selection') return inputElementExample(type, 'filled', name);
+  return el('div', { class: 'input-element-grid' },
+    ...[
+      ['Text', inputDemoText, inputDemoText[0]],
+      ['Tag', inputDemoTags.slice(0, 3).map((tag, index) => selectionTagOption(tag, ['teal', 'yellow', 'purple'][index])), inputDemoTags[0]],
+      ['Status', [selectionStatusOption('1/4', 'quarter'), selectionStatusOption('Complete', 'done'), selectionStatusOption('Archived', 'archived')], '1/4'],
+    ].map(([kind, options, value]) => el('section', { class: 'input-element-variants' },
+      el('h3', { class: 'youlify-type-label-large-semibold' }, kind),
+      selectionInput(options, { label: 'Selection – ' + kind, value }))));
 }
 
 function tabExample(labels, style = '') {
@@ -360,18 +349,19 @@ function crumbs(single) {
   return breadcrumbs(single ? items.slice(0, 1) : items, { preview: true });
 }
 
+export function notificationPopupExample(state) {
+  return state === 'Failed'
+    ? alertBox('Add the remittance to continue.', null, 'error')
+    : alertBox('Review saved.', null, 'success');
+}
+
 const primaryExamples = {
   Shadow: () => el('div', { class: 'shadow-sample youlify-shadow-small' }, 'Small shadow'),
   Divider: () => el('hr', { class: 'youlify-divider youlify-divider-primary' }),
   'Alert Icon': () => alertIcon('warning', 'Warning'),
-  Button: () => {
-    const feedback = el('span', { role: 'status' });
-    return row(button('Save changes', { tone: 'solid', onClick: () => { feedback.textContent = 'Sample saved.'; } }), feedback);
-  },
   Checkbox: () => checkboxLabel('Select claim for review'),
   Input: () => inputExample(true),
   Chips: () => chip('Needs review', { withIcon: true }),
-  Chip: () => chip('Needs review', { withIcon: true }),
   Status: () => status('Needs review', 'threeQuarters'),
   'Tab Menu Item': () => tabs(['Overview', 'Activity'].map((title) => ({ title, content: title + ' for claim CLM-10482.' })), { label: 'Claim views' }),
   Tabs: () => tabs(['Overview', 'Details', 'Activity'].map((title) => ({ title, content: title + ' for claim CLM-10482.' })), { label: 'Claim views' }),
@@ -382,7 +372,7 @@ const primaryExamples = {
     filter.append(removable, restore);
     return filter;
   },
-  Alert: () => alertBox('Review saved', 'Claim changes are ready for the billing team.', 'success'),
+  'System Notification Popup': () => notificationPopupExample('Success'),
   Message: () => el('p', { class: 'message-bubble' }, 'Show claims awaiting review.'),
   'Data Table Cell': () => tableExample(true),
   'Data Table': () => tableExample(true),
@@ -394,6 +384,7 @@ const primaryExamples = {
 };
 
 export function specimen(record, { primary = false, mode } = {}) {
+  if (record.name === 'Chip') return chipFamilyExample(mode, { primary });
   if (Object.hasOwn(referenceSpecimens, record.name)) return referenceSpecimens[record.name]();
   if (primary && Object.hasOwn(primaryExamples, record.name)) return primaryExamples[record.name]();
   if (record.group === 'Foundations' || record.name === 'Shadow' || record.name === 'Divider') return foundation(record.name);
@@ -408,14 +399,15 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Response': return response('Review saved.', 'success');
     case 'Breadcrumbs Item': return crumbs(true);
     case 'Breadcrumbs': return crumbs(false);
-    case 'Button': return buttonExample();
+    case 'Button': return buttonExample({ mode });
     case 'Checkbox': return checkExample();
     case 'Dropdown Menu Item': return dropdownItemExamples({ mode, primary });
     case 'Dropdown Menu': return dropdownExample();
-    case 'Input Elements': return inputElementExamples(primary);
+    case 'Input Elements': return inputElementExamples(mode, primary);
+    case 'Message Box': return field('Review message', textAreaInput({ composer: true, feedback: true }), 'Keep the message to 40 characters.');
+    case 'Inline Feedback': return inlineFeedbackExample();
     case 'Input': return inputExample(false);
-    case 'Chips':
-    case 'Chip': return stack(...['large', 'medium', 'small'].map(chipExamples));
+    case 'Chips': return stack(...['large', 'medium', 'small'].map(chipExamples));
     case 'Navigation Section Label': return navigationSectionLabel('Revenue cycle');
     case 'Navigation Tab': return tabExample(['Claims', 'Denials'], 'navigation-example');
     case 'Navigation': return tabExample(['Overview', 'Claims', 'Denials'], 'navigation-example');
@@ -432,10 +424,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Steps': return steps(['Review', 'Prepare', 'Confirm']);
     case 'Radio Selection Element': return radioExample('Assign to');
     case 'Radio Selection': return radioExample('Review team');
-    case 'Alert': return stack(alertBox('Review saved', 'Claim changes are ready for the billing team.', 'success'),
-      alertBox('Payment details missing', 'Add the remittance before continuing.', 'error'),
-      alertBox('Filing deadline approaching', 'Submit the appeal by Friday.', 'warning'),
-      alertBox('Review in progress', 'The claim is assigned to billing review.'));
+    case 'System Notification Popup': return stack(notificationPopupExample('Success'), notificationPopupExample('Failed'));
     case 'Card': return informationCard('Claim information', [['Claim ID', 'CLM-10482'], ['Payer', 'Blue Shield'], ['Shortfall', '$95.00']]);
     case 'Display Form Text': return el('dl', null, displayFormText('Payer', 'Blue Shield'));
     case 'Filter Item': return filterExample(false);
@@ -485,6 +474,7 @@ export function specimen(record, { primary = false, mode } = {}) {
   }
 }
 
-export function hasVariantExamples(name) {
-  return Object.hasOwn(primaryExamples, name) || ['Form List', 'Dropdown Menu Item', 'Input Elements'].includes(name);
+export function hasVariantExamples(name, mode) {
+  if (name === 'Input Elements') return !mode || mode.id === 'selection';
+  return Object.hasOwn(primaryExamples, name) || ['Form List', 'Dropdown Menu Item', 'Chip'].includes(name);
 }

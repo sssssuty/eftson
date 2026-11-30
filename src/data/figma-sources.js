@@ -23,7 +23,7 @@ export const figmaSources = {
   "Tag": ["5770:6491", 38],
   "Steps": ["6393:17611", 23],
   "Radio Selection Element": ["9890:6658", 4],
-  "Alert": ["3675:5839", 2],
+  "System Notification Popup": ["3675:5839", 2],
   "Breadcrumbs": ["72:1276", 1],
   "Card": ["3459:3724", 9],
   "Chip": ["72:1105", 0],

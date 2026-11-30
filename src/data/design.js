@@ -6,7 +6,7 @@ export const docs = [
     groups: [
       { title: 'Define the workflow', copy: 'Name the role, the decision they need to make, and the next action. Include the data fields and states the reviewer needs to exercise.', example: 'Billing managers need to identify underpaid claims by payer, inspect shortfalls, and move eligible claims into an appeal draft.' },
       { title: 'Start with a template', copy: 'Use Clearinghouse Rejection for an operations queue or Denial Insights Copilot for an analytics flow. Use the component inventory to inspect coverage before adding a new interaction.', links: [['Browse templates', '#/templates'], ['Browse patterns', '#/patterns'], ['Review component coverage', '#/components/all']] },
-      { title: 'Review the prototype', copy: 'Walk through default, empty, error, and completion states. Use synthetic records and confirm labels, actions, and state changes with the team. Export a review HTML file for a teammate to open directly, or share JSON for further edits.', links: [['Open Playground', '#/playground']] },
+      { title: 'Review the prototype', copy: 'Walk through default, empty, error, and completion states. Use synthetic records and confirm labels, actions, and state changes with the team. After building a prototype in Playground, download a review HTML file for a teammate to open directly.', links: [['Open Playground', '#/playground']] },
     ],
   },
   {
@@ -23,23 +23,16 @@ export const docs = [
   {
     id: 'writing-style',
     title: 'Writing style',
-    description: 'Use clear, specific interface language that helps revenue cycle teams decide what to do next.',
-    groups: [
-      { title: 'Write for the task', copy: 'Use sentence case and familiar terms from the workflow. Match labels across the queue, detail view, and confirmation. Use claim, payer, denial, and appeal where each term describes the record or action.', example: 'Claims with missing information' },
-      { title: 'Name the action and object', copy: 'Start action labels with a verb. Make the affected object and scope clear when the action is consequential.', example: 'Create appeal draft · Assign 3 claims · Export filtered claims' },
-      { title: 'Explain errors and recovery', copy: 'Say what happened and give a next step. When possible, put the message next to the field or action it refers to.', example: 'Enter an appeal reason before creating the draft.' },
-      { title: 'Write useful empty and success states', copy: 'Explain what the result means. Distinguish a queue with no records from a search with zero matches. For a bulk update, include the count and outcome.', example: 'No claims match these filters. Clear filters to see all claims. · Appeal drafts created for 3 claims.' },
-      { title: 'Use believable prototype data', copy: 'Use synthetic claim IDs, roles, dates, and amounts. Keep status labels consistent across views and distinguish a draft from a submitted appeal.', example: 'Appeal drafted · Submitted to payer · Closed' },
-    ],
+    description: 'Guidance and examples for writing in the Youlify voice.',
   },
   {
     id: 'prototype-spec',
     title: 'Prototype specification',
     description: 'Use the prototype JSON to review, share, and reproduce changes.',
     groups: [
-      { title: 'Build from a brief', copy: 'In Playground, describe the screen, who uses it, and what they need to do. The local builder creates a preview for supported workflows using components from the Youlify catalog.' },
-      { title: 'Edit a prototype', copy: 'Use the same input for a title change, a line chart, a CPT column, or moving filters. Open Prototype files to edit JSON. Apply JSON validates the components and Youlify appearance before updating the preview.' },
-      { title: 'Share a review snapshot', copy: 'Export review HTML to share a self-contained interactive copy. Export valid JSON to share an editable copy for the Playground. Use Reset sample data to replay the flow.', links: [['Open Playground', '#/playground']] },
+      { title: 'Build from a brief', copy: 'In Playground, describe the screen, who uses it, and what they need to do. Choose existing Youlify components for a supported workflow or use the flexible option to compose a new section from named Youlify atoms. Both options apply the Youlify writing rules.' },
+      { title: 'Edit a prototype', copy: 'Use the same input to change the title or description, switch to a line chart, add a CPT column, or move filters. Select Review copy in the preview to check editable wording against the writing guide.' },
+      { title: 'Share a review snapshot', copy: 'After a Playground brief generates a result, open Download prototype in the preview. Choose review HTML for a self-contained interactive copy or JSON for the prototype configuration. Use Reset sample data to replay the flow.', links: [['Open Playground', '#/playground']] },
     ],
   },
 ];

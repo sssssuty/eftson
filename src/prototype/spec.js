@@ -2,6 +2,20 @@ import { referenceNodeType, referenceTemplates, templates } from '../data/templa
 import { denialClaim, denialClaims } from './denial-data.js';
 import { inventory } from '../data/inventory.js';
 import { claimColumns, claimFixtures, claimSets } from './fixtures.js';
+import { atomKinds } from './atom-composition.js';
+import { reviewPrototypeCopy } from './copy-review.js';
+
+export const componentUsageOptions = [
+  { value: 'catalog', label: 'Only use existing Youlify Design System Components' },
+  { value: 'atoms', label: 'Have flexibility go beyond existing components, but strictly uses Youlify Design System Atoms' },
+];
+
+export function withComponentUsage(spec, usage) {
+  const next = { ...spec };
+  if (usage === 'catalog') delete next.componentUsage;
+  else next.componentUsage = usage;
+  return next;
+}
 
 const text = (value) => typeof value === 'string' && value.trim().length > 0 && value.length <= 180;
 const longText = (value) => typeof value === 'string' && value.trim().length > 0 && value.length <= 600;
@@ -11,11 +25,21 @@ const columns = (value) => Array.isArray(value) && value.length >= 2 && value.le
 
 const claim = (value) => claimFixtures.some(({ id }) => value === id);
 const selection = (value) => Array.isArray(value) && value.length <= 6 && new Set(value).size === value.length && value.every(claim);
+const catalogAtoms = new Set(inventory.filter(({ group }) => group === 'Atoms').map(({ name }) => name));
+const validAtoms = (value) => Array.isArray(value) && value.length > 0 && value.length <= 8
+  && value.every((atom) => object(atom) && Object.keys(atom).length === 2 && text(atom.label)
+    && typeof atom.kind === 'string' && Object.hasOwn(atomKinds, atom.kind) && catalogAtoms.has(atomKinds[atom.kind].component))
+  && new Set(value.map(({ kind, label }) => kind + ':' + label)).size === value.length;
 
 const reportViews = referenceTemplates.filter((template) => referenceNodeType(template) === 'analytics-report').map(({ view }) => view);
 const denialViews = referenceTemplates.filter((template) => referenceNodeType(template) === 'denial-resolution').map(({ view }) => view);
 
 export const prototypeRegistry = {
+  'atom-section': {
+    label: 'Youlify atom composition',
+    use: 'Compose a new section from Youlify Design System atoms.',
+    props: { title: [text, 'Section title'], atoms: [validAtoms, 'Choose up to eight unique Youlify atoms with labels'] },
+  },
   heading: {
     label: 'Page header',
     components: ['Page Header'],
@@ -54,9 +78,13 @@ export const prototypeRegistry = {
   },
   note: {
     label: 'Inline notice',
-    components: ['Alert'],
+    components: ['System Notification Popup'],
     use: 'Explain an exception or an important constraint near the work it affects.',
-    props: { title: [text, 'Notice title'], body: [longText, 'Specific guidance'], tone: [oneOf('info', 'warning', 'success', 'error'), 'info, warning, success, or error'] },
+    props: {
+      title: [text, 'Notice title'],
+      body: [longText, 'Specific guidance'],
+      tone: [oneOf('info', 'warning', 'success', 'error'), 'Use success for Success or error for Failed. Inline notices support info and warning.'],
+    },
   },
   chat: {
     label: 'Conversational example',
@@ -78,7 +106,7 @@ export const prototypeRegistry = {
   },
   wizard: {
     label: 'Appeal draft steps',
-    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Input', 'Alert', 'Button'],
+    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Input', 'System Notification Popup', 'Button'],
     use: 'Separate claim context, reason entry, and confirmation for a longer appeal flow.',
     props: { title: [text, 'Flow title'], claim: [claim, 'A sample claim ID'] },
   },
@@ -100,7 +128,7 @@ export const prototypeRegistry = {
     label: 'Denial resolution workspace',
     components: ['Product Sidebar', 'Page Header', 'Breadcrumbs', 'Resolution Section', 'Claim Comparison', 'Document Preview', 'File Dropzone',
       'Response', 'Data Table', 'Display Form Text', 'Tabs', 'Button', 'Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Tag',
-      'Chips', 'Alert', 'Popup Window'],
+      'Chips', 'System Notification Popup', 'Popup Window'],
     use: 'Review or update one denied encounter using a corrected claim, a medical-records appeal, or a pending documentation workflow.',
     props: {
       view: [oneOf(...denialViews), 'Choose a supported denial resolution view'],
@@ -167,10 +195,11 @@ function checkKeys(value, keys, label) {
 }
 
 function convertLegacy(spec) {
-  checkKeys(spec, ['template', 'title', 'primaryColor', 'radius', 'compact'], 'Template');
+  checkKeys(spec, ['template', 'title', 'primaryColor', 'radius', 'compact', 'componentUsage'], 'Template');
   if (!templates.some(({ id }) => id === spec.template)) throw new Error('Choose a supported template.');
   const migrated = makeSpec(spec.template);
   if (spec.title !== undefined) migrated.nodes[0].props.title = spec.title;
+  if (Object.hasOwn(spec, 'componentUsage')) migrated.componentUsage = spec.componentUsage;
   migrated.appearance = {
     primary: spec.primaryColor ?? defaultAppearance.primary,
     radius: spec.radius ?? defaultAppearance.radius,
@@ -182,9 +211,14 @@ function convertLegacy(spec) {
 export function validateSpec(raw) {
   if (!object(raw)) throw new Error('The prototype must be a JSON object.');
   const spec = raw.version === undefined && raw.template && raw.nodes === undefined ? convertLegacy(raw) : raw;
-  checkKeys(spec, ['version', 'template', 'appearance', 'nodes', 'layout'], 'Prototype');
+  checkKeys(spec, ['version', 'template', 'appearance', 'nodes', 'layout', 'componentUsage'], 'Prototype');
   if (spec.version !== 1) throw new Error('Use prototype version 1.');
-  if (!templates.some(({ id }) => id === spec.template)) throw new Error('Choose a supported template.');
+  if (spec.template !== 'atom-composition' && !templates.some(({ id }) => id === spec.template)) throw new Error('Choose a supported template.');
+  const usage = Object.hasOwn(spec, 'componentUsage') ? spec.componentUsage : 'catalog';
+  if (!componentUsageOptions.some(({ value }) => value === usage)) throw new Error('Choose a supported component usage setting.');
+  if (spec.template === 'atom-composition' && usage !== 'atoms') {
+    throw new Error('Choose the flexible Component Usage option to use this atom composition.');
+  }
   checkKeys(spec.appearance, ['primary', 'radius', 'compact'], 'Appearance');
   if (typeof spec.appearance.primary !== 'string' || !/^#[\da-f]{6}$/i.test(spec.appearance.primary)) {
     throw new Error('Primary color must be a six-digit hex color.');
@@ -204,6 +238,12 @@ export function validateSpec(raw) {
     }
     ids.add(node.id);
     if (typeof node.type !== 'string' || !Object.hasOwn(prototypeRegistry, node.type)) throw new Error(label + ' uses an unsupported component type.');
+    if (node.type === 'atom-section' && usage !== 'atoms') {
+      throw new Error('Choose the flexible Component Usage option to use sections built from atoms.');
+    }
+    if (spec.template === 'atom-composition' && !['heading', 'atom-section'].includes(node.type)) {
+      throw new Error('An atom composition uses a heading and sections built from Youlify atoms.');
+    }
     const { props } = prototypeRegistry[node.type];
     checkKeys(node.props, Object.keys(props), node.id);
     for (const [name, [valid, description, optional]] of Object.entries(props)) {
@@ -246,6 +286,7 @@ const catalogComponents = new Set(inventory.filter(({ group }) => group !== 'Fou
 export function validatePlaygroundSpec(raw) {
   const spec = validateSpec(raw);
   for (const { type } of spec.nodes) {
+    if (type === 'atom-section') continue;
     const { components, label } = prototypeRegistry[type];
     if (!components?.length || components.some((component) => !catalogComponents.has(component))) {
       throw new Error(label + ' is unavailable in the Youlify Components catalog.');
@@ -254,5 +295,7 @@ export function validatePlaygroundSpec(raw) {
   if (spec.appearance.primary.toUpperCase() !== defaultAppearance.primary || spec.appearance.radius !== defaultAppearance.radius || spec.appearance.compact) {
     throw new Error('Playground prototypes use the standard Youlify colors, corners, and spacing.');
   }
+  const [finding] = reviewPrototypeCopy(spec);
+  if (finding) throw new Error(finding.field + ' needs revision under Youlify Writing Style. ' + finding.guidance);
   return spec;
 }

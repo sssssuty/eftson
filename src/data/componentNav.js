@@ -11,6 +11,24 @@ export const dropdownItemModes = [
   { id: 'multi-select', name: 'Multi-Select' },
 ];
 
+export const buttonModes = [
+  { id: 'text-button', name: 'Text Button', description: 'Label an action with text and an optional leading or trailing icon.' },
+  { id: 'icon-only-button', name: 'Icon Only Button', description: 'Show a familiar action with an icon and give the button an accessible name.' },
+];
+
+export const inputElementModes = [
+  { id: 'selection', name: 'Selection', description: 'Choose one text, tag, or status value.' },
+  { id: 'tag-selection', name: 'Tag Selection', description: 'Select and remove multiple tags in one field.' },
+  { id: 'short-text-input', name: 'Short Text Input', description: 'Enter a single line of free text.' },
+  { id: 'text-area', name: 'Text Area', description: 'Enter multiple lines of free text in a fixed-height field.' },
+];
+
+export const chipModes = [
+  { id: 'functional-chip', name: 'Functional Chip', description: 'Toggle a workflow option or filter.' },
+  { id: 'tag-chips', name: 'Tag Chips', description: 'Select labeled categories with a color and a checkmark.' },
+  { id: 'color-chips', name: 'Color Chips', description: 'Select a color from the Youlify palette.' },
+];
+
 export const componentNavSections = [
   {
     title: 'Foundations',
@@ -27,13 +45,15 @@ export const componentNavSections = [
     items: [
       { kind: 'item', name: 'Alert Icon' },
       { kind: 'item', name: 'Breadcrumbs Item' },
-      { kind: 'item', name: 'Button' },
+      { kind: 'item', name: 'Button', variants: buttonModes },
       { kind: 'item', name: 'Character Count' },
       { kind: 'item', name: 'Checkbox' },
       { kind: 'item', name: 'Dropdown Menu Item', variants: dropdownItemModes },
       { kind: 'item', name: 'Divider' },
-      { kind: 'item', name: 'Input Elements' },
+      { kind: 'item', name: 'Inline Feedback' },
+      { kind: 'item', name: 'Input Elements', variants: inputElementModes },
       { kind: 'item', name: 'Chips' },
+      { kind: 'item', name: 'Message Box' },
       { kind: 'item', name: 'Navigation Section Label' },
       { kind: 'item', name: 'Navigation Tab' },
       { kind: 'item', name: 'Profile Image' },
@@ -50,14 +70,14 @@ export const componentNavSections = [
   {
     title: 'Molecules',
     items: [
-      { kind: 'item', name: 'Alert' },
       { kind: 'item', name: 'Breadcrumbs' },
       { kind: 'item', name: 'Card' },
-      { kind: 'item', name: 'Chip' },
+      { kind: 'item', name: 'Chip', variants: chipModes },
       { kind: 'item', name: 'Display Form Text' },
       { kind: 'item', name: 'Input' },
       { kind: 'item', name: 'Filter Item' },
       { kind: 'item', name: 'Slider' },
+      { kind: 'item', name: 'System Notification Popup' },
       { kind: 'item', name: 'Tabs' },
       { kind: 'item', name: 'Data Table Cell' },
       { kind: 'item', name: 'Warning Banner' },

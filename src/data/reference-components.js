@@ -3,7 +3,7 @@ export const referenceComponents = {
     description: 'Grouped product navigation with expanded and condensed layouts.',
     detail: ['.youlify-product-sidebar', 'Use grouped navigation to move between related product screens.',
       { Expanded: '224 px panel with labels and 16 px icons.', Condensed: '60 px rail with accessible names and visible icons.' },
-      { Expanded: '224 px width and 12 px inset at desktop reference size.', Condensed: '60 px width with centered icons.' }],
+      { Expanded: [['Desktop reference width', '224 px']], Condensed: [['Rail width', '60 px'], ['Icon alignment', 'Centered']] }],
   },
   'Metric Card': {
     description: 'A prominent total, rate, or amount with an optional supporting value.',
@@ -14,9 +14,9 @@ export const referenceComponents = {
     description: 'Vertical and horizontal bars, stacked or combined series, pie, and semicircle.',
     detail: ['.youlify-analytics-chart', 'Compare categories with bars, show composition with a stacked or pie chart, and pair bars with a line for the total.',
       { Default: 'Category labels and values are available to assistive technology.', Selected: 'The selected bar or legend item is highlighted and its value is displayed.' },
-      { Vertical: '220 px plot, currency or numeric axes, and an optional benchmark.', Horizontal: '220 px plot with category labels on the left.',
-        Stacked: 'Series share the same column and use separate Youlify colors.', Combined: 'Grouped bars share an axis with a line for the total.',
-        Pie: 'Up to 220 px across with an adjacent interactive legend.', Semicircle: 'Up to 220 px across with an inset total and a legend beneath.' }],
+      { Vertical: [['Plot height', '220 px'], ['Axis format', 'Currency or numeric'], ['Benchmark', 'Optional']], Horizontal: [['Plot height', '220 px'], ['Category labels', 'Left of the plot']],
+        Stacked: [['Series layout', 'Stacked in the same column'], ['Series colors', 'A distinct Youlify color for each series']], Combined: [['Series layout', 'Grouped bars on a shared axis'], ['Total', 'Line series']],
+        Pie: [['Maximum chart width', '220 px'], ['Legend placement', 'Adjacent']], Semicircle: [['Maximum chart width', '220 px'], ['Total placement', 'Inset'], ['Legend placement', 'Below the chart']] }],
   },
   Heatmap: {
     description: 'A numeric matrix with intensity fills and selectable cells.',
@@ -32,7 +32,7 @@ export const referenceComponents = {
     description: 'An expandable panel for the denial reason, resolution, or supporting content.',
     detail: ['.youlify-resolution-section', 'Use collapsed panels for supporting context and an expanded panel for the task the reviewer is completing.',
       { Collapsed: 'Summary and trailing chevron.', Expanded: 'The chevron rotates and the body opens beneath the summary.' },
-      { Default: 'Gray-0 for general context.', Review: 'Blue-50 for recommended resolution content.', Pending: 'Red-Light for missing evidence that requires action.' }],
+      { Default: [['Context background', 'Gray-0']], Review: [['Review background', 'Blue-50']], Pending: [['Pending background', 'Red-Light']] }],
   },
   'File Dropzone': {
     description: 'Keyboard-accessible file selection and drag-and-drop with inline feedback.',

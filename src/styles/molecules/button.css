@@ -207,6 +207,6 @@
 .youlify-btn.is-icon-only { border-radius: 8px; }
 .youlify-btn.is-icon-only.is-md { height: 32px; min-height: 32px; }
 .youlify-btn.is-icon-only.is-sm { height: 28px; min-height: 28px; }
-.youlify-btn.is-icon-only:hover:not(:disabled) { border-radius: 16px; background: var(--youlify-color-blue-50); text-decoration: none; }
-.youlify-btn.is-icon-only:active:not(:disabled) { border-radius: 16px; background: var(--youlify-color-blue-100); }
+.youlify-btn.is-icon-only:is(.is-hover, :hover):not(:disabled) { border-radius: 50%; background: var(--youlify-color-blue-50); text-decoration: none; }
+.youlify-btn.is-icon-only:is(.is-pressed, :active):not(:disabled) { border-radius: 50%; background: var(--youlify-color-blue-100); }
 .youlify-btn.is-text:disabled, .youlify-btn.is-link:disabled { background: transparent !important; }

@@ -1,19 +1,20 @@
+import { buttonExample } from './button-specimens.js';
+import { chipFamilyExample, chipFamilyState } from './chip-specimens.js';
 import { referenceSizes, referenceStates } from './reference-specimens.js';
 import { cell, dataTable } from './ui/data-table.js';
 import { datePicker } from './ui/date-picker.js';
 import { actionDropdown, dropdownItem, dropdownItemList, select } from './ui/dropdown.js';
 import { popupWindow } from './ui/dialog.js';
-import { alertBox, alertIcon, chip, inputTag, status, tag } from './ui/feedback.js';
+import { alertIcon, chip, inputTag, status, tag } from './ui/feedback.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { icon } from './ui/icon.js';
-import { multiSelectionInput, selectionInput } from './ui/input-elements.js';
 import { characterCount, response } from './ui/input-feedback.js';
 import { progressIndicator, progressMeter } from './ui/progress.js';
-import { checkbox, checkboxLabel, radio, toggle } from './ui/selection.js';
+import { checkbox, checkboxLabel, radioLabel, toggle } from './ui/selection.js';
 import { breadcrumbs, displayFormText, pagination, tooltip, warningBanner } from './ui/surfaces.js';
 import { pageHeaderExamples } from './page-header-specimens.js';
 import { tabItem, tabs } from './ui/tabs.js';
-import { buttonExample, checkboxExamples, chipExamples, dropdownItemExamples, inputElementExamples, tabItemExamples } from './specimens.js';
+import { checkboxExamples, chipExamples, dropdownItemExamples, inlineFeedbackExample, inputElementExample, notificationPopupExample, tabItemExamples } from './specimens.js';
 import { secondaryTableSpecimen, tableCellSpecimens } from './table-specimens.js';
 import { button, el, field, input } from '../lib/dom.js';
 import { renderPrototype } from '../prototype/render.js';
@@ -37,7 +38,6 @@ const statusPreview = (tone) => {
 const tabGroup = (style) => tabs(['Overview', 'Claims', 'Activity'].map((title) => ({ title, content: title + ' for CLM-10482.' })), {
   label: 'Claim views', style,
 });
-const tagSelectors = ['Payer: Aetna', 'Medicare', 'Commercial', 'Appeals'];
 
 const chipSizes = (size) => chipExamples(size.toLowerCase());
 const tableSizes = (size) => {
@@ -49,10 +49,8 @@ const tableSizes = (size) => {
 const sizeFactories = {
   ...referenceSizes,
   Chips: chipSizes,
-  Chip: chipSizes,
-  Button: (size) => size === 'Icon only'
-    ? row(['lg', 'md', 'sm'].map((name) => button(icon('Add'), { size: name, class: 'is-icon-only', 'aria-label': 'Add claim' })))
-    : buttonExample([sizeIds[size]]),
+  Chip: (size, mode) => chipFamilyExample(mode, { size: size.toLowerCase() }),
+  Button: (size, mode) => buttonExample({ mode, size: sizeIds[size], placements: true }),
   Checkbox: (size) => checkboxExamples(sizeIds[size]),
   'Tab Menu Item': (size) => tabItemExamples(size === 'Large with background' ? 'background' : size.toLowerCase()),
   Tag: (size) => size === 'Input tag' ? row(removable(), inputTag('Medicare')) : [row(tag('Medicare', 'blue', { size: size === 'Small' ? 'small' : 'default' }),
@@ -65,7 +63,6 @@ const sizeFactories = {
     ? row(datePicker({ date: '2025-02-01', mode: 'month' }), datePicker({ date: '2025-02-01', mode: 'year' }))
     : datePicker({ date: '2021-02-01', range: size === 'Range' }),
   'Dropdown Menu Item': (size, mode) => dropdownItemExamples({ mode, compact: size === 'Compact' }),
-  'Input Elements': (size) => [inputElementExamples(false, size), size === 'Inline feedback' ? '.youlify-input-counter' : '[data-input-element]'],
   Status: (size) => size === 'Standard' ? row(statusPreview('quarter'), statusPreview('archived')) : row(statusPreview('teal'), statusPreview('ai')),
   'Data Table': tableSizes,
   'Data Table Cell': (size) => size === 'Header' || size === 'Body'
@@ -75,10 +72,10 @@ const sizeFactories = {
 export function sizePreviews(name, sizes, mode) {
   const create = Object.hasOwn(sizeFactories, name) && sizeFactories[name];
   if (!create || Object.keys(sizes || {}).length < 2) return [];
-  return Object.entries(sizes).map(([title, note]) => {
+  return Object.entries(sizes).map(([title, measurements]) => {
     const rendered = create(title, mode);
     const [sample, selector] = Array.isArray(rendered) ? rendered : [rendered];
-    return { title, note, sample, selector };
+    return { title, measurements, sample, selector };
   });
 }
 
@@ -98,8 +95,10 @@ const checkboxState = (state) => {
   return label;
 };
 
-const radioState = (state) => el('label', { class: 'native-row' },
-  radio({ checked: state === 'Selected', disabled: state === 'Disabled' }), 'Billing review');
+const radioState = (state) => radioLabel('Billing review', {
+  checked: state === 'Selected' || state === 'Selected and disabled',
+  disabled: state === 'Disabled' || state === 'Selected and disabled',
+});
 
 const dropdownState = (state, mode) => paint(dropdownItem('Billing review', {
   selected: state === 'Selected', checkboxMarker: mode?.id === 'multi-select',
@@ -111,11 +110,6 @@ const inputState = (state) => paint(input({
   'aria-invalid': state === 'Invalid' ? true : null,
 }), state);
 
-const inputElementState = (state) => state === 'Wrapped'
-  ? multiSelectionInput([...tagSelectors, 'Follow-up'], { values: tagSelectors })
-  : selectionInput(['Billing review', 'Appeals team'], {
-    label: 'Review team', state: state.toLowerCase(), value: state === 'Filled' ? 'Billing review' : '',
-  });
 
 function filterState(state) {
   const field = select([{ label: 'All payers', value: '' }, 'Aetna'], {
@@ -178,20 +172,20 @@ function analyticsState(state, chat = false) {
 
 const stateFactories = {
   ...referenceStates,
-  Chips: chipState, Chip: chipState,
+  Chips: chipState, Chip: chipFamilyState,
   'Character Count': (state) => characterCount({ Empty: 0, 'Within limit': 26, 'Over limit': 41 }[state], 40).counter,
   Response: (state) => response({ Success: 'Review saved.', Warning: 'Check the payer information.', Error: 'Enter an appeal reason.',
     Loading: 'Checking the claim…', 'AI response': 'Suggested appeal wording is ready.' }[state], state === 'AI response' ? 'ai' : state.toLowerCase()),
-  Button: (state) => row(['solid', 'soft', 'outline', 'text'].map((tone, index) => paint(button(
-    ['Save changes', 'Review', 'Cancel', 'View details'][index], {
-      tone, disabled: state === 'Disabled', class: { Hover: 'is-hover', Pressed: 'is-pressed' }[state],
-    }), state))),
+  Button: (state, mode) => buttonExample({ mode, state }),
   Checkbox: checkboxState,
   'Radio Selection Element': radioState, 'Radio Selection': radioState,
   'Dropdown Menu Item': dropdownState,
   'Dropdown Menu': (state) => state === 'Open' ? dropdownItemList([{ content: 'View details', selected: true }, { content: 'Assign claim' }], { label: 'Claim actions' })
     : state === 'Default' ? actionDropdown('Claim actions', [{ label: 'View details' }]) : dropdownState(state),
-  Input: inputState, 'Input Elements': inputElementState,
+  Input: inputState,
+  'Input Elements': (state, mode) => inputElementExample(mode?.id || 'selection', state.toLowerCase(), mode?.name || 'Selection'),
+  'Message Box': (state) => inputElementExample('message-box', state.toLowerCase(), 'Message Box'),
+  'Inline Feedback': inlineFeedbackExample,
   'Filter Item': filterState, 'Filter Bar & Dropdown Menu': filterState,
   'Breadcrumbs Item': (state) => state === 'Separator' ? el('span', { class: 'youlify-breadcrumb-slash' }, '/')
     : paint(breadcrumbs([{ label: 'Claims', href: state === 'Current' ? undefined : '#/templates' }], { preview: true }), state),
@@ -201,8 +195,7 @@ const stateFactories = {
     const tones = { Informational: 'info', 'White surface': 'success', Numbered: 'info' };
     return alertIcon(tones[state] || state.toLowerCase(), state, { white: state === 'White surface', number: state === 'Numbered' ? 1 : undefined });
   },
-  Alert: (state) => alertBox({ Info: 'Review in progress', Success: 'Review saved', Warning: 'Filing deadline approaching',
-    Error: 'Payment details missing' }[state], 'Review the details for this claim.', state.toLowerCase()),
+  'System Notification Popup': notificationPopupExample,
   Status: (state) => {
     const tones = { Default: ['text'], '1/4 and Draft': ['quarter', 'draft'], '1/2': ['half'], '3/4': ['threeQuarters'],
       '4/4': ['done'], Denied: ['denied'], Archived: ['archived'], AI: ['ai'], 'Teal, Lime, Pink': ['teal', 'lime', 'pink'] };

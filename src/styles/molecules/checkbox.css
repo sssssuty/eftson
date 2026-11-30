@@ -16,27 +16,33 @@
   mask: var(--youlify-icon-sprite-12) var(--youlify-checkbox-glyph, -672px -12px) / 1357.5px 1083.75px no-repeat;
 }
 .youlify-checkbox:indeterminate { --youlify-checkbox-glyph: -432px -142.5px; }
-.youlify-radio { width: 24px; height: 24px; border: 2px solid transparent; border-radius: 50%; background: transparent; }
-.youlify-radio::after { width: 20px; height: 20px; border: 2px solid var(--youlify-color-gray-300); border-radius: 50%; content: ''; }
-.youlify-radio:checked { background: transparent; border-color: transparent; }
-.youlify-radio:checked::after {
-  border-color: var(--youlify-color-primary-default);
-  background: radial-gradient(circle, var(--youlify-color-primary-default) 5px, transparent 5px);
+.youlify-radio {
+  --youlify-radio-indicator-color: var(--youlify-color-gray-300);
+  width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent;
 }
-.youlify-radio:disabled::after { border-color: var(--youlify-color-gray-500); }
-.youlify-radio:checked:disabled::after {
-  background: radial-gradient(circle, var(--youlify-color-gray-500) 5px, transparent 5px);
+.youlify-radio::before, .youlify-radio::after { grid-area: 1 / 1; border-radius: 50%; }
+.youlify-radio::after {
+  box-sizing: border-box; width: 20px; height: 20px;
+  border: 1px solid var(--youlify-radio-indicator-color); content: '';
 }
-.youlify-radio:is(:checked, :disabled):hover:not(:disabled), .youlify-radio:disabled {
-  border-color: transparent; background: transparent;
+.youlify-radio:checked { background: transparent; --youlify-radio-indicator-color: var(--youlify-color-primary-default); }
+.youlify-radio:checked::before {
+  width: var(--youlify-spacing-12); height: var(--youlify-spacing-12);
+  background: var(--youlify-radio-indicator-color); content: '';
 }
+.youlify-radio:disabled { --youlify-radio-indicator-color: var(--youlify-color-gray-500); }
+.youlify-radio-label {
+  display: flex; align-items: center; gap: var(--youlify-spacing-12);
+  font: var(--youlify-type-label-medium-medium);
+}
+.youlify-radio-label:has(:checked) { font: var(--youlify-type-label-medium-semibold); }
 .youlify-checkbox:disabled { color: var(--youlify-color-gray-0); border-color: var(--youlify-color-gray-500); background: var(--youlify-color-gray-100); cursor: default; }
 .youlify-checkbox:disabled:is(:checked, :indeterminate) { border-color: transparent; background: var(--youlify-color-gray-500); }
 .youlify-checkbox-label { display: inline-flex; align-items: center; gap: var(--youlify-spacing-12); white-space: nowrap; font: var(--youlify-type-label-medium-semibold); }
 .youlify-checkbox-label.is-sm { font: var(--youlify-type-label-small-semibold); }
 .youlify-checkbox-label.is-lg { font: var(--youlify-type-label-large-semibold); }
-:is(.youlify-checkbox-label, .native-fieldset label):has(input:disabled) { color: var(--youlify-color-gray-500); }
+:is(.youlify-checkbox-label, .youlify-radio-label):has(input:disabled) { color: var(--youlify-color-gray-500); }
 @media (forced-colors: active) {
   .youlify-checkbox, .youlify-radio { appearance: auto; }
-  .youlify-checkbox::after, .youlify-radio::after { display: none; }
+  .youlify-checkbox::after, .youlify-radio::before, .youlify-radio::after { display: none; }
 }

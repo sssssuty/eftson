@@ -13,7 +13,7 @@ import { patternLibrary, patternPage } from './pages/patterns.js';
 import { playground } from './pages/playground.js';
 import { homePage, templatesPage } from './pages/resources.js';
 import { renderPrototype } from './prototype/render.js';
-import { readSharedSpec } from './prototype/share.js';
+import { readSharedSpec, resolveSharedReview } from './prototype/share.js';
 
 const root = document.getElementById('root');
 const sharedSpec = readSharedSpec();
@@ -109,14 +109,18 @@ function content(route) {
 }
 
 function renderSharedReview() {
-  const title = sharedSpec.nodes[0].props.title;
+  document.querySelectorAll('dialog[open]').forEach((modal) => modal.close());
+  const active = resolveSharedReview(sharedSpec, window.location.hash);
+  const title = active.nodes[0].props.title;
   document.title = title + ' · Youlify Build review';
   root.replaceChildren(
     el('header', { class: 'site-header' },
       el('div', { class: 'brand', 'aria-label': 'Youlify Build' }, el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Build')),
       el('span', { class: 'review-sample-label' }, 'Sample data'),
-      button('Reset demo data', { onClick: renderSharedReview })),
-    el('main', { class: 'review-page' }, renderPrototype(sharedSpec)));
+      el('div', { class: 'native-row' },
+        active !== sharedSpec && button('Back to shared prototype', { href: '#', tone: 'text', size: 'sm' }),
+        button('Reset sample data', { onClick: renderSharedReview }))),
+    el('main', { class: 'review-page' }, renderPrototype(active)));
 }
 
 function renderRoute() {
@@ -138,7 +142,8 @@ function renderRoute() {
       button([icon('search'), el('span', null, 'Search'), el('kbd', { 'aria-hidden': true }, '⌘ K')], {
         tone: 'text', class: 'site-search', 'aria-label': 'Search', onClick: openSearch,
       }), mobile));
-  document.title = route.section === 'home' ? 'Youlify Build' : route.title + ' · Youlify Build';
+  document.title = route.section === 'home' ? 'Youlify Build'
+    : (route.mode?.description ? route.mode.name : route.title) + ' · Youlify Build';
   root.replaceChildren(el('a', { class: 'skip-link', href: '#main-content', onClick: (event) => {
     event.preventDefault();
     document.getElementById('main-content').focus();
@@ -157,8 +162,13 @@ function renderRoute() {
   window.scrollTo(0, 0);
 }
 
-if (sharedSpec) renderSharedReview();
-else {
+if (sharedSpec) {
+  window.addEventListener('hashchange', () => {
+    renderSharedReview();
+    window.scrollTo(0, 0);
+  });
+  renderSharedReview();
+} else {
   window.addEventListener('hashchange', renderRoute);
   window.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {

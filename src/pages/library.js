@@ -1,10 +1,11 @@
+import { writingStylePage } from './writing-style.js';
 import { dataTable } from '../components/ui/data-table.js';
 import { sizePreviews, statePreview } from '../components/detail-specimens.js';
 import { select } from '../components/ui/dropdown.js';
 import { pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
 import { anatomyRows, bestPractices } from '../data/components.js';
-import { componentDetails } from '../data/component-details.js';
+import { chipFamilyDetails, componentDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
 import { COLOR_GROUPS, TYPE_STYLES } from '../data/foundations.js';
 import { inventory } from '../data/inventory.js';
 import { hasVariantExamples, specimen } from '../components/specimens.js';
@@ -17,6 +18,7 @@ export function pageHeading(title, description) {
 }
 
 export function docPage(page) {
+  if (page.id === 'writing-style') return writingStylePage(page);
   return el('article', { class: 'reading-page' },
     pageHeading(page.title, page.description),
     page.groups.map((group) => el('section', { class: 'reading-section' },
@@ -90,13 +92,15 @@ function typographyValue(css) {
 function measurementRows(name, target) {
   if (name === 'Popup Window') return [
     ['Background color', 'Gray-0'], ['Border', 'None'], ['Text color', 'Gray-900'],
-    ['Dimensions', 'Up to 600 px wide; height follows content'], ['Padding', '32 px'], ['Corner radius', '4 px'],
-    ['Typography', 'Label Large Semibold title and Label Medium Medium description'],
+    ['Maximum width', '600 px'], ['Height', 'Follows the content'], ['Padding', '32 px'],
+    ['Section gap', '32 px'], ['Corner radius', '4 px'],
+    ['Title typography', 'Label Large Semibold'], ['Description typography', 'Label Medium Medium'],
   ];
   const css = getComputedStyle(target);
+  const isIconOnlyButton = target.matches('.youlify-btn.is-icon-only');
   const textTarget = name === 'Progress Indicator' ? target.querySelector('.youlify-progress-percentage')
     : name === 'Page Header' ? target.querySelector('.youlify-page-header-copy :is(h1, h2, h3)')
-    : target.closest('.youlify-checkbox-label') || target.querySelector('.youlify-input-textarea');
+    : target.closest('.youlify-checkbox-label, .youlify-radio-label') || target.querySelector('.youlify-input-textarea');
   const textStyle = textTarget ? getComputedStyle(textTarget) : css;
   const { width, height } = target.getBoundingClientRect();
   const borders = [...new Set(['top', 'right', 'bottom', 'left'].map((side) =>
@@ -121,12 +125,33 @@ function measurementRows(name, target) {
     ['Padding (top / right / bottom / left)', [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft].join(' / ')],
   ];
   if (height) rows.push([name === 'Page Header' ? 'Height in this preview' : 'Height', Math.round(height) + ' px']);
-  rows.push(['Corner radius', pill ? 'Pill' : css.borderRadius], ['Typography', typographyValue(textStyle)]);
+  rows.push(['Corner radius', pill ? 'Pill' : css.borderRadius]);
+  if (isIconOnlyButton) {
+    const glyph = target.querySelector('.youlify-icon');
+    rows.push(['Width', Math.round(width) + ' px'], ['Icon size', getComputedStyle(glyph).width]);
+  } else rows.push(['Typography', typographyValue(textStyle)]);
+  if (target.matches('.youlify-chip.is-color-chip')) {
+    rows.push(['Width', Math.round(width) + ' px'], ['Selection icon', '16 × 16 px checkmark']);
+  }
+  if (target.matches('.youlify-tab-item')) {
+    rows.push(['Font size / line height', textStyle.fontSize + ' / ' + textStyle.lineHeight]);
+  }
+  if (target.matches('.native-alert')) {
+    const disc = target.querySelector('.youlify-alert-icon').getBoundingClientRect();
+    rows.push(['Minimum height', css.minHeight], ['Content gap', css.columnGap],
+      ['Icon disc size', Math.round(disc.width) + ' × ' + Math.round(disc.height) + ' px']);
+  }
   if (shadows.length) rows.push(['Shadow', shadows.join(' / ')]);
   if (target.matches('.youlify-checkbox') && textTarget) {
     rows.push(['Label gap', textStyle.columnGap], ['Checkmark and minus', '12 × 12 px, Gray-0']);
   }
-  if (target.matches('.youlify-chip, .youlify-tab-item, .youlify-btn, .native-status')) rows.push(['Content gap', css.columnGap]);
+  if (target.matches('.youlify-radio')) {
+    const ring = getComputedStyle(target, '::after');
+    rows.push(['Control width', Math.round(width) + ' px'], ['Outer ring', ring.width], ['Ring stroke', ring.borderTopWidth]);
+    if (target.checked) rows.push(['Inner circle', getComputedStyle(target, '::before').width]);
+    if (textTarget) rows.push(['Label gap', textStyle.columnGap]);
+  }
+  if (!isIconOnlyButton && target.matches('.youlify-chip, .youlify-tab-item, .youlify-btn, .native-status')) rows.push(['Content gap', css.columnGap]);
   if (name === 'Page Header') {
     rows.push(['Section gap', css.rowGap]);
     const description = target.querySelector('.youlify-page-header-copy p');
@@ -145,39 +170,81 @@ function measurementRows(name, target) {
   return rows;
 }
 
-function measuredPreview(title, preview, selector) {
+function measurementTarget(preview, selector) {
+  return preview.matches(selector) ? preview : preview.querySelector(selector);
+}
+
+function referenceMeasurements(sizes) {
+  const entries = Object.entries(sizes || {});
+  return entries.flatMap(([size, rows]) => (rows || []).map(([property, value]) =>
+    [entries.length > 1 ? size + ' · ' + property : property, value]));
+}
+
+function measuredPreview(title, preview, selector, { details = [], heading, exact } = {}) {
   const output = el('div', null);
+  const headingNode = heading && el('h3', { class: 'youlify-type-label-large-semibold' }, heading);
   return { output, refresh: () => requestAnimationFrame(() => {
     if (!preview.isConnected || !preview.getClientRects().length) return;
-    const target = (selector && preview.querySelector(selector)) || preview.firstElementChild;
-    if (target) output.replaceChildren(dataTable(['Property', 'Value'], measurementRows(title, target), { wrap: true }));
+    const buttonStyles = [...preview.querySelectorAll('.button-style-examples > div')];
+    if (buttonStyles.length) {
+      const names = buttonStyles.map((style) => style.querySelector('h3').textContent);
+      const values = buttonStyles.map((style) => new Map(measurementRows(title, style.querySelector(selector))));
+      const properties = [...new Set(values.flatMap((style) => [...style.keys()]))];
+      output.replaceChildren(...[headingNode, dataTable(['Property', ...names],
+        properties.map((name) => [name, ...values.map((style) => style.get(name) ?? '—')]), { wrap: true })].filter(Boolean));
+      return;
+    }
+    const target = measurementTarget(preview, selector) || (!exact && preview.firstElementChild);
+    const visible = target && target.getClientRects().length && getComputedStyle(target).visibility !== 'hidden';
+    const rows = new Map(visible ? measurementRows(title, target) : []);
+    for (const [property, value] of details) if (!rows.has(property)) rows.set(property, value);
+    const table = rows.size && dataTable(['Property', 'Value'], [...rows], { wrap: true });
+    output.replaceChildren(...(table ? [headingNode, table].filter(Boolean) : []));
   }) };
 }
 
-function stateSection(title, states, palette, mode) {
+function stateSection(title, states, palette, mode, selector, details) {
   const entries = Object.entries(states);
-  const snapshots = entries.length > 1 ? entries.map(([name]) => statePreview(title, name, mode)) : [];
+  const snapshots = entries.length > 1 ? entries.map(([name]) => {
+    const sample = statePreview(title, name, mode);
+    return sample && el('div', { class: 'specimen-frame status-preview', inert: true }, sample);
+  }) : [];
+  const stateSelector = {
+    'Data Table Cell': 'tbody td.is-text',
+    Tag: '.youlify-tag, .youlify-input-tag',
+  }[title] || selector;
+  const hasMeasurements = snapshots.some((preview) => preview && measurementTarget(preview, stateSelector));
   const content = snapshots.some(Boolean)
-    ? el('div', { class: 'detail-tabs' }, tabs(entries.map(([title, description], index) => ({ title, content: el('div', { class: 'detail-tab-content' },
-      snapshots[index] && el('div', { class: 'specimen-frame status-preview', inert: true }, snapshots[index]),
-      el('p', null, description)) })), { label: 'Component states', style: 'button' }))
+    ? el('div', { class: 'detail-tabs' }, tabs(entries.map(([name, description], index) => {
+      const preview = snapshots[index];
+      const measurement = preview && hasMeasurements && measuredPreview(title, preview, stateSelector, {
+        details, heading: 'Measurements', exact: true,
+      });
+      return { title: name, onShow: measurement?.refresh, content: el('div', { class: 'detail-tab-content' },
+        preview, el('p', null, description), measurement?.output) };
+    }), { label: 'Component states', style: 'button' }))
     : dataTable(['State', 'Appearance and behavior'], entries, { wrap: true });
-  return el('section', { class: 'reading-section' }, el('h2', null, 'Status'), content, palette);
+  return { hasMeasurements, section: el('section', { class: 'reading-section' }, el('h2', null, 'Status'), content, palette) };
 }
 
 export function componentPage(title, mode) {
   const record = inventory.find((item) => item.name === title);
   const registry = record.registry && prototypeRegistry[record.registry];
-  const practices = bestPractices[title];
-  const [selector, usage, states, sizes] = componentDetails[title];
-  const anatomy = anatomyRows[title];
+  const iconOnly = title === 'Button' && mode?.id === 'icon-only-button';
+  const practices = !iconOnly && bestPractices[title];
+  const [selector, usage, states, sizes] = iconOnly ? iconOnlyButtonDetails
+    : title === 'Input Elements' ? inputElementDetails[mode?.id || 'selection']
+    : (title === 'Chip' && chipFamilyDetails[mode?.id]) || componentDetails[title];
+  const anatomy = !iconOnly && anatomyRows[title];
   const isFoundation = record.group === 'Foundations';
   const example = el('div', { class: 'specimen-frame' }, specimen(record, { primary: !isFoundation, mode }));
   const sized = sizePreviews(title, sizes, mode);
-  const measurements = !sized.length && measuredPreview(title, example, selector);
-  const variants = !sized.length && !isFoundation && hasVariantExamples(title)
+  const details = sized.length ? [] : referenceMeasurements(sizes);
+  const variants = !sized.length && !isFoundation && hasVariantExamples(title, mode)
     && el('div', { class: 'component-variant-content' }, specimen(record, { mode }));
   const statusPalette = title === 'Status' && el('div', { class: 'component-size-details' });
+  const { section: statusSection, hasMeasurements } = stateSection(title, states, statusPalette, mode, selector, details);
+  const measurements = !sized.length && !hasMeasurements && measuredPreview(title, example, selector, { details });
   measurements && measurements.refresh();
   if (statusPalette) requestAnimationFrame(() => {
     if (!example.isConnected) return;
@@ -195,29 +262,35 @@ export function componentPage(title, mode) {
       statusPalette.replaceChildren(el('h3', null, 'Variant colors'),
         dataTable(['Variant', 'Icon background', 'Text color', 'Typography'], rows, { wrap: true }));
   });
-  const sizeTabs = sized.length && el('div', { class: 'detail-tabs' }, tabs(sized.map((item) => {
+  const sizeTabs = sized.length > 0 && el('div', { class: 'detail-tabs' }, tabs(sized.map((item) => {
     const preview = el('div', { class: 'specimen-frame' }, item.sample);
-    const table = measuredPreview(title, preview, item.selector || selector);
-    const note = (title === 'Chip' || title === 'Chips') ? null : el('p', null, item.note);
+    const table = measuredPreview(title, preview, item.selector || selector, {
+      details: item.measurements || [], heading: 'Measurements',
+    });
     return { title: item.title, onShow: table.refresh, content: el('div', { class: 'detail-tab-content' }, preview,
-      el('h3', { class: 'youlify-type-label-large-semibold' }, 'Measurements'), note, table.output) };
+      table.output) };
   }), { label: 'Component variants', style: 'button' }));
+  const variantSection = (sizeTabs || variants) && el('section', { class: 'reading-section' },
+    el('h2', null, 'Variant examples'), sizeTabs, variants);
+  const measurementSection = measurements && el('section', { class: 'reading-section' },
+    el('h2', null, 'Measurements'), measurements.output);
+  const multipleStates = Object.keys(states).length > 1;
   return el('article', { class: 'component-page reading-page' },
-    pageHeader(title, mode ? mode.name + ' options for text, statuses, and tags.' : record.description, {
+    pageHeader(mode?.description ? mode.name : title,
+      mode?.description || (mode ? mode.name + ' options for text, statuses, and tags.' : record.description), {
       variant: 'detail', trail: [{ label: 'Components', href: '#/components/all' }, { label: record.group, current: false }],
     }),
     el('div', { class: 'reading-section' }, example),
     el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, usage),
-      mode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
+      title === 'Dropdown Menu Item' && mode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
       practices && el('div', { class: 'practice-grid' },
         el('div', null, el('h3', null, 'Use'), el('ul', null, practices.do.map((label) => el('li', null, label)))),
         el('div', null, el('h3', null, 'Avoid'), el('ul', null, practices.dont.map((label) => el('li', null, label)))))),
-    (sizeTabs || variants) && el('section', { class: 'reading-section' }, el('h2', null, 'Variant examples'), sizeTabs, variants),
-    measurements && el('section', { class: 'reading-section' }, el('h2', null, 'Measurements'),
-      measurements.output,
-      sizes && el('div', { class: 'component-size-details' }, el('h3', null, 'Sizes'),
-        dataTable(['Size', 'Styling'], Object.entries(sizes), { wrap: true }))),
-    stateSection(title, states, statusPalette, mode),
+    multipleStates && sizeTabs && statusSection,
+    variantSection,
+    multipleStates && !sizeTabs && statusSection,
+    measurementSection,
+    !multipleStates && statusSection,
     anatomy && el('section', { class: 'reading-section' },
       el('h2', null, 'Anatomy'), dataTable(['Part', 'Purpose'], anatomy, { wrap: true })),
     registry && el('section', { class: 'reading-section' },

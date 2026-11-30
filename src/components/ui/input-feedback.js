@@ -21,3 +21,7 @@ export function characterCount(value, limit, { id } = {}) {
   setCount(value);
   return { counter, setCount };
 }
+
+export function inlineFeedback(message, counter) {
+  return el('div', { class: 'youlify-input-feedback' }, message, counter);
+}
