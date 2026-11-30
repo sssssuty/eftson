@@ -29,10 +29,10 @@ export function button(label, { tone = 'outline', size = 'md', class: extra = ''
 let nextFieldId = 0;
 
 export function field(label, control, hint) {
-  const target = control.querySelector('[role="combobox"]') || control;
+  const target = control.querySelector('[role="combobox"], textarea') || control;
   if (!target.id) target.id = 'youlify-field-' + ++nextFieldId;
   const hintId = target.id + '-hint';
-  if (hint) target.setAttribute('aria-describedby', hintId);
+  if (hint) target.setAttribute('aria-describedby', [hintId, target.getAttribute('aria-describedby')].filter(Boolean).join(' '));
   return el('div', { class: 'native-field' }, el('label', { htmlFor: target.id }, label),
     control, hint && el('small', { id: hintId }, hint));
 }

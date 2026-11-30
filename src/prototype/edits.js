@@ -1,6 +1,6 @@
 import { makeSpec, validateSpec } from './spec.js';
 
-export const exampleEdits = ['Change to a line chart', 'Add a CPT column', 'Move filters to a side panel'];
+export class UnsupportedPrototypeEdit extends Error {}
 
 export function parseLocalEdit(brief, current) {
   const query = brief.trim().toLowerCase();
@@ -41,5 +41,5 @@ export function parseLocalEdit(brief, current) {
     next.appearance.compact = !query.startsWith('disable');
     return validateSpec(next);
   }
-  throw new Error('Try a template name or one of the example edits. For a more detailed brief, use the generation prompt.');
+  throw new UnsupportedPrototypeEdit('Try a title change, a line chart, a CPT column, or moving filters.');
 }

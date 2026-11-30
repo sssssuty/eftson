@@ -1,9 +1,16 @@
+import { referenceComponents } from './reference-components.js';
+
 /**
  * Components sidebar: section titles are non-clickable labels.
  * Overview is rendered separately above these sections.
  * IA mirrors Figma: Foundations (tokens) + Atoms / Molecules / Components.
  * Data Grid omitted per product direction.
  */
+export const dropdownItemModes = [
+  { id: 'single-select', name: 'Single Select' },
+  { id: 'multi-select', name: 'Multi-Select' },
+];
+
 export const componentNavSections = [
   {
     title: 'Foundations',
@@ -13,29 +20,31 @@ export const componentNavSections = [
       { kind: 'item', name: 'Icon' },
       { kind: 'item', name: 'Spacing' },
       { kind: 'item', name: 'Corner' },
-      { kind: 'item', name: 'Shadow' },
-      { kind: 'item', name: 'Divider' },
     ],
   },
   {
     title: 'Atoms',
     items: [
       { kind: 'item', name: 'Alert Icon' },
-      { kind: 'item', name: 'Avatar' },
       { kind: 'item', name: 'Breadcrumbs Item' },
       { kind: 'item', name: 'Button' },
+      { kind: 'item', name: 'Character Count' },
       { kind: 'item', name: 'Checkbox' },
-      { kind: 'item', name: 'Dropdown Menu Item' },
+      { kind: 'item', name: 'Dropdown Menu Item', variants: dropdownItemModes },
+      { kind: 'item', name: 'Divider' },
       { kind: 'item', name: 'Input Elements' },
       { kind: 'item', name: 'Chips' },
       { kind: 'item', name: 'Navigation Section Label' },
       { kind: 'item', name: 'Navigation Tab' },
+      { kind: 'item', name: 'Profile Image' },
       { kind: 'item', name: 'Quick Info Header' },
+      { kind: 'item', name: 'Response' },
       { kind: 'item', name: 'Status' },
       { kind: 'item', name: 'Tab Menu Item' },
       { kind: 'item', name: 'Tag' },
       { kind: 'item', name: 'Steps' },
       { kind: 'item', name: 'Radio Selection Element' },
+      { kind: 'item', name: 'Shadow' },
     ],
   },
   {
@@ -81,6 +90,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Upload & Download' },
       { kind: 'item', name: 'Progress' },
       { kind: 'item', name: 'Data Visualization Axis' },
+      ...Object.keys(referenceComponents).sort().map((name) => ({ kind: 'item', name })),
     ],
   },
 ];
@@ -110,7 +120,9 @@ export function filterNavSections(query, sections = componentNavSections) {
       const items = section.items
         .map((entry) => {
           if (entry.kind === 'item') {
-            return entry.name.toLowerCase().includes(q) ? entry : null;
+            if (entry.name.toLowerCase().includes(q)) return entry;
+            const variants = entry.variants?.filter(({ name }) => name.toLowerCase().includes(q));
+            return variants?.length ? { ...entry, variants } : null;
           }
           const children = entry.children.filter((name) => (
             name.toLowerCase().includes(q) || entry.name.toLowerCase().includes(q)

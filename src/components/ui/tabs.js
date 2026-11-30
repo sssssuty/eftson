@@ -16,7 +16,7 @@ export function tabItem(label, { size = 'medium', glyph = 'Diamond', editing, se
 
 let tabSequence = 0;
 
-export function tabs(items, { label, style = 'underline', size = 'medium' } = {}) {
+export function tabs(items, { label, style = 'underline', size = 'medium', wrapList } = {}) {
   const groupId = 'youlify-tabs-' + ++tabSequence;
   const group = el('div', { class: 'youlify-tabs is-' + style, role: 'tablist', 'aria-label': label });
   const panels = items.map(({ content }, index) => el('div', {
@@ -38,6 +38,7 @@ export function tabs(items, { label, style = 'underline', size = 'medium' } = {}
       control.tabIndex = selected ? 0 : -1;
       panels[position].hidden = !selected;
     });
+    items[index]?.onShow?.();
   }
 
   group.addEventListener('keydown', (event) => {
@@ -55,5 +56,5 @@ export function tabs(items, { label, style = 'underline', size = 'medium' } = {}
   });
   group.append(...controls);
   select(enabled[0]);
-  return el('div', { class: 'youlify-tab-section' }, group, panels);
+  return el('div', { class: 'youlify-tab-section' }, wrapList ? wrapList(group) : group, panels);
 }

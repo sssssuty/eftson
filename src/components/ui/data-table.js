@@ -18,7 +18,7 @@ function renderCell(value, heading) {
     const sortGlyph = spec.sortGlyph || { ascending: 'chevronUp', descending: 'chevronDown' }[spec.order] || 'sort';
     return el('th', attributes, el('button', {
       type: 'button', class: 'youlify-data-cell-sort', onClick: spec.onSort,
-    }, el('span', { class: 'youlify-data-cell-label', title: spec.content }, spec.content), icon(sortGlyph, { size: 20 })));
+    }, el('span', { class: 'youlify-data-cell-label', title: spec.content }, spec.content), icon(sortGlyph, { size: 16 })));
   }
   if (spec.kind === 'text' && typeof spec.content === 'string') {
     return el(heading ? 'th' : 'td', attributes,

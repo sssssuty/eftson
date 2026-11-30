@@ -3,7 +3,7 @@ import { icon } from './icon.js';
 
 let nextMenuId = 0;
 
-export function dropdownItem(label, { selected, disabled = false, onClick, href, role = 'option', marked = selected, compact = false } = {}) {
+export function dropdownItem(label, { selected, disabled = false, onClick, href, role = 'option', marked = selected, compact = false, checkboxMarker = false } = {}) {
   return el(href ? 'a' : 'button', {
     ...(href ? { href, 'aria-disabled': disabled || null } : { type: 'button', disabled }),
     role,
@@ -12,7 +12,39 @@ export function dropdownItem(label, { selected, disabled = false, onClick, href,
     'aria-selected': role === 'option' ? Boolean(selected) : null,
     'aria-checked': role === 'menuitemradio' ? Boolean(selected) : null,
     onClick,
-  }, el('span', { class: 'youlify-dropdown-item-label' }, label), marked && icon('check'));
+  }, checkboxMarker && el('span', { class: 'youlify-dropdown-checkbox-marker', 'aria-hidden': true }, icon('check', { size: 12 })),
+  el('span', { class: 'youlify-dropdown-item-label' }, label), marked && icon('check'));
+}
+
+export function dropdownItemList(entries, { label, multiple = false, compact = false } = {}) {
+  const list = el('div', {
+    class: 'dropdown-item-specimen', role: 'listbox', 'aria-label': label,
+    'aria-multiselectable': multiple ? true : null,
+  });
+  const rows = entries.map(({ content, selected, disabled }) => dropdownItem(content, {
+    selected, disabled, compact, marked: !multiple, checkboxMarker: multiple,
+    onClick: ({ currentTarget }) => {
+      const checked = currentTarget.getAttribute('aria-selected') === 'true';
+      if (multiple) currentTarget.setAttribute('aria-selected', String(!checked));
+      else rows.forEach((row) => row.setAttribute('aria-selected', String(row === currentTarget)));
+    },
+  }));
+  const enabled = rows.filter((row) => !row.disabled);
+  const first = enabled.find((row) => row.getAttribute('aria-selected') === 'true') || enabled[0];
+  if (first) first.tabIndex = 0;
+  list.addEventListener('focusin', ({ target }) => {
+    if (enabled.includes(target)) enabled.forEach((row) => { row.tabIndex = row === target ? 0 : -1; });
+  });
+  list.addEventListener('keydown', (event) => {
+    const index = enabled.indexOf(event.target);
+    const next = { ArrowDown: (index + 1) % enabled.length, ArrowUp: (index + enabled.length - 1) % enabled.length,
+      Home: 0, End: enabled.length - 1 };
+    if (index < 0 || !Object.hasOwn(next, event.key)) return;
+    event.preventDefault();
+    enabled[next[event.key]].focus();
+  });
+  list.append(...rows);
+  return list;
 }
 
 function popup(trigger, menu, items) {
@@ -116,7 +148,7 @@ function popup(trigger, menu, items) {
 }
 
 export function select(options, attributes = {}) {
-  const { value: initial, required, disabled, autofocus, name, onChange, leadingIcon, variant, ...rest } = attributes;
+  const { value: initial, required, disabled, autofocus, name, onChange, leadingIcon, trailingIcon = 'chevronDown', variant, ...rest } = attributes;
   const entries = options.map((option) => typeof option === 'string' ? { value: option, label: option } : option);
   const id = 'youlify-listbox-' + ++nextMenuId;
   const isFilter = variant === 'filter';
@@ -132,7 +164,7 @@ export function select(options, attributes = {}) {
     'aria-required': required ? true : null,
     disabled,
     autofocus,
-  }, (leadingIcon || isFilter) && icon(leadingIcon || 'Diamond'), label, !isFilter && icon('chevronDown'));
+  }, (leadingIcon || isFilter) && icon(leadingIcon || 'Diamond'), label, !isFilter && trailingIcon && icon(trailingIcon));
   const control = el('select', {
     name,
     required,
@@ -154,7 +186,7 @@ export function select(options, attributes = {}) {
   }, icon('close'));
   const root = el('div', { class: 'youlify-dropdown' }, trigger, clear, control, menu, message);
 
-  const rowNodes = entries.map((entry) => dropdownItem(entry.label, {
+  const rowNodes = entries.map((entry) => dropdownItem(entry.render?.() ?? entry.label, {
     disabled: entry.disabled,
     compact: true,
     onClick: () => {
@@ -176,7 +208,9 @@ export function select(options, attributes = {}) {
 
   function sync() {
     const selected = control.selectedIndex;
-    label.textContent = entries[selected]?.label || '';
+    const entry = entries[selected];
+    label.replaceChildren(entry?.render?.(Boolean(disabled)) ?? entry?.label ?? '');
+    if (variant === 'input-element') trigger.toggleAttribute('data-placeholder', entry?.value === '');
     const filled = isFilter && Boolean(control.value);
     trigger.toggleAttribute('data-selected', filled);
     trigger.toggleAttribute('data-clearable', canClear && filled && !disabled);
@@ -204,6 +238,12 @@ export function select(options, attributes = {}) {
       set: (value) => { control.value = value; clearValidity(); sync(); },
     },
     focus: { value: () => trigger.focus() },
+    setOptionDisabled: { value: (value, unavailable) => {
+      const index = entries.findIndex((entry) => entry.value === value);
+      if (index < 0) return;
+      control.options[index].disabled = unavailable;
+      rowNodes[index].disabled = unavailable;
+    } },
     setCustomValidity: { value: (message) => control.setCustomValidity(message) },
     reportValidity: { value: () => control.reportValidity() },
   });

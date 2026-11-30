@@ -16,8 +16,6 @@ export const foundationNames = [
   'Icon',
   'Spacing',
   'Corner',
-  'Shadow',
-  'Divider',
 ];
 
 export const isFoundation = (name) => foundationNames.includes(name);
@@ -64,10 +62,10 @@ export const componentGroups = [
   {
     title: 'Atoms',
     items: [
-      'Alert Icon', 'Avatar', 'Breadcrumbs Item', 'Button', 'Checkbox',
-      'Dropdown Menu Item', 'Input Elements', 'Chips', 'Navigation Section Label',
-      'Navigation Tab', 'Quick Info Header', 'Status', 'Tab Menu Item', 'Tag',
-      'Steps', 'Radio Selection Element',
+      'Alert Icon', 'Breadcrumbs Item', 'Button', 'Character Count', 'Checkbox',
+      'Dropdown Menu Item', 'Divider', 'Input Elements', 'Chips', 'Navigation Section Label',
+      'Navigation Tab', 'Profile Image', 'Quick Info Header', 'Response', 'Status', 'Tab Menu Item', 'Tag',
+      'Steps', 'Radio Selection Element', 'Shadow',
     ],
   },
   {
@@ -111,6 +109,7 @@ export const componentSlugs = {
   'Page Header': 'page-header',
   'Popup Window': 'popup-window',
   'Progress Indicator': 'progress-indicator',
+  'Profile Image': 'avatar',
   'Quick Info': 'quick-info',
   'Quick Info Header': 'quick-info-header',
   'Radio Selection': 'radio-selection',
@@ -192,8 +191,10 @@ export const componentDescriptions = {
   'Data Table Cell': 'Header and content cells for text, actions, status, progress, and embedded controls.',
   Alert: 'Inline feedback for success, warning, error, and info.',
   'Alert Icon': 'Status glyph paired with Alert molecules.',
-  Avatar: 'User or entity image with fallback initials.',
+  'Profile Image': 'User or entity image with fallback initials.',
   Checkbox: 'Binary selection control.',
+  'Character Count': 'Shows the number of characters entered and the field limit.',
+  Response: 'An icon and a short message that give feedback next to an input.',
   Status: 'Compact status indicator for tables and headers.',
   Tag: 'Static categorical label.',
   Steps: 'Ordered step marker for multi-step flows.',
@@ -213,6 +214,7 @@ export const componentDescriptions = {
   'Form List Row & Section': 'Row and section building blocks inside a form list.',
   Icon: 'Product symbols use a consistent scale and accessible labels when they communicate meaning.',
   Input: 'A basic text input control.',
+  'Input Elements': 'Selection fields, text areas, message boxes, and inline feedback.',
   'Log In': 'Sign-in form for a Youlify product prototype.',
   Message: 'Lightweight global feedback for conversational and system responses.',
   Navigation: 'Primary navigation for moving across product areas.',
@@ -305,9 +307,9 @@ export const anatomyRows = {
     ['Affordance', 'Sort chevron, checkbox, or trailing action.'],
   ],
   Input: [
-    ['Prefix', 'Leading Icon foundation adornment (.youlify-icon-14) or unit.'],
+    ['Prefix', 'Leading Icon foundation adornment (16 px) or unit.'],
     ['Input field', 'Editable text region that receives keyboard input.'],
-    ['Suffix', 'Trailing Icon foundation adornment (.youlify-icon-14) or action.'],
+    ['Suffix', 'Trailing Icon foundation adornment (16 px) or action.'],
     ['Clear', 'Optional Icon foundation control that resets the field (.youlify-icon-12).'],
   ],
   'Dropdown Menu': [
@@ -337,8 +339,8 @@ export const anatomyRows = {
   ],
   Icon: [
     ['Glyph', 'Symbol that represents an action or status.'],
-    ['Size class', 'One of .youlify-icon-12 through .youlify-icon-48.'],
-    ['Stroke', 'Shared stroke weight from --youlify-icon-stroke.'],
+    ['Size class', '12 × 12 px or 16 × 16 px.'],
+    ['Stroke', '1 px at 12 × 12 px and 1.5 px at 16 × 16 px.'],
   ],
   Divider: [
     ['Rule', '1px horizontal hairline.'],
@@ -464,88 +466,5 @@ export const bestPractices = {
       'Use Corner-2 on message blurbs.',
       'Invent alternate chat radii.',
     ],
-  },
-};
-
-export const componentMeasurements = {
-  default: {
-    height: '40px',
-    width: 'auto',
-    padding: '0 16px',
-    radius: 'Corner-4 (4px)',
-    border: '1px solid token',
-    font: 'Label Medium Medium (14/20)',
-  },
-  Corner: {
-    height: 'n/a',
-    width: 'n/a',
-    padding: 'n/a',
-    radius: '2px / 4px / 8px',
-    border: 'n/a',
-    font: 'n/a',
-  },
-  'Breadcrumbs Item': {
-    height: '20px',
-    width: 'auto',
-    padding: '0',
-    radius: '0',
-    border: 'none',
-    font: 'Elza Medium 14/20',
-  },
-  Breadcrumbs: {
-    height: '20px',
-    width: 'auto',
-    padding: '0',
-    radius: '0',
-    border: 'none',
-    font: 'Elza Medium 14/20 · slash 12/16 Semibold',
-  },
-  Button: {
-    height: '48px / 40px / 28px',
-    width: 'auto (min 64px)',
-    padding: '0 16px / 0 12px / 0 8px',
-    radius: 'Corner-4 (lg) / Corner-2 (md, sm)',
-    border: '1px solid transparent / soft fill',
-    font: 'Elza Medium 16/22 (lg) · 14/20 (md) · 12/16 (sm)',
-  },
-  Message: {
-    height: 'auto',
-    width: 'auto (max content)',
-    padding: '10px 12px',
-    radius: 'Corner-8 (8px)',
-    border: 'none',
-    font: 'Label Medium Medium (14/20)',
-  },
-  Input: {
-    height: '40px',
-    width: '100% (max content)',
-    padding: '0 12px',
-    radius: 'Corner-4 (4px)',
-    border: '1px solid #EBECEF',
-    font: 'Elza Medium 14/20',
-  },
-  Toggle: {
-    height: '22px',
-    width: '44px',
-    padding: '2px',
-    radius: '100px',
-    border: 'none',
-    font: 'Label Medium Medium (14/20)',
-  },
-  Chip: {
-    height: '24px',
-    width: 'auto',
-    padding: '0 8px',
-    radius: 'Corner-4 (4px)',
-    border: '1px solid transparent',
-    font: 'Label Large Medium (16/22) · Label Medium Medium (14/20) · Label Small Medium (12/16)',
-  },
-  'Data Table Cell': {
-    height: '52px header / 60px content',
-    width: '44px checkbox column / flexible content',
-    padding: '16px 12px header / 12px content',
-    radius: '4px outside header corners',
-    border: '20 × 1px header divider / 1px content underline',
-    font: 'Elza 14/20, Semibold heading and Medium content',
   },
 };

@@ -1,0 +1,6 @@
+.youlify-input-response { display: inline-flex; align-items: center; gap: var(--youlify-spacing-8); }
+.youlify-input-response, .youlify-input-counter { color: var(--youlify-color-gray-500); font: var(--youlify-type-label-small-medium); }
+:is(.youlify-input-response, .youlify-input-counter).is-success { color: var(--youlify-color-green-dark); }
+.youlify-input-response.is-warning { color: var(--youlify-color-orange-dark); }
+:is(.youlify-input-response, .youlify-input-counter).is-error { color: var(--youlify-color-red-dark); }
+.youlify-input-response.is-ai { color: var(--youlify-color-primary-default); }

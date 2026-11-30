@@ -1,4 +1,5 @@
 import { select } from '../components/ui/dropdown.js';
+import { breadcrumbs } from '../components/ui/surfaces.js';
 import { patterns } from '../data/patterns.js';
 import { button, el } from '../lib/dom.js';
 import { makePatternSpec } from '../prototype/patterns.js';
@@ -25,8 +26,7 @@ export function patternLibrary() {
 
 export function patternPage(pattern) {
   return el('article', { class: 'resource-page pattern-page' },
-    el('div', { class: 'native-row page-path' }, el('a', { href: '#/patterns' }, 'Patterns'),
-      el('span', { 'aria-hidden': true }, '/'), el('span', null, pattern.group)),
+    breadcrumbs([{ label: 'Patterns', href: '#/patterns' }, { label: pattern.group, current: false }]),
     pageHeading(pattern.name, pattern.use),
     button('Open in Playground', { tone: 'solid', href: '#/playground?pattern=' + pattern.id }),
     el('div', { class: 'pattern-stage' }, renderPrototype(makePatternSpec(pattern.id))));

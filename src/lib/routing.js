@@ -1,4 +1,5 @@
 import { allComponents, componentSlugs, slugRedirects } from '../data/components.js';
+import { dropdownItemModes } from '../data/componentNav.js';
 import { docs, legacyDocRoutes } from '../data/design.js';
 import { patterns } from '../data/patterns.js';
 
@@ -31,6 +32,11 @@ export function parseRoute(hash = window.location.hash) {
   if (path.startsWith('/components/')) {
     const slug = path.split('/').at(-1);
     const title = Object.hasOwn(slugRedirects, slug) ? slugRedirects[slug] : allComponents.find((name) => slugify(name) === slug);
+    if (title === 'Dropdown Menu Item') {
+      const requestedMode = params.get('mode') || (slug === 'dropdown-menu-checkbox-item' ? 'multi-select' : 'single-select');
+      const mode = dropdownItemModes.find(({ id }) => id === requestedMode) || dropdownItemModes[0];
+      return { section: 'components', type: 'component', title, params, mode };
+    }
     if (title) return { section: 'components', type: 'component', title, params };
   }
   if (path === '/docs' || path.startsWith('/docs/')) {

@@ -14,22 +14,21 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | --- | --- | --- |
 | Typography | 网站与参考表共用 18 个 Heading、Label、Overline 样式。正文默认用 Label Medium Medium（14/20），Paragraph 样式已移除。 | 样式在各业务场景中的使用。 |
 | Colors | 沿用 Figma 桌面端已有的 Root tokens 色值。下拉选中项使用 Blue-100 `#E2EBFF`。 | 各组件 disabled、hover、pressed 的语义变量绑定。 |
-| Icon | 274 个 Product Icon 可搜索。示例和产品界面共用原始 Figma SVG 对应的图形。 | Product Icon 之外的图标集，以及各图标在业务中的状态与用法。 |
+| Icon | 顶部预览可搜索 2,276 个 SVG 图标，包括 274 个 Youlify 图标和旧版 Eftson 补入的 2,002 个图标。尺寸为 12×12 px（1 px 描边）和 16×16 px（1.5 px 描边）。 | 各图标在业务中的状态与用法。 |
 | Spacing | 保留 0、2、4、8、12、16、24、32、40、48、56、64、72 规范。 | Figma 的 XL-LG、MD-SM 和 XS 在网站的断点映射。 |
 | Corner | Corner-4 已用于下拉、输入和 Alert，并在浏览器量取。 | 各组件的 2、4、8px 变体和文档框的独立圆角。 |
-| Shadow | Regular 下拉引用 Figma Shadow/Small，现用 0 4px 10px 和 10% `#11265F`。 | 卡片、弹窗、浮层各自使用的阴影。 |
-| Divider | 已有 Primary、Secondary、Tertiary、Blue 1px 色阶。 | 产品中的内边距、交叉边和对比度。 |
 
 ## Atoms
 
 | 条目 | 当前实现和核对范围 | 待核对 |
 | --- | --- | --- |
 | Alert Icon | 11 个变体共用 32×32 容器，内含 16px 原始图标或数字，背景按对应状态设置。 | 加载态动效和各业务场景中的引用。 |
-| Avatar | 使用文件中的 24×24 图像，圆角 3px。 | 插画头像和无图像时的变体。 |
+| Profile Image | 使用文件中的 24×24 图像，圆角 3px。 | 插画头像和无图像时的变体。 |
 | Breadcrumbs Item | 有默认和当前项样式，使用现有 14/20 Elza。 | 选中、悬停、长标签截断。 |
 | Button | 大、中、小高 48、40、28px。Medium 使用 2px 圆角。共用 Primary、Secondary、Outline、Text 和 Icon Only 的主要状态。 | 所有图标槽位、组合按钮和其余业务变体。 |
 | Checkbox | 三种标签字号共用 20×20 控件和 12px 间距。勾选和半选使用原始 Checkmark 和 Minus。队列和表格共用。 | With 系列的说明图标和键盘环样式。 |
 | Dropdown Menu Item | Regular 36px，8px 内边距、12px 间距、4px 圆角、16px Checkmark。菜单内的 Compact 行高 32px。 | 64px、56px、40px 行，以及带收藏、标签和状态的分支。 |
+| Divider | 已有 Primary、Secondary、Tertiary、Blue 1px 色阶。 | 产品中的内边距、交叉边和对比度。 |
 | Input Elements | 文本输入使用共享 Input。 | Prefix、Suffix、Clear、单位和校验图标容器。 |
 | Chips | 圆角轮廓，高 46、44、40px。提供默认和橙色样式、选中、禁用与 16px 原始图标。 | 全量变体的图标显示、文案与使用场景。 |
 | Navigation Section Label | 已有文字示例。 | 标题样式、内边距、导航容器对齐。 |
@@ -40,12 +39,13 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Tag | 标准 40px，小号 24px，另有 24px Input Tag。共用原始 Diamond、Clear 图标和状态色。 | 完整颜色组合和全部交互状态。 |
 | Steps | 有顺序与当前步骤语义。 | 编号容器、连线、状态和纵向布局。 |
 | Radio Selection Element | 外框 24px、内圈 20px、标签 14/20、间隔 12px。支持勾选和禁用。 | 逐像素核对圆环轮廓及焦点状态。 |
+| Shadow | Regular 下拉引用 Figma Shadow/Small，现用 0 4px 10px 和 10% `#11265F`。 | 卡片、弹窗、浮层各自使用的阴影。 |
 
 ## Molecules
 
 | 条目 | 当前实现和核对范围 | 待核对 |
 | --- | --- | --- |
-| Alert | Success 和 Error 的最小高度 44px，文字与 32px 白底图标间隔 10px，使用对应状态底色。 | 更长文案、定位和业务场景。 |
+| Alert | 顶部展示 Success，变体区覆盖 Info、Success、Warning、Error，使用对应状态底色。Success 和 Error 的最小高度 44px，文字与 32px 白底图标间隔 10px。 | 更长文案、定位和业务场景。 |
 | Breadcrumbs | 使用已有 Item 和 Slash 样式。 | 12px 项间距的真实页面调用、截断和层级展开。 |
 | Card | Information Card 使用 24px 内边距和 24px 分组间距，共用 Display Form Text。 | 其余卡片变体、列布局和头尾槽位。 |
 | Chip | 复用 Chips，包含默认和橙色版本，支持切换选中态。当前目录节点对应空白 Chip tktk 页。 | 产品需要的其他组合。 |
@@ -71,12 +71,12 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | --- | --- | --- |
 | Conversational AI | 预览支持基于选中月份的样本交互。 | Figma 对话区的气泡、消息动作、输入框和顶部布局。 |
 | Date Picker | 自绘日期、月份、年份和双月范围日历，用 240px 单面板、402px 双面板和原始 Youlify 箭头。日期按真实月份排列。 | 范围底色连续性、打开与关闭日历、日期字段输入校验。 |
-| Page Header | Landing 与 Section Detail 样例使用 48px 顶部边距、24px 底边距、20/24 主标题与 14/20 说明。原型标题复用 Landing 组件。 | Claim Detail、Patient Detail、有 Tabs 与动作区的其余变体。 |
+| Page Header | 详情页包含 Landing、Section Detail（有和无 Tabs）、Claim Detail（Simple 和 Complex）及 Patient Detail。已在浏览器核对 6 个版式和各自的 Measurements，并验证 Claim 的 Watchlist、Approve 及 Patient Tabs 交互。原型标题复用 Landing 组件。 | Figma 参考宽度为 1865 px，较窄的组件页预览会换行。各业务页面的接入待核对。 |
 | Dropdown Menu | Regular 8px 内边距、4px 行间距、4px 圆角与 32px 紧凑菜单行。目录、移动菜单、编辑器和理赔筛选共用。 | Star + Favorite、Checkbox、Tags、Status 等其余菜单变体。 |
 | Log In | 浏览器本地验证示例。 | Figma 登录页的网格、品牌、输入状态和按钮组合。 |
 | Filter Bar & Dropdown Menu | 队列和目录已接共享下拉。 | Filter Bar 的横向排序、更多筛选、溢出和多选模式。 |
 | Form List | 32px 内边距、48px 区块间距。展示 Locked、Editing、View Only，模拟编辑与保存。原型表单复用编辑布局。 | 完整验证、锁定异常和各业务字段组合。 |
-| Message | 已有 8px 圆角的样例。 | Figma 发送者、时间、状态、气泡宽度与附件。 |
+| Message | 顶部展示单条消息，变体区展示发送和接收两种气泡，圆角为 8px。 | Figma 发送者、时间、状态、气泡宽度与附件。 |
 | Navigation | 桌面导航可切换页面，移动菜单用共享下拉。 | Figma 完整产品导航、折叠态和工具提示。 |
 | Pagination | 40px 排布，每页选择器 70px、页码输入 60px，支持页数、跳页和前后翻页。 | 完整页码范围与边界反馈。 |
 | Popup Window | Warning 样式宽 600px、圆角 4px、内边距与区块间距 32px，和批量理赔操作共用。 | 其余弹窗的变体、业务字段和内容自适应。 |

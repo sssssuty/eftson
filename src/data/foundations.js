@@ -33,7 +33,7 @@ function colorToken(name, hex) {
     name,
     hex,
     className: `youlify-color-${slug}`,
-    cssVar: `--youlify-${slug}`,
+    cssVar: `--youlify-color-${slug.replace(/([a-z])(\d+)$/, '$1-$2')}`,
   };
 }
 
@@ -181,19 +181,19 @@ export const spacingDescription =
   "Spacing refers to the amount of empty or 'white space' between and around interface elements to create visual structure, improve readability, and enhance user interaction.";
 
 export const SPACING_TOKENS = [
-  { token: 'Spacing-0', size: '0px', className: 'youlify-space-0', cssVar: '--youlify-space-0' },
-  { token: 'Spacing-2', size: '2px', className: 'youlify-space-2', cssVar: '--youlify-space-2' },
-  { token: 'Spacing-4', size: '4px', className: 'youlify-space-4', cssVar: '--youlify-space-4' },
-  { token: 'Spacing-8', size: '8px', className: 'youlify-space-8', cssVar: '--youlify-space-8' },
-  { token: 'Spacing-12', size: '12px', className: 'youlify-space-12', cssVar: '--youlify-space-12' },
-  { token: 'Spacing-16', size: '16px', className: 'youlify-space-16', cssVar: '--youlify-space-16' },
-  { token: 'Spacing-24', size: '24px', className: 'youlify-space-24', cssVar: '--youlify-space-24' },
-  { token: 'Spacing-32', size: '32px', className: 'youlify-space-32', cssVar: '--youlify-space-32' },
-  { token: 'Spacing-40', size: '40px', className: 'youlify-space-40', cssVar: '--youlify-space-40' },
-  { token: 'Spacing-48', size: '48px', className: 'youlify-space-48', cssVar: '--youlify-space-48' },
-  { token: 'Spacing-56', size: '56px', className: 'youlify-space-56', cssVar: '--youlify-space-56' },
-  { token: 'Spacing-64', size: '64px', className: 'youlify-space-64', cssVar: '--youlify-space-64' },
-  { token: 'Spacing-72', size: '72px', className: 'youlify-space-72', cssVar: '--youlify-space-72' },
+  { token: 'Spacing-0', size: '0px', className: 'youlify-space-0', cssVar: '--youlify-spacing-0' },
+  { token: 'Spacing-2', size: '2px', className: 'youlify-space-2', cssVar: '--youlify-spacing-2' },
+  { token: 'Spacing-4', size: '4px', className: 'youlify-space-4', cssVar: '--youlify-spacing-4' },
+  { token: 'Spacing-8', size: '8px', className: 'youlify-space-8', cssVar: '--youlify-spacing-8' },
+  { token: 'Spacing-12', size: '12px', className: 'youlify-space-12', cssVar: '--youlify-spacing-12' },
+  { token: 'Spacing-16', size: '16px', className: 'youlify-space-16', cssVar: '--youlify-spacing-16' },
+  { token: 'Spacing-24', size: '24px', className: 'youlify-space-24', cssVar: '--youlify-spacing-24' },
+  { token: 'Spacing-32', size: '32px', className: 'youlify-space-32', cssVar: '--youlify-spacing-32' },
+  { token: 'Spacing-40', size: '40px', className: 'youlify-space-40', cssVar: '--youlify-spacing-40' },
+  { token: 'Spacing-48', size: '48px', className: 'youlify-space-48', cssVar: '--youlify-spacing-48' },
+  { token: 'Spacing-56', size: '56px', className: 'youlify-space-56', cssVar: '--youlify-spacing-56' },
+  { token: 'Spacing-64', size: '64px', className: 'youlify-space-64', cssVar: '--youlify-spacing-64' },
+  { token: 'Spacing-72', size: '72px', className: 'youlify-space-72', cssVar: '--youlify-spacing-72' },
 ];
 
 export const cornerDescription =
@@ -280,9 +280,6 @@ export const DIVIDER_TOKENS = [
 ];
 
 export const ICON_TOKENS = [
-  { token: 'Icon-12', size: '12px', className: 'youlify-icon-12', cssVar: '--youlify-icon-12', use: '1 px design stroke' },
-  { token: 'Icon-16', size: '16px', className: 'youlify-icon-16', cssVar: '--youlify-icon-16', use: '1.33 px design stroke' },
-  { token: 'Icon-20', size: '20px', className: 'youlify-icon-20', cssVar: '--youlify-icon-20', use: '1.67 px design stroke' },
-  { token: 'Icon-24', size: '24px', className: 'youlify-icon-24', cssVar: '--youlify-icon-24', use: '2 px design stroke' },
-  { token: 'Icon-32', size: '32px', className: 'youlify-icon-32', cssVar: '--youlify-icon-32', use: '2.67 px design stroke' },
+  { token: 'Icon-12', size: '12px', className: 'is-12', cssVar: '--youlify-icon-12', use: '1 px design stroke' },
+  { token: 'Icon-16', size: '16px', cssVar: '--youlify-icon-16', use: '1.5 px design stroke' },
 ];

@@ -11,11 +11,11 @@ function dateAt(year, month, day = 1) {
 }
 const dateKey = (date) => date.toISOString().slice(0, 10);
 
-export function datePicker({ date, mode = 'day', range = false, onChange } = {}) {
+export function datePicker({ date, mode = 'day', range = false, selected = Boolean(date), rangeEnd = '', onChange } = {}) {
   const initial = date ? new Date(date + 'T00:00:00Z') : new Date();
   let month = dateAt(initial.getUTCFullYear(), initial.getUTCMonth());
-  let start = date ? dateKey(initial) : '';
-  let end = '';
+  let start = selected ? dateKey(initial) : '';
+  let end = range && start ? rangeEnd : '';
   const calendar = el('div', { class: 'youlify-date-picker' + (range ? ' is-range' : ''), role: 'group',
     'aria-label': range ? 'Date range calendar' : 'Choose ' + (mode === 'day' ? 'a date' : 'a ' + mode) });
 

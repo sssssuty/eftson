@@ -5,7 +5,7 @@ export function progressMeter(value, { label = 'Progress', width = 117, showValu
   return [
     el('progress', {
       value: percentage, max: 100, class: 'youlify-progress-meter', 'aria-label': label,
-      style: { '--meter-width': width + 'px' },
+      style: { '--youlify-progress-meter-width': width + 'px' },
     }),
     showValue && el('span', { class: 'youlify-progress-value' }, percentage + '%'),
   ];
@@ -16,7 +16,7 @@ export function progressIndicator(value, { size = 'large', label = 'Completed' }
   return el('span', {
     class: 'youlify-progress-ring is-' + size, role: 'progressbar', 'aria-label': label,
     'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percentage,
-    style: { '--progress': percentage + '%' },
+    style: { '--youlify-progress-ring-value': percentage + '%' },
   }, el('span', { class: 'youlify-progress-percentage' }, percentage + '%'),
   size === 'large' && el('span', { class: 'youlify-progress-label' }, label));
 }

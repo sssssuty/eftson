@@ -1,260 +1,174 @@
 import { dialog, showDialog } from '../components/ui/dialog.js';
-import { checkbox } from '../components/ui/selection.js';
 import { select } from '../components/ui/dropdown.js';
+import { icon } from '../components/ui/icon.js';
+import { response } from '../components/ui/input-feedback.js';
 import { templates } from '../data/templates.js';
-import { button, copyText, downloadJSON, el, field, input } from '../lib/dom.js';
-import { exampleEdits, parseLocalEdit } from '../prototype/edits.js';
+import { button, downloadJSON, el } from '../lib/dom.js';
+import { applyPlaygroundBrief } from '../prototype/create.js';
 import { makePatternSpec } from '../prototype/patterns.js';
 import { makeRuntime, renderPrototype } from '../prototype/render.js';
 import { exportReview } from '../prototype/share.js';
-import { generationPrompt, makeSpec, validateSpec } from '../prototype/spec.js';
+import { makeSpec, validatePlaygroundSpec } from '../prototype/spec.js';
 
 const storageKey = 'youlify-build.prototype.v1';
-const format = (value) => JSON.stringify(value, null, 2);
-
-function restorePrototype(params) {
-  const template = params.get('template');
-  const pattern = makePatternSpec(params.get('pattern'));
-  if (pattern) return { spec: pattern, warning: '' };
-  if (templates.some(({ id }) => id === template)) return { spec: makeSpec(template), warning: '' };
-  try {
-    const stored = localStorage.getItem(storageKey);
-    if (stored) return { spec: validateSpec(JSON.parse(stored)), warning: '' };
-  } catch {
-    return { spec: makeSpec(), warning: 'The previous prototype could not be restored. A sample is open.' };
-  }
-  return { spec: makeSpec(), warning: '' };
-}
 
 export function playground(params) {
-  const restored = restorePrototype(params);
-  let spec = restored.spec;
+  let spec = null;
   let runtime = makeRuntime();
   let past = [];
   let future = [];
-  let tab = 'edit';
-  let viewport = 'desktop';
-  let dirty = false;
-  let jsonDraft = format(spec);
-  const messages = el('p', { class: 'workbench-message', role: 'status' }, restored.warning);
-  const editor = el('div', { class: 'workbench-editor-body' });
-  const preview = el('div', { class: 'workbench-preview' });
-  const previewTitle = el('strong', null, 'Preview');
-
-  function tell(message, error = false) {
-    messages.textContent = message;
-    messages.classList.toggle('is-error', error);
+  let saved = null;
+  try {
+    saved = localStorage.getItem(storageKey);
+  } catch {
+    // The composer also works with browser storage disabled.
   }
 
-  function save() {
-    try {
-      localStorage.setItem(storageKey, format(spec));
-      return '';
-    } catch {
-      return ' Local saving is unavailable. Export JSON to keep this version.';
-    }
+  const feedback = el('div', { class: 'playground-feedback', id: 'playground-feedback', role: 'status', hidden: true });
+  function tell(text, tone = 'success') {
+    feedback.replaceChildren(text ? response(text, tone) : null);
+    feedback.hidden = !text;
   }
-
-  function setSpec(next) {
-    if (next.template !== spec.template) runtime = makeRuntime();
-    spec = next;
-    dirty = false;
-    jsonDraft = format(spec);
-    templateSelect.value = spec.template;
-    undo.disabled = past.length === 0;
-    redo.disabled = future.length === 0;
-    refreshPreview();
-    refreshEditor();
-    return save();
-  }
-
-  function commit(raw, message) {
-    const next = validateSpec(raw);
-    if (format(next) === format(spec)) {
-      dirty = false;
-      jsonDraft = format(spec);
-      refreshEditor();
-      tell('The prototype already has these settings.');
-      return;
-    }
-    past = [...past.slice(-39), spec];
-    future = [];
-    tell(message + setSpec(next));
-  }
-
-  function whenNoDraft(action, fallback) {
-    return (...args) => {
-      if (dirty) {
-        fallback?.();
-        tell('Apply or discard your JSON edits before making another change.', true);
-        return;
+  const brief = el('textarea', {
+    class: 'youlify-input-textarea', id: 'playground-brief', rows: 3, required: true, maxLength: 600,
+    'aria-label': 'Prototype brief', 'aria-describedby': 'playground-guidance playground-feedback',
+    placeholder: 'Build an underpaid claims dashboard so billing managers can find payment shortfalls by payer.',
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing) {
+        event.preventDefault();
+        composer.requestSubmit();
       }
-      action(...args);
-    };
-  }
-
-  const templateSelect = select(templates.map(({ name, id }) => ({ label: name, value: id })), {
-    value: spec.template, 'aria-label': 'Template',
-    onChange: whenNoDraft(() => commit(makeSpec(templateSelect.value), 'Template opened.'),
-      () => { templateSelect.value = spec.template; }),
+    },
   });
-  const undo = button('Undo', { size: 'sm', disabled: true, onClick: whenNoDraft(() => {
-    const previous = past.pop();
-    future.push(spec);
-    tell('Change undone.' + setSpec(previous));
-  }) });
-  const redo = button('Redo', { size: 'sm', disabled: true, onClick: whenNoDraft(() => {
-    const next = future.pop();
-    past.push(spec);
-    tell('Change restored.' + setSpec(next));
-  }) });
-
-  function refreshPreview() {
-    preview.classList.toggle('phone', viewport === 'phone');
-    previewTitle.textContent = viewport === 'phone' ? 'Phone preview' : 'Desktop preview';
-    preview.replaceChildren(renderPrototype(spec, runtime));
-  }
-
-  function editPanel() {
-    const brief = el('textarea', {
-      class: 'native-control', rows: 4, required: true, maxLength: 400,
-      placeholder: 'Add a CPT column',
-    });
-    const change = whenNoDraft(() => {
-      try {
-        commit(parseLocalEdit(brief.value, spec), 'Prototype updated.');
-      } catch (error) {
-        tell(error.message, true);
-      }
-    });
-    const form = el('form', { class: 'workbench-form', onSubmit: (event) => {
+  const composer = el('form', { class: 'playground-composer youlify-textarea-input', 'data-input-element': '',
+    onSubmit: (event) => {
       event.preventDefault();
-      change();
-    } }, field('Describe a change', brief), button('Apply change', { tone: 'solid', type: 'submit' }));
-    const promptDialog = button('Copy generation prompt', {
-      onClick: async () => {
-        const prompt = generationPrompt(spec);
-        if (await copyText(prompt)) {
-          tell('Generation prompt copied. Add your brief in your coding assistant.');
-          return;
-        }
-        const source = el('textarea', { class: 'native-control', value: prompt, readOnly: true, rows: 12, 'aria-label': 'Generation prompt' });
-        showDialog(dialog('Generation prompt', el('div', { class: 'dialog-body' }, source)));
-        source.select();
-      },
-    });
-    return [
-      form,
-      el('div', { class: 'edit-examples' }, el('strong', null, 'Try an edit'),
-        exampleEdits.map((label) => button(label, { tone: 'soft', size: 'sm', onClick: () => { brief.value = label; brief.focus(); } }))),
-      el('div', { class: 'prompt-card' },
-        el('p', null, 'For a full product brief, use a coding assistant to draft a prototype, then apply the returned JSON here.'),
-        promptDialog),
-    ];
-  }
+      try {
+        const draft = applyPlaygroundBrief(brief.value, spec);
+        commit(draft.spec, { newScreen: draft.newScreen });
+        brief.value = '';
+        tell('');
+        previewHeading.focus({ preventScroll: true });
+      } catch (error) {
+        tell(error.message, 'error');
+        brief.focus();
+      }
+    } },
+  brief, el('div', { class: 'playground-composer-actions' },
+    button([icon('Send', { size: 16 }), 'Build prototype'], { tone: 'solid', type: 'submit' })));
 
-  function jsonPanel() {
-    const source = el('textarea', {
-      class: 'native-control spec-editor', value: jsonDraft, spellcheck: false,
-      'aria-label': 'Prototype JSON', onInput: () => {
-        jsonDraft = source.value;
-        dirty = source.value !== format(spec);
-      },
-    });
-    return [
-      el('div', { class: 'workbench-json-actions' },
-        button('Apply JSON', { tone: 'solid', onClick: () => {
-          try {
-            commit(JSON.parse(source.value), 'JSON applied.');
-          } catch (error) {
-            tell(error.message, true);
-          }
-        } }),
-        button('Discard edits', { tone: 'text', onClick: () => {
-          jsonDraft = format(spec);
-          dirty = false;
-          source.value = jsonDraft;
-          tell('JSON edits discarded.');
-        } })),
-      source,
-    ];
-  }
+  const preview = el('div', { class: 'playground-preview' });
+  const previewHeading = el('h2', { class: 'youlify-type-h6', tabIndex: -1 }, 'Preview');
+  const view = select(['Desktop', 'Phone'], { 'aria-label': 'Preview size',
+    onChange: () => preview.classList.toggle('is-phone', view.value === 'Phone') });
+  const undo = button('Undo', { tone: 'text', size: 'sm', onClick: () => restoreVersion(past, future) });
+  const redo = button('Redo', { tone: 'text', size: 'sm', onClick: () => restoreVersion(future, past) });
+  const stage = el('section', { class: 'playground-stage', 'aria-label': 'Prototype preview', hidden: true },
+    el('div', { class: 'playground-toolbar' }, previewHeading, el('div', { class: 'native-row' }, undo, redo, view,
+      button('Reset sample data', { tone: 'text', size: 'sm', onClick: () => {
+        runtime = makeRuntime();
+        draw();
+      } }))), preview);
 
-  function appearancePanel() {
-    const update = whenNoDraft((patch) => commit({ ...spec, appearance: { ...spec.appearance, ...patch } }, 'Appearance updated.'), refreshEditor);
-    return el('div', { class: 'workbench-form' },
-      field('Primary color', input({ type: 'color', value: spec.appearance.primary, onChange: ({ target }) => update({ primary: target.value }) })),
-      field('Corner radius', select([2, 4, 6, 8].map((radius) => ({ label: radius + ' px', value: String(radius) })), {
-        value: String(spec.appearance.radius), onChange: ({ target }) => update({ radius: Number(target.value) }),
-      })),
-      el('label', { class: 'native-row' }, checkbox({
-        checked: spec.appearance.compact, onChange: ({ target }) => update({ compact: target.checked }),
-      }), 'Compact density'));
-  }
-
-  const tabOptions = [['edit', 'Edit'], ['json', 'JSON'], ['appearance', 'Appearance']];
-  const tabs = tabOptions.map(([id, label]) => button(label, { tone: 'text', size: 'sm', onClick: () => {
-    tab = id;
-    refreshEditor();
-  } }));
-
-  function refreshEditor() {
-    tabs.forEach((control, index) => control.setAttribute('aria-pressed', String(tabOptions[index][0] === tab)));
-    editor.replaceChildren(...(tab === 'json' ? jsonPanel() : tab === 'appearance' ? [appearancePanel()] : editPanel()));
-  }
+  const resume = button('Resume saved prototype', { tone: 'text', hidden: !saved, onClick: () => {
+    try {
+      setSpec(validatePlaygroundSpec(JSON.parse(saved)));
+      tell('');
+      previewHeading.focus({ preventScroll: true });
+    } catch (error) {
+      tell(error.message, 'error');
+    }
+  } });
 
   const fileInput = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onChange: async () => {
     const file = fileInput.files[0];
     if (!file) return;
     try {
       if (file.size > 160000) throw new Error('Choose a prototype file under 160 KB.');
-      commit(JSON.parse(await file.text()), 'Prototype opened.');
+      commit(JSON.parse(await file.text()), { newScreen: true });
+      tell('Prototype opened.');
     } catch (error) {
-      tell(error.message, true);
+      tell(error.message, 'error');
     } finally {
       fileInput.value = '';
     }
   } });
-  const viewSelect = select([{ label: 'Desktop', value: 'desktop' }, { label: 'Phone', value: 'phone' }], {
-    value: viewport, 'aria-label': 'Preview size',
-    onChange: () => {
-      viewport = viewSelect.value;
-      preview.classList.toggle('phone', viewport === 'phone');
-      previewTitle.textContent = viewport === 'phone' ? 'Phone preview' : 'Desktop preview';
-    },
-  });
+  const fileActions = el('div', { class: 'native-row', hidden: true },
+    button('Edit JSON', { onClick: () => {
+      const source = el('textarea', { class: 'native-control', rows: 12, value: JSON.stringify(spec, null, 2), spellcheck: false,
+        'aria-label': 'Prototype JSON' });
+      const error = el('div', { role: 'status' });
+      const modal = dialog('Edit prototype JSON', el('div', { class: 'dialog-body' }, source, error,
+        button('Apply JSON', { tone: 'solid', onClick: () => {
+          try {
+            commit(JSON.parse(source.value));
+            modal.close();
+            tell('Prototype updated.');
+          } catch (issue) {
+            error.replaceChildren(response(issue.message, 'error'));
+          }
+        } })));
+      showDialog(modal);
+    } }),
+    button('Export JSON', { onClick: () => downloadJSON(spec, spec.template + '-youlify-build.json') }),
+    button('Export review HTML', { onClick: async () => {
+      try {
+        await exportReview(spec);
+      } catch (error) {
+        tell(error.message, 'error');
+      }
+    } }));
+  const files = el('details', { class: 'playground-files' }, el('summary', null, 'Prototype files'),
+    el('div', { class: 'native-row' }, fileInput, button('Open JSON', { onClick: () => fileInput.click() }), fileActions));
 
-  refreshEditor();
-  refreshPreview();
-  return el('article', { class: 'workbench-page' },
-    el('header', { class: 'workbench-heading' }, el('div', null, el('h1', null, 'Playground'),
-      el('p', null, 'Edit a prototype and test the workflow with sample data.')),
-    el('div', { class: 'native-row' },
-      fileInput,
-      button('Open JSON', { onClick: whenNoDraft(() => fileInput.click()) }),
-      button('Export JSON', { onClick: whenNoDraft(() => {
-        downloadJSON(spec, spec.template + '-youlify-build.json');
-        tell('Prototype JSON exported.');
-      }) }),
-      button('Export review HTML', { tone: 'solid', onClick: whenNoDraft(async () => {
-        try {
-          await exportReview(spec);
-          tell('Interactive review file exported.');
-        } catch (error) {
-          tell(error.message, true);
-        }
-      }) }))),
-    el('div', { class: 'workbench' },
-      el('div', { class: 'workbench-toolbar' },
-        el('div', { class: 'native-row' }, templateSelect, undo, redo),
-        el('div', { class: 'native-row' }, viewSelect, button('Reset demo data', { tone: 'text', size: 'sm', onClick: () => {
-          runtime = makeRuntime();
-          refreshPreview();
-          tell('Demo data reset.');
-        } }))),
-      el('div', { class: 'workbench-columns' },
-        el('aside', { class: 'workbench-editor', 'aria-label': 'Prototype editor' },
-          el('div', { class: 'workbench-tabs', role: 'group', 'aria-label': 'Editor mode' }, tabs), editor, messages),
-        el('section', { class: 'workbench-stage', 'aria-label': 'Prototype preview' },
-          el('div', { class: 'workbench-preview-label' }, previewTitle, el('span', null, 'Sample data')), preview))));
+  function draw() {
+    preview.replaceChildren(renderPrototype(spec, runtime));
+  }
+
+  function setSpec(next, { remember = true } = {}) {
+    if (spec?.template !== next.template) runtime = makeRuntime();
+    spec = next;
+    stage.hidden = false;
+    resume.hidden = true;
+    fileActions.hidden = false;
+    undo.disabled = past.length === 0;
+    redo.disabled = future.length === 0;
+    draw();
+    try {
+      if (remember) localStorage.setItem(storageKey, JSON.stringify(spec));
+    } catch {
+      // Export remains available when browser storage is disabled.
+    }
+  }
+
+  function commit(raw, { newScreen = false } = {}) {
+    const next = validatePlaygroundSpec(raw);
+    if (JSON.stringify(spec) === JSON.stringify(next)) return;
+    if (spec) past = [...past.slice(-39), spec];
+    future = [];
+    if (newScreen) runtime = makeRuntime();
+    setSpec(next);
+  }
+
+  function restoreVersion(from, to) {
+    const next = from.pop();
+    if (!next) return;
+    to.push(spec);
+    setSpec(next);
+    tell('');
+  }
+
+  try {
+    const template = params.get('template');
+    const initial = makePatternSpec(params.get('pattern')) || (templates.some(({ id }) => id === template) ? makeSpec(template, { claim: params.get('claim') }) : null);
+    if (initial) setSpec(validatePlaygroundSpec(initial), { remember: false });
+  } catch (error) {
+    tell(error.message, 'error');
+  }
+
+  return el('article', { class: 'playground-page' },
+    el('header', { class: 'playground-intro' }, el('h1', null, 'What do you want to build?'),
+      el('p', { id: 'playground-guidance' }, 'Describe the screen, who uses it, and what they need to do. Prototypes use the Youlify Components catalog.'),
+      composer, feedback, resume),
+    stage, files);
 }

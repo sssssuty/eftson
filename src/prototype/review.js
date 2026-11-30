@@ -1,6 +1,7 @@
 import { alertBox, status } from '../components/ui/feedback.js';
 import { select } from '../components/ui/dropdown.js';
 import { formList, formListRow, formListSection } from '../components/ui/form-list.js';
+import { card, displayFormText, steps } from '../components/ui/surfaces.js';
 import { button, el, field } from '../lib/dom.js';
 import { assignees, claimFixtures, money } from './fixtures.js';
 
@@ -14,15 +15,12 @@ function recordFields(claim) {
     ['Expected payment', money.format(claim.expected)], ['Payment received', money.format(claim.paid)],
     ['Shortfall', money.format(claim.expected - claim.paid)], ['Review reason', claim.reason],
   ];
-  return el('dl', { class: 'claim-detail' }, entries.map(([label, value]) =>
-    el('div', null, el('dt', null, label), el('dd', null, value))));
+  return el('dl', { class: 'claim-detail' }, entries.map(([label, value]) => displayFormText(label, value, { size: 'small' })));
 }
 
 export function recordBlock({ title, claim: id }) {
   const claim = sampleClaim(id);
-  return el('section', { class: 'prototype-block' },
-    el('div', { class: 'prototype-block-heading' }, el('h2', null, title), status(claim.status, 'info')),
-    recordFields(claim));
+  return card(title, el('div', { class: 'prototype-record-fields' }, status(claim.status, 'info'), recordFields(claim)));
 }
 
 export function formBlock({ id, props: { title, claim, mode } }, runtime) {
@@ -39,7 +37,7 @@ export function formBlock({ id, props: { title, claim, mode } }, runtime) {
     reason.setCustomValidity('');
   });
   assignee.addEventListener('change', () => { state.assignee = assignee.value; });
-  return el('section', { class: 'prototype-block' }, el('h2', null, title), formList([
+  return card(title, formList([
     formListSection(claim,
       !appeal && formListRow(field('Assignee', assignee)),
       formListRow(field(appeal ? 'Appeal reason' : 'Review note', reason))),
@@ -63,7 +61,8 @@ export function wizardBlock({ id, props: { title, claim: claimId } }, runtime) {
   runtime.wizards[id] = state;
   const labels = ['Claim details', 'Appeal reason', 'Review draft'];
   const stage = el('div', { class: 'wizard-stage' });
-  const section = el('section', { class: 'prototype-block appeal-wizard' }, el('h2', null, title), stage);
+  const section = card(title, stage);
+  section.classList.add('appeal-wizard');
 
   function draw(focus = false) {
     if (state.step === labels.length) {
@@ -72,8 +71,7 @@ export function wizardBlock({ id, props: { title, claim: claimId } }, runtime) {
       if (focus) stage.querySelector('button').focus();
       return;
     }
-    const navigation = el('ol', { class: 'sample-steps', 'aria-label': 'Appeal steps' }, labels.map((label, index) =>
-      el('li', { 'aria-current': index === state.step ? 'step' : null }, label)));
+    const navigation = steps(labels, { current: state.step, label: 'Appeal steps' });
     const heading = el('h3', { tabIndex: -1 }, labels[state.step]);
     const textarea = el('textarea', { class: 'native-control', rows: 4, value: state.reason, required: state.step === 1, maxLength: 300,
       onInput: () => { state.reason = textarea.value; textarea.setCustomValidity(''); } });

@@ -1,12 +1,13 @@
 import { cell, dataTable, secondaryTable } from '../components/ui/data-table.js';
-import { dialog, popupWindow, showDialog } from '../components/ui/dialog.js';
+import { popupWindow, showDialog } from '../components/ui/dialog.js';
 import { icon } from '../components/ui/icon.js';
-import { checkbox } from '../components/ui/selection.js';
+import { checkbox, checkboxLabel } from '../components/ui/selection.js';
 import { alertBox, status } from '../components/ui/feedback.js';
 import { select } from '../components/ui/dropdown.js';
-import { pageHeader } from '../components/ui/surfaces.js';
+import { card, displayFormText, pageHeader } from '../components/ui/surfaces.js';
 import { button, el, field, input } from '../lib/dom.js';
 import { formBlock, recordBlock, wizardBlock } from './review.js';
+import { referenceWorkspace, renderReferenceNode, renderWorkspaceHeading } from './reference-screen.js';
 import { assignees, claimColumns, claimFixtures, claimSets, claimStatuses, money, monthlyDenials } from './fixtures.js';
 
 const shortfall = (claim) => claim.expected - claim.paid;
@@ -14,7 +15,7 @@ const claimOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' 
 let queueSequence = 0;
 
 export function makeRuntime() {
-  return { queues: Object.create(null), month: monthlyDenials.at(-1)[0], checks: Object.create(null), forms: Object.create(null), wizards: Object.create(null) };
+  return { queues: Object.create(null), month: monthlyDenials.at(-1)[0], checks: Object.create(null), forms: Object.create(null), wizards: Object.create(null), referenceScreens: Object.create(null) };
 }
 
 function queueState(runtime, id, config) {
@@ -44,11 +45,11 @@ function cellValue(row, column) {
 
 function openClaim(row, opener) {
   const items = ['date', 'payer', 'cpt', 'expected', 'paid', 'shortfall', 'reason', 'assignee', 'status'];
-  const body = el('div', { class: 'dialog-body' },
-    el('dl', { class: 'claim-detail' }, items.map((key) =>
-      el('div', null, el('dt', null, claimColumns[key]), el('dd', null, cellValue(row, key))))),
+  const body = el('div', { class: 'youlify-popup-fields' },
+    el('dl', { class: 'claim-detail' }, items.map((key) => displayFormText(claimColumns[key], cellValue(row, key), { size: 'small' }))),
     row.appealReason && el('div', { class: 'review-note' }, el('strong', null, 'Appeal draft reason'), el('p', null, row.appealReason)));
-  const modal = showDialog(dialog('Claim ' + row.id, body, 'detail-panel'));
+  const modal = showDialog(popupWindow('Claim ' + row.id, null, body,
+    [button('Close', { onClick: () => modal.close() })], { tone: 'info', side: true }));
   modal.addEventListener('close', () => opener.focus());
 }
 
@@ -238,9 +239,9 @@ function renderQueue(node, runtime, hooks) {
   summary.tabIndex = -1;
   const clear = button('Clear filters', { tone: 'text', size: 'sm', onClick: clearFilters });
   function openFilters() {
-    const body = el('div', { class: 'dialog-body' },
-      field('Search claims', search), field('Payer', payer), field('Status', statusFilter), clear);
-    const modal = showDialog(dialog('Claim filters', body, 'detail-panel'));
+    const body = el('div', { class: 'youlify-popup-fields' }, field('Search claims', search), field('Payer', payer), field('Status', statusFilter));
+    const modal = showDialog(popupWindow('Claim filters', null, body,
+      [clear, button('Done', { tone: 'solid', onClick: () => modal.close() })], { tone: 'info', side: true }));
     modal.addEventListener('close', () => filterTrigger.focus());
   }
   const controls = config.filters === 'panel' ? [filterTrigger] : [search, payer, statusFilter, clear];
@@ -266,7 +267,7 @@ function renderMetrics({ mode }) {
     ? [['Underpaid claims', shortfalls.length], ['Total shortfall', money.format(shortfalls.reduce((sum, row) => sum + shortfall(row), 0))], ['Payers affected', new Set(shortfalls.map((row) => row.payer)).size]]
     : [['Denials in June', monthlyDenials.at(-1)[1]], ['Change from May', '−34%'], ['Six-month total', monthlyDenials.reduce((sum, [, value]) => sum + value, 0)]];
   return el('section', { class: 'metric-grid', 'aria-label': 'Summary metrics' }, metrics.map(([label, value]) =>
-    el('div', { class: 'metric-card' }, el('span', null, label), el('strong', null, value))));
+    card(label, el('strong', { class: 'youlify-type-h5' }, value))));
 }
 
 function chartData(mode) {
@@ -340,7 +341,7 @@ function renderChart({ mode, style, title }, runtime, hooks) {
   const initial = mode === 'denials' ? values.find(([name]) => name === runtime.month) : null;
   report.textContent = initial ? initial[0] + ' · ' + formatted(initial[1]) : 'Choose a payer to inspect its shortfall.';
   return el('section', { class: 'prototype-block chart-block' }, el('h2', null, title),
-    line, el('div', { class: 'chart-points', style: { '--points': String(points.length) } }, points.map(([, point]) => point)), report);
+    line, el('div', { class: 'chart-points', style: { '--youlify-chart-point-count': String(points.length) } }, points.map(([, point]) => point)), report);
 }
 
 function renderChat(config, runtime, hooks) {
@@ -355,28 +356,29 @@ function renderChat(config, runtime, hooks) {
     response.textContent = 'Sample response: ' + runtime.month + ' had ' + volume + ' denials. Review the trend to choose another month.';
     prompt.value = '';
   });
-  return el('section', { class: 'prototype-block' }, el('h2', null, config.title), response, form);
+  return card(config.title, el('div', { class: 'prototype-chat' }, response, form));
 }
 
 function renderChecklist({ id, props }, runtime) {
   const saved = Object.hasOwn(runtime.checks, id) ? runtime.checks[id] : new Set();
   runtime.checks[id] = saved;
-  return el('fieldset', { class: 'prototype-block review-checklist' }, el('legend', null, props.title),
-    props.items.map((label) => el('label', null, checkbox({
+  return card(props.title, el('div', { class: 'review-checklist youlify-gap-12', role: 'group', 'aria-label': props.title },
+    props.items.map((label) => checkboxLabel(label, {
       checked: saved.has(label), onChange: ({ target }) => {
         if (target.checked) saved.add(label);
         else saved.delete(label);
       },
-    }), label)));
+    }))));
 }
 
 export function renderPrototype(spec, runtime = makeRuntime()) {
   const hooks = {};
+  const workspace = spec.nodes.some(({ type }) => ['analytics-report', 'denial-queue', 'denial-resolution'].includes(type));
   const parts = spec.nodes.map((node) => {
     const props = node.props;
     let piece;
     switch (node.type) {
-      case 'heading': piece = pageHeader(props.title, props.description); break;
+      case 'heading': piece = workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description); break;
       case 'metrics': piece = renderMetrics(props); break;
       case 'chart': piece = renderChart(props, runtime, hooks); break;
       case 'queue': piece = renderQueue(node, runtime, hooks); break;
@@ -386,6 +388,9 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
       case 'record': piece = recordBlock(props); break;
       case 'form': piece = formBlock(node, runtime); break;
       case 'wizard': piece = wizardBlock(node, runtime); break;
+      case 'analytics-report':
+      case 'denial-queue':
+      case 'denial-resolution': piece = renderReferenceNode(node, runtime); break;
     }
     piece.dataset.component = node.id;
     return piece;
@@ -399,15 +404,15 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
     .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
   const appearance = spec.appearance.primary.toLowerCase() === '#2d40cb' ? {} : {
-    '--youlify-primary-default': spec.appearance.primary,
-    '--youlify-solid-label': luminance > 0.179 ? '#000' : '#fff',
-    '--youlify-solid-hover': 'color-mix(in srgb, var(--youlify-primary-default), var(--youlify-solid-label) 10%)',
-    '--youlify-solid-pressed': 'color-mix(in srgb, var(--youlify-primary-default), var(--youlify-solid-label) 18%)',
+    '--youlify-color-primary-default': spec.appearance.primary,
+    '--youlify-button-solid-text-color': luminance > 0.179 ? '#000' : '#fff',
+    '--youlify-button-solid-hover-background': 'color-mix(in srgb, var(--youlify-color-primary-default), var(--youlify-button-solid-text-color) 10%)',
+    '--youlify-button-solid-pressed-background': 'color-mix(in srgb, var(--youlify-color-primary-default), var(--youlify-button-solid-text-color) 18%)',
   };
   return el('div', { class: 'prototype-ui' + (spec.appearance.compact ? ' is-compact' : ''),
     style: {
-      '--prototype-primary': spec.appearance.primary,
+      '--youlify-prototype-primary-color': spec.appearance.primary,
       ...appearance,
-      '--prototype-radius': spec.appearance.radius + 'px',
-    } }, layout);
+      '--youlify-prototype-corner-radius': spec.appearance.radius + 'px',
+    } }, workspace ? referenceWorkspace(spec, layout) : layout);
 }

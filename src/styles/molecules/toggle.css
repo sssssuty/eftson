@@ -2,20 +2,20 @@
 .youlify-toggle input { position: absolute; opacity: 0; margin: 0; }
 .youlify-toggle-track {
   position: relative; display: block; width: 98px; height: 40px;
-  border-radius: var(--youlify-corner-4); background: var(--youlify-gray-0);
-  box-shadow: inset 0 0 0 1px var(--youlify-gray-200);
+  border-radius: var(--youlify-corner-4); background: var(--youlify-color-gray-0);
+  box-shadow: inset 0 0 0 1px var(--youlify-color-gray-200);
   font: var(--youlify-type-label-medium-medium);
 }
-.youlify-toggle input:focus-visible + .youlify-toggle-track { outline: 2px solid var(--youlify-primary-default); outline-offset: 3px; }
-.youlify-toggle input:checked + .youlify-toggle-track { background: var(--youlify-blue-200); }
+.youlify-toggle input:focus-visible + .youlify-toggle-track { outline: 2px solid var(--youlify-color-primary-default); outline-offset: 3px; }
+.youlify-toggle input:checked + .youlify-toggle-track { background: var(--youlify-color-blue-200); }
 .youlify-toggle-thumb {
   position: absolute; inset-block-start: 4px; inset-inline-end: 4px; width: 32px; height: 32px;
-  background: var(--youlify-gray-0); border: 1px solid var(--youlify-gray-400); border-radius: var(--youlify-corner-4);
+  background: var(--youlify-color-gray-0); border: 1px solid var(--youlify-color-gray-400); border-radius: var(--youlify-corner-4);
 }
-.youlify-toggle input:checked + .youlify-toggle-track .youlify-toggle-thumb { inset-inline: 4px auto; border-color: var(--youlify-gray-900); }
+.youlify-toggle input:checked + .youlify-toggle-track .youlify-toggle-thumb { inset-inline: 4px auto; border-color: var(--youlify-color-gray-900); }
 .youlify-toggle-off, .youlify-toggle-on { position: absolute; inset-block-start: 10px; width: 54px; text-align: center; }
 .youlify-toggle-off { inset-inline-start: 4px; }
 .youlify-toggle-on { inset-inline-end: 4px; display: none; }
 .youlify-toggle input:checked + .youlify-toggle-track .youlify-toggle-off { display: none; }
 .youlify-toggle input:checked + .youlify-toggle-track .youlify-toggle-on { display: block; }
-.youlify-toggle input:disabled + .youlify-toggle-track { color: var(--youlify-gray-600); background: var(--youlify-gray-100); cursor: default; }
+.youlify-toggle input:disabled + .youlify-toggle-track { color: var(--youlify-color-gray-600); background: var(--youlify-color-gray-100); cursor: default; }

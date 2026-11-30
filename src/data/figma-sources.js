@@ -8,7 +8,7 @@ export const figmaSources = {
   "Shadow": ["75:5417", 0],
   "Divider": ["69:2215", 4],
   "Alert Icon": ["3775:2481", 11],
-  "Avatar": ["3279:794", 2],
+  "Profile Image": ["3279:794", 2],
   "Breadcrumbs Item": ["3640:5108", 3],
   "Button": ["1:10", 332],
   "Checkbox": ["135:502", 96],

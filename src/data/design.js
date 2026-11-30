@@ -37,9 +37,9 @@ export const docs = [
     title: 'Prototype specification',
     description: 'Use the prototype JSON to review, share, and reproduce changes.',
     groups: [
-      { title: 'Edit a prototype', copy: 'Open a template and change its title, components, or appearance. In the Playground, Apply JSON validates the changes before updating the preview. Undo and redo preserve earlier versions.' },
-      { title: 'Take a draft from a coding assistant', copy: 'Open a template and copy the generation prompt from the Playground. Paste it with a brief into your coding assistant. Review the returned JSON and apply it in Youlify Build.' },
-      { title: 'Share a review snapshot', copy: 'Export review HTML to share a self-contained interactive copy. Export valid JSON to share an editable copy for the Playground. Use Reset demo data to replay the flow.', links: [['Open Playground', '#/playground']] },
+      { title: 'Build from a brief', copy: 'In Playground, describe the screen, who uses it, and what they need to do. The local builder creates a preview for supported workflows using components from the Youlify catalog.' },
+      { title: 'Edit a prototype', copy: 'Use the same input for a title change, a line chart, a CPT column, or moving filters. Open Prototype files to edit JSON. Apply JSON validates the components and Youlify appearance before updating the preview.' },
+      { title: 'Share a review snapshot', copy: 'Export review HTML to share a self-contained interactive copy. Export valid JSON to share an editable copy for the Playground. Use Reset sample data to replay the flow.', links: [['Open Playground', '#/playground']] },
     ],
   },
 ];

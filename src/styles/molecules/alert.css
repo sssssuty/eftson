@@ -1,25 +1,25 @@
 /* System Notification Popup 7278:7362 / 7278:7364. */
 .native-alert {
   display: flex; align-items: center; gap: 10px;
-  min-height: 44px; padding: 6px var(--youlify-space-12);
-  color: var(--youlify-gray-900); background: var(--alert-surface, var(--youlify-blue-100));
+  min-height: 44px; padding: 6px var(--youlify-spacing-12);
+  color: var(--youlify-color-gray-900); background: var(--youlify-alert-background, var(--youlify-color-blue-100));
   border-radius: var(--youlify-corner-4);
   font: var(--youlify-type-label-medium-medium);
 }
 .youlify-alert-copy { min-width: 0; }
 .youlify-alert-copy strong { font: inherit; }
-.native-alert p { margin-top: var(--youlify-space-4); }
-.native-alert.is-success { --alert-surface: var(--youlify-green-light2); }
-.native-alert.is-warning { --alert-surface: var(--youlify-yellow-light2); }
-.native-alert.is-error { --alert-surface: var(--youlify-red-light2); }
+.native-alert p { margin-top: var(--youlify-spacing-4); }
+.native-alert.is-success { --youlify-alert-background: var(--youlify-color-green-light-2); }
+.native-alert.is-warning { --youlify-alert-background: var(--youlify-color-yellow-light-2); }
+.native-alert.is-error { --youlify-alert-background: var(--youlify-color-red-light-2); }
 .youlify-alert-icon {
   display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%;
-  color: var(--alert-icon-color, var(--youlify-primary-default));
-  background: var(--alert-icon-fill, var(--youlify-blue-100));
+  color: var(--youlify-alert-icon-color, var(--youlify-color-primary-default));
+  background: var(--youlify-alert-icon-background, var(--youlify-color-blue-100));
 }
-.youlify-alert-icon:is(.is-success, .is-pending) { --alert-icon-color: var(--youlify-green-dark); --alert-icon-fill: var(--youlify-green-light2); }
-.youlify-alert-icon:is(.is-warning, .is-timeout) { --alert-icon-color: var(--youlify-yellow-dark); --alert-icon-fill: var(--youlify-yellow-light2); }
-.youlify-alert-icon:is(.is-error, .is-delete) { --alert-icon-color: var(--youlify-red-dark); --alert-icon-fill: var(--youlify-red-light2); }
-.youlify-alert-icon.is-loading { --alert-icon-color: var(--youlify-blue-400); --alert-icon-fill: var(--youlify-blue-50); }
-.youlify-alert-icon.is-white { background: var(--youlify-gray-0); }
+.youlify-alert-icon:is(.is-success, .is-pending) { --youlify-alert-icon-color: var(--youlify-color-green-dark); --youlify-alert-icon-background: var(--youlify-color-green-light-2); }
+.youlify-alert-icon:is(.is-warning, .is-timeout) { --youlify-alert-icon-color: var(--youlify-color-yellow-dark); --youlify-alert-icon-background: var(--youlify-color-yellow-light-2); }
+.youlify-alert-icon:is(.is-error, .is-delete) { --youlify-alert-icon-color: var(--youlify-color-red-dark); --youlify-alert-icon-background: var(--youlify-color-red-light-2); }
+.youlify-alert-icon.is-loading { --youlify-alert-icon-color: var(--youlify-color-blue-400); --youlify-alert-icon-background: var(--youlify-color-blue-50); }
+.youlify-alert-icon.is-white { background: var(--youlify-color-gray-0); }
 .native-alert > button { margin-inline-start: auto; flex: 0 0 auto; }

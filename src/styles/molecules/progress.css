@@ -1,35 +1,35 @@
 /* Cell Progress 2529:1148 and Progress Indicator 3570:7516 / 3996:4376. */
 .youlify-progress-meter {
-  appearance: none; inline-size: var(--meter-width); block-size: 6px;
+  appearance: none; inline-size: var(--youlify-progress-meter-width); block-size: 6px;
   flex-shrink: 0;
-  background: var(--youlify-gray-200); color: var(--youlify-gray-900);
+  background: var(--youlify-color-gray-200); color: var(--youlify-color-gray-900);
   border: 0; border-radius: 999px; overflow: hidden;
 }
-.youlify-progress-meter::-webkit-progress-bar { background: var(--youlify-gray-200); }
-.youlify-progress-meter::-webkit-progress-value { background: var(--youlify-gray-900); border-radius: 999px; }
-.youlify-progress-meter::-moz-progress-bar { background: var(--youlify-gray-900); border-radius: 999px; }
+.youlify-progress-meter::-webkit-progress-bar { background: var(--youlify-color-gray-200); }
+.youlify-progress-meter::-webkit-progress-value { background: var(--youlify-color-gray-900); border-radius: 999px; }
+.youlify-progress-meter::-moz-progress-bar { background: var(--youlify-color-gray-900); border-radius: 999px; }
 .youlify-progress-value { font: var(--youlify-type-label-medium-medium); }
 .youlify-progress-ring {
-  --ring-size: 180px;
-  --ring-inset: 5px;
-  --track-width: 6px;
-  --arc-width: 12px;
-  width: var(--ring-size); height: var(--ring-size); display: inline-flex;
+  --youlify-progress-ring-size: 180px;
+  --youlify-progress-ring-inset: 5px;
+  --youlify-progress-ring-track-width: 6px;
+  --youlify-progress-ring-arc-width: 12px;
+  width: var(--youlify-progress-ring-size); height: var(--youlify-progress-ring-size); display: inline-flex;
   flex-direction: column; align-items: center; justify-content: center; position: relative;
-  color: var(--youlify-gray-0); border-radius: 50%; background: var(--youlify-primary-default);
+  color: var(--youlify-color-gray-0); border-radius: 50%; background: var(--youlify-color-primary-default);
 }
 .youlify-progress-ring::before, .youlify-progress-ring::after {
-  content: ''; position: absolute; border-radius: 50%; inset: var(--ring-inset); pointer-events: none;
+  content: ''; position: absolute; border-radius: 50%; inset: var(--youlify-progress-ring-inset); pointer-events: none;
 }
 .youlify-progress-ring::before {
-  inset: calc(var(--ring-inset) + (var(--arc-width) - var(--track-width)) / 2);
-  border: var(--track-width) solid var(--youlify-blue-300);
+  inset: calc(var(--youlify-progress-ring-inset) + (var(--youlify-progress-ring-arc-width) - var(--youlify-progress-ring-track-width)) / 2);
+  border: var(--youlify-progress-ring-track-width) solid var(--youlify-color-blue-300);
 }
 .youlify-progress-ring::after {
-  background: conic-gradient(var(--youlify-gray-0) var(--progress), transparent 0);
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--arc-width)), black 0);
+  background: conic-gradient(var(--youlify-color-gray-0) var(--youlify-progress-ring-value), transparent 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--youlify-progress-ring-arc-width)), black 0);
 }
-.youlify-progress-ring.is-small { --ring-size: 64px; --ring-inset: 0px; --track-width: 2px; --arc-width: 6px; }
+.youlify-progress-ring.is-small { --youlify-progress-ring-size: 64px; --youlify-progress-ring-inset: 0px; --youlify-progress-ring-track-width: 2px; --youlify-progress-ring-arc-width: 6px; }
 .youlify-progress-percentage { font: var(--youlify-type-h2); }
 .youlify-progress-ring.is-small .youlify-progress-percentage { font: var(--youlify-type-h6); }
 .youlify-progress-label { font: var(--youlify-type-label-xlarge-medium); }

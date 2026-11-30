@@ -1,48 +1,48 @@
 /* Foundation: Spacing */
 :root {
-  --youlify-space-0: 0px;
-  --youlify-space-2: 2px;
-  --youlify-space-4: 4px;
-  --youlify-space-8: 8px;
-  --youlify-space-12: 12px;
-  --youlify-space-16: 16px;
-  --youlify-space-24: 24px;
-  --youlify-space-32: 32px;
-  --youlify-space-40: 40px;
-  --youlify-space-48: 48px;
-  --youlify-space-56: 56px;
-  --youlify-space-64: 64px;
-  --youlify-space-72: 72px;
+  --youlify-spacing-0: 0px;
+  --youlify-spacing-2: 2px;
+  --youlify-spacing-4: 4px;
+  --youlify-spacing-8: 8px;
+  --youlify-spacing-12: 12px;
+  --youlify-spacing-16: 16px;
+  --youlify-spacing-24: 24px;
+  --youlify-spacing-32: 32px;
+  --youlify-spacing-40: 40px;
+  --youlify-spacing-48: 48px;
+  --youlify-spacing-56: 56px;
+  --youlify-spacing-64: 64px;
+  --youlify-spacing-72: 72px;
 }
 
-.youlify-space-0 { --youlify-space: var(--youlify-space-0); }
-.youlify-space-2 { --youlify-space: var(--youlify-space-2); }
-.youlify-space-4 { --youlify-space: var(--youlify-space-4); }
-.youlify-space-8 { --youlify-space: var(--youlify-space-8); }
-.youlify-space-12 { --youlify-space: var(--youlify-space-12); }
-.youlify-space-16 { --youlify-space: var(--youlify-space-16); }
-.youlify-space-24 { --youlify-space: var(--youlify-space-24); }
-.youlify-space-32 { --youlify-space: var(--youlify-space-32); }
-.youlify-space-40 { --youlify-space: var(--youlify-space-40); }
-.youlify-space-48 { --youlify-space: var(--youlify-space-48); }
-.youlify-space-56 { --youlify-space: var(--youlify-space-56); }
-.youlify-space-64 { --youlify-space: var(--youlify-space-64); }
-.youlify-space-72 { --youlify-space: var(--youlify-space-72); }
+.youlify-space-0 { --youlify-spacing-value: var(--youlify-spacing-0); }
+.youlify-space-2 { --youlify-spacing-value: var(--youlify-spacing-2); }
+.youlify-space-4 { --youlify-spacing-value: var(--youlify-spacing-4); }
+.youlify-space-8 { --youlify-spacing-value: var(--youlify-spacing-8); }
+.youlify-space-12 { --youlify-spacing-value: var(--youlify-spacing-12); }
+.youlify-space-16 { --youlify-spacing-value: var(--youlify-spacing-16); }
+.youlify-space-24 { --youlify-spacing-value: var(--youlify-spacing-24); }
+.youlify-space-32 { --youlify-spacing-value: var(--youlify-spacing-32); }
+.youlify-space-40 { --youlify-spacing-value: var(--youlify-spacing-40); }
+.youlify-space-48 { --youlify-spacing-value: var(--youlify-spacing-48); }
+.youlify-space-56 { --youlify-spacing-value: var(--youlify-spacing-56); }
+.youlify-space-64 { --youlify-spacing-value: var(--youlify-spacing-64); }
+.youlify-space-72 { --youlify-spacing-value: var(--youlify-spacing-72); }
 
-.youlify-p-0 { padding: var(--youlify-space-0); }
-.youlify-p-4 { padding: var(--youlify-space-4); }
-.youlify-p-8 { padding: var(--youlify-space-8); }
-.youlify-p-12 { padding: var(--youlify-space-12); }
-.youlify-p-16 { padding: var(--youlify-space-16); }
-.youlify-p-24 { padding: var(--youlify-space-24); }
+.youlify-p-0 { padding: var(--youlify-spacing-0); }
+.youlify-p-4 { padding: var(--youlify-spacing-4); }
+.youlify-p-8 { padding: var(--youlify-spacing-8); }
+.youlify-p-12 { padding: var(--youlify-spacing-12); }
+.youlify-p-16 { padding: var(--youlify-spacing-16); }
+.youlify-p-24 { padding: var(--youlify-spacing-24); }
 
-.youlify-px-4 { padding-inline: var(--youlify-space-4); }
-.youlify-px-8 { padding-inline: var(--youlify-space-8); }
-.youlify-px-12 { padding-inline: var(--youlify-space-12); }
-.youlify-px-16 { padding-inline: var(--youlify-space-16); }
+.youlify-px-4 { padding-inline: var(--youlify-spacing-4); }
+.youlify-px-8 { padding-inline: var(--youlify-spacing-8); }
+.youlify-px-12 { padding-inline: var(--youlify-spacing-12); }
+.youlify-px-16 { padding-inline: var(--youlify-spacing-16); }
 
-.youlify-gap-4 { gap: var(--youlify-space-4); }
-.youlify-gap-8 { gap: var(--youlify-space-8); }
-.youlify-gap-12 { gap: var(--youlify-space-12); }
-.youlify-gap-16 { gap: var(--youlify-space-16); }
-.youlify-gap-24 { gap: var(--youlify-space-24); }
+.youlify-gap-4 { gap: var(--youlify-spacing-4); }
+.youlify-gap-8 { gap: var(--youlify-spacing-8); }
+.youlify-gap-12 { gap: var(--youlify-spacing-12); }
+.youlify-gap-16 { gap: var(--youlify-spacing-16); }
+.youlify-gap-24 { gap: var(--youlify-spacing-24); }

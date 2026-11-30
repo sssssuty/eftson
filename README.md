@@ -2,7 +2,7 @@
 
 Youlify's internal workspace for reviewing the component library and testing interactive revenue cycle prototypes with sample data.
 
-Open **Youlify Build.html** in a modern browser. Components contains the inventory and native examples. Templates contains the three sample workflows. In Playground, edit a template, validate JSON, try the interactions, or export a review snapshot. Prototype changes are saved in the current browser when local storage is available.
+Open **Youlify Build.html** in a modern browser. Components contains the inventory and native examples. Templates includes payment and denial reporting, claim queues, and resolution workflows, plus the three original examples. In Playground, describe a screen and its purpose to build a preview from the Youlify Components catalog. You can resume the last prototype in the same browser when local storage is available.
 
 The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use `npm run dev` to open source files locally and `npm run build` to refresh the self-contained HTML after a change. Both scripts use Node's built-in modules.
 
@@ -12,8 +12,8 @@ The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use 
 | Docs | Getting started, design guidelines, writing style, and the prototype specification |
 | Patterns | Fifteen workflow examples spanning analytics, records, review, data entry, and conversational follow-up |
 | Templates | Clearinghouse Rejection, Underpaid Claims, and Denial Insights Copilot |
-| Playground | Local text edits, validated JSON, undo and redo, appearance controls, preview sizes, JSON import and export, and interactive review HTML export |
+| Playground | Brief-based creation for supported workflows, local edits, undo and redo, preview sizes, validated JSON, and interactive review HTML export |
 
-The component registry is in `src/prototype/spec.js`. To start with a natural-language brief, copy the generation prompt into a coding assistant and open the returned JSON in Playground. The built-in text editor handles the supported short edits shown in the interface.
+The component registry is in `src/prototype/spec.js`. The local Playground builder maps supported revenue-cycle briefs and named templates to catalog-backed prototypes with sample data. The composer accepts one brief at a time. Open **Prototype files** to import, edit, or export JSON.
 
 Use synthetic records in prototypes. The preview simulates state changes in the browser.

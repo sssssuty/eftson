@@ -2,6 +2,7 @@ import { dialog, showDialog } from './components/ui/dialog.js';
 import { actionDropdown } from './components/ui/dropdown.js';
 import { icon } from './components/ui/icon.js';
 import { navigationSectionLabel } from './components/ui/surfaces.js';
+import { filterNavSections } from './data/componentNav.js';
 import { docs } from './data/design.js';
 import { inventory } from './data/inventory.js';
 import { patterns } from './data/patterns.js';
@@ -65,18 +66,21 @@ function sideNavigation(route) {
       navigationSectionLabel('Guidance'), docs.map((page) =>
         el('a', { href: '#/docs/' + page.id, 'aria-current': page.id === route.page.id ? 'page' : null }, page.title))));
   }
-  const groups = [...new Set(inventory.map((item) => item.group))];
   const results = el('div', null);
   const search = input({ type: 'search', placeholder: 'Filter components', 'aria-label': 'Filter sidebar components' });
+  function componentLink({ name, variants }, searching) {
+    const href = componentHref(name);
+    const current = name === route.title;
+    if (!variants) return el('a', { href, 'aria-current': current ? 'page' : null }, name);
+    return el('details', { class: 'side-nav-family', open: current || searching },
+      el('summary', { class: current ? 'has-current' : null }, name, icon('chevronRight', { size: 12 })),
+      el('div', { class: 'side-nav-children' }, variants.map(({ id, name: label }) =>
+        el('a', { href: href + '?mode=' + id, 'aria-current': current && route.mode?.id === id ? 'page' : null }, label))));
+  }
   function update() {
-    const filter = search.value.trim().toLowerCase();
-    results.replaceChildren(...groups.map((group) => {
-      const entries = inventory.filter((item) => item.group === group && item.name.toLowerCase().includes(filter));
-      if (!entries.length) return null;
-      return el('div', { class: 'side-nav-group' }, navigationSectionLabel(group), entries.map(({ name }) => el('a', {
-        href: componentHref(name), 'aria-current': name === route.title ? 'page' : null,
-      }, name)));
-    }).filter(Boolean));
+    const filter = search.value.trim();
+    results.replaceChildren(...filterNavSections(filter).map(({ title, items }) =>
+      el('div', { class: 'side-nav-group' }, navigationSectionLabel(title), items.map((item) => componentLink(item, Boolean(filter))))));
   }
   search.addEventListener('input', update);
   update();
@@ -93,7 +97,7 @@ function content(route) {
     case 'playground': return playground(route.params);
     case 'docs': return docPage(route.page);
     case 'components':
-      if (route.type === 'component') return componentPage(route.title);
+      if (route.type === 'component') return componentPage(route.title, route.mode);
       if (route.type === 'changelog') return el('article', { class: 'reading-page' },
         pageHeading('Changelog', 'Youlify Build brings the component catalog, prototype templates, and workflow guidance into one workspace.'),
         button('Browse components', { href: '#/components/all' }));

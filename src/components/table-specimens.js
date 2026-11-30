@@ -61,10 +61,10 @@ function variantCard(id, width, name, state, sample) {
     sample);
 }
 
-export function tableCellSpecimens() {
+export function tableCellSpecimens(section) {
   return el('div', { class: 'youlify-cell-variants' },
-    el('div', { class: 'youlify-variant-group' }, el('h3', null, 'Header cells'), tableHeaderVariants.map(headerSample)),
-    el('div', { class: 'youlify-variant-group' }, el('h3', null, 'Content cells'), tableContentVariants.map(contentSample)));
+    (!section || section === 'Header') && el('div', { class: 'youlify-variant-group' }, !section && el('h3', null, 'Header cells'), tableHeaderVariants.map(headerSample)),
+    (!section || section === 'Body') && el('div', { class: 'youlify-variant-group' }, !section && el('h3', null, 'Content cells'), tableContentVariants.map(contentSample)));
 }
 
 export function secondaryTableSpecimen() {

@@ -1,0 +1,53 @@
+export const referenceComponents = {
+  'Product Sidebar': {
+    description: 'Grouped product navigation with expanded and condensed layouts.',
+    detail: ['.youlify-product-sidebar', 'Use grouped navigation to move between related product screens.',
+      { Expanded: '224 px panel with labels and 16 px icons.', Condensed: '60 px rail with accessible names and visible icons.' },
+      { Expanded: '224 px width and 12 px inset at desktop reference size.', Condensed: '60 px width with centered icons.' }],
+  },
+  'Metric Card': {
+    description: 'A prominent total, rate, or amount with an optional supporting value.',
+    detail: ['.youlify-metric-card', 'Use for a single KPI. Put the measure first and keep the supporting context short.',
+      { Default: 'Gray-0 surface, Gray-100 outline, and an H6 value.' }],
+  },
+  'Analytics Chart': {
+    description: 'Vertical and horizontal bars, stacked or combined series, pie, and semicircle.',
+    detail: ['.youlify-analytics-chart', 'Compare categories with bars, show composition with a stacked or pie chart, and pair bars with a line for the total.',
+      { Default: 'Category labels and values are available to assistive technology.', Selected: 'The selected bar or legend item is highlighted and its value is displayed.' },
+      { Vertical: '220 px plot, currency or numeric axes, and an optional benchmark.', Horizontal: '220 px plot with category labels on the left.',
+        Stacked: 'Series share the same column and use separate Youlify colors.', Combined: 'Grouped bars share an axis with a line for the total.',
+        Pie: 'Up to 220 px across with an adjacent interactive legend.', Semicircle: 'Up to 220 px across with an inset total and a legend beneath.' }],
+  },
+  Heatmap: {
+    description: 'A numeric matrix with intensity fills and selectable cells.',
+    detail: ['.youlify-heatmap', 'Use to compare the distribution of denial reasons across multiple claim categories.',
+      { Default: 'Cell text gives the exact value, with higher values receiving stronger fills.', Selected: 'A Primary outline marks the selected cell.' }],
+  },
+  'Ranked Breakdown': {
+    description: 'A ranked list of categories and corresponding totals.',
+    detail: ['.youlify-ranked-breakdown', 'Place a ranked list beside a chart or heatmap to show which categories contribute most.',
+      { Default: 'The highest-ranked entry uses Blue-200. Remaining entries use Gray-50 and a Gray-100 separator.' }],
+  },
+  'Resolution Section': {
+    description: 'An expandable panel for the denial reason, resolution, or supporting content.',
+    detail: ['.youlify-resolution-section', 'Use collapsed panels for supporting context and an expanded panel for the task the reviewer is completing.',
+      { Collapsed: 'Summary and trailing chevron.', Expanded: 'The chevron rotates and the body opens beneath the summary.' },
+      { Default: 'Gray-0 for general context.', Review: 'Blue-50 for recommended resolution content.', Pending: 'Red-Light for missing evidence that requires action.' }],
+  },
+  'File Dropzone': {
+    description: 'Keyboard-accessible file selection and drag-and-drop with inline feedback.',
+    detail: ['.youlify-file-dropzone-target', 'Use for documents required by a resolution or selected for a review packet. Only sample files are needed in the prototype.',
+      { Default: 'Gray-0 surface, dashed Gray-200 border, and upload instructions.', Attached: 'A solid border and file name confirm the local selection.',
+        Invalid: 'Red-Dark border with an inline error.', Disabled: 'Gray-50 surface and unavailable chooser.' }],
+  },
+  'Document Preview': {
+    description: 'A readable page surface for an appeal letter or drafted document.',
+    detail: ['.youlify-document-preview', 'Use for a read-only document. Place download, editing, and submission actions in the surrounding workflow.',
+      { Default: 'Gray-0 page surface with a Gray-100 outline and wrapping text.' }],
+  },
+  'Claim Comparison': {
+    description: 'Recommendations followed by proposed and original claim values.',
+    detail: ['.youlify-claim-comparison', 'Use to explain proposed changes, then show the same patient, encounter, and charge fields in both versions.',
+      { Default: 'Recommendations and values appear in corresponding order with dividers between sections.' }],
+  },
+};

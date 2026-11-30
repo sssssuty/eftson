@@ -1,195 +1,190 @@
 /* Foundation: Colors — synced from Figma Variables (Color system) */
 :root {
   /* Primary / default → Figma Root tokens / Primary / default */
-  --youlify-indigo-default: #2D40CB;
-  --youlify-primary-default: #2D40CB;
+  --youlify-color-indigo-default: #2D40CB;
+  --youlify-color-primary-default: #2D40CB;
 
   /* Root tokens / Color */
   --youlify-color-surface: #FDFDFD;
 
-  /* Blue — Figma Blue-50…700. Legacy 500/800/900/950 aliases keep molecule CSS working:
-     bright accent lives on --youlify-blue-500 (= Figma Blue-400). */
-  --youlify-blue-50: #F3F7FF;
-  --youlify-blue-100: #E2EBFF;
-  --youlify-blue-200: #C4D7FF;
-  --youlify-blue-300: #9BBCFF;
-  --youlify-blue-400: #2B6FF6;
-  --youlify-blue-500: #2B6FF6;
-  --youlify-blue-figma-500: #242992;
-  --youlify-blue-600: #0C0554;
-  --youlify-blue-700: #070A1F;
-  --youlify-blue-800: #242992;
-  --youlify-blue-900: #0C0554;
-  --youlify-blue-950: #070A1F;
+  /* Blue palette */
+  --youlify-color-blue-50: #F3F7FF;
+  --youlify-color-blue-100: #E2EBFF;
+  --youlify-color-blue-200: #C4D7FF;
+  --youlify-color-blue-300: #9BBCFF;
+  --youlify-color-blue-400: #2B6FF6;
+  --youlify-color-blue-500: #242992;
+  --youlify-color-blue-600: #0C0554;
+  --youlify-color-blue-700: #070A1F;
 
-  --youlify-yellow-light: #FFFCF0;
-  --youlify-yellow-light2: #FEF3C7;
-  --youlify-yellow-medium: #F6BF62;
-  --youlify-yellow-medium2: #E08E02;
-  --youlify-yellow-dark: #B45309;
+  --youlify-color-yellow-light: #FFFCF0;
+  --youlify-color-yellow-light-2: #FEF3C7;
+  --youlify-color-yellow-medium: #F6BF62;
+  --youlify-color-yellow-medium-2: #E08E02;
+  --youlify-color-yellow-dark: #B45309;
 
-  --youlify-lime-light: #FBFDED;
-  --youlify-lime-light2: #F1F6D5;
-  --youlify-lime-medium: #DEF09B;
-  --youlify-lime-dark: #689A08;
+  --youlify-color-lime-light: #FBFDED;
+  --youlify-color-lime-light-2: #F1F6D5;
+  --youlify-color-lime-medium: #DEF09B;
+  --youlify-color-lime-dark: #689A08;
 
-  --youlify-green-light: #F6FDF8;
-  --youlify-green-light2: #EAF7EB;
-  --youlify-green-medium: #9EDEB6;
-  --youlify-green-dark: #15803D;
+  --youlify-color-green-light: #F6FDF8;
+  --youlify-color-green-light-2: #EAF7EB;
+  --youlify-color-green-medium: #9EDEB6;
+  --youlify-color-green-dark: #15803D;
 
-  --youlify-teal-light: #EFFCFA;
-  --youlify-teal-light2: #DEF5F1;
-  --youlify-teal-medium: #98E5DC;
-  --youlify-teal-dark: #0AA5A8;
+  --youlify-color-teal-light: #EFFCFA;
+  --youlify-color-teal-light-2: #DEF5F1;
+  --youlify-color-teal-medium: #98E5DC;
+  --youlify-color-teal-dark: #0AA5A8;
 
-  --youlify-purple-light: #F9F5FE;
-  --youlify-purple-light2: #EEE5F9;
-  --youlify-purple-medium: #E7CBFF;
-  --youlify-purple-dark: #7F40C9;
+  --youlify-color-purple-light: #F9F5FE;
+  --youlify-color-purple-light-2: #EEE5F9;
+  --youlify-color-purple-medium: #E7CBFF;
+  --youlify-color-purple-dark: #7F40C9;
 
-  --youlify-pink-light: #FFF4F8;
-  --youlify-pink-light2: #FFE8F1;
-  --youlify-pink-medium: #FEBFDB;
-  --youlify-pink-dark: #CB1E83;
+  --youlify-color-pink-light: #FFF4F8;
+  --youlify-color-pink-light-2: #FFE8F1;
+  --youlify-color-pink-medium: #FEBFDB;
+  --youlify-color-pink-dark: #CB1E83;
 
-  --youlify-red-light: #FFF2F2;
-  --youlify-red-light2: #FEE2E2;
-  --youlify-red-medium: #EA5252;
-  --youlify-red-dark: #A41616;
+  --youlify-color-red-light: #FFF2F2;
+  --youlify-color-red-light-2: #FEE2E2;
+  --youlify-color-red-medium: #EA5252;
+  --youlify-color-red-dark: #A41616;
 
-  --youlify-gray-0: #FDFDFD;
-  --youlify-gray-50: #F9F9F9;
-  --youlify-gray-100: #EBECEF;
-  --youlify-gray-200: #D4D7DD;
-  --youlify-gray-300: #BDC2CB;
-  --youlify-gray-400: #A7ADB9;
-  --youlify-gray-500: #898E9A;
-  --youlify-gray-600: #6C717C;
-  --youlify-gray-700: #50545F;
-  --youlify-gray-800: #353A44;
-  --youlify-gray-900: #141414;
+  --youlify-color-gray-0: #FDFDFD;
+  --youlify-color-gray-50: #F9F9F9;
+  --youlify-color-gray-100: #EBECEF;
+  --youlify-color-gray-200: #D4D7DD;
+  --youlify-color-gray-300: #BDC2CB;
+  --youlify-color-gray-400: #A7ADB9;
+  --youlify-color-gray-500: #898E9A;
+  --youlify-color-gray-600: #6C717C;
+  --youlify-color-gray-700: #50545F;
+  --youlify-color-gray-800: #353A44;
+  --youlify-color-gray-900: #141414;
 
-  --youlify-orange-light: #FFF5ED;
-  --youlify-orange-light2: #FFC79C;
-  --youlify-orange-medium: #F18B3C;
-  --youlify-orange-dark: #C34A09;
-  --youlify-orange-dark2: #381706;
+  --youlify-color-orange-light: #FFF5ED;
+  --youlify-color-orange-light-2: #FFC79C;
+  --youlify-color-orange-medium: #F18B3C;
+  --youlify-color-orange-dark: #C34A09;
+  --youlify-color-orange-dark-2: #381706;
 
   /* Mapping + Status — Figma aliases into Root tokens (resolved hex for consumers) */
-  --youlify-mapping-yellow-light: var(--youlify-yellow-light);
-  --youlify-mapping-yellow-dark: var(--youlify-yellow-dark);
-  --youlify-mapping-purple-light: var(--youlify-purple-light);
-  --youlify-mapping-purple-dark: var(--youlify-purple-dark);
-  --youlify-mapping-red-light: var(--youlify-red-light);
-  --youlify-mapping-red-dark: var(--youlify-red-dark);
-  --youlify-mapping-green-light: var(--youlify-green-light);
-  --youlify-mapping-green-dark: var(--youlify-green-dark);
-  --youlify-mapping-blue-light: var(--youlify-blue-100);
-  --youlify-mapping-blue-dark: var(--youlify-blue-400);
+  --youlify-color-mapping-yellow-light: var(--youlify-color-yellow-light);
+  --youlify-color-mapping-yellow-dark: var(--youlify-color-yellow-dark);
+  --youlify-color-mapping-purple-light: var(--youlify-color-purple-light);
+  --youlify-color-mapping-purple-dark: var(--youlify-color-purple-dark);
+  --youlify-color-mapping-red-light: var(--youlify-color-red-light);
+  --youlify-color-mapping-red-dark: var(--youlify-color-red-dark);
+  --youlify-color-mapping-green-light: var(--youlify-color-green-light);
+  --youlify-color-mapping-green-dark: var(--youlify-color-green-dark);
+  --youlify-color-mapping-blue-light: var(--youlify-color-blue-100);
+  --youlify-color-mapping-blue-dark: var(--youlify-color-blue-400);
 
-  --youlify-status-yellow-light: var(--youlify-yellow-light);
-  --youlify-status-yellow-dark: var(--youlify-yellow-dark);
-  --youlify-status-purple-light: var(--youlify-purple-light);
-  --youlify-status-purple-dark: var(--youlify-purple-dark);
-  --youlify-status-red-light: var(--youlify-red-light);
-  --youlify-status-red-dark: var(--youlify-red-dark);
-  --youlify-status-green-light: var(--youlify-green-light);
-  --youlify-status-green-dark: var(--youlify-green-dark);
-  --youlify-status-blue-light: var(--youlify-blue-100);
-  --youlify-status-blue-dark: var(--youlify-blue-400);
+  --youlify-color-status-yellow-light: var(--youlify-color-yellow-light);
+  --youlify-color-status-yellow-dark: var(--youlify-color-yellow-dark);
+  --youlify-color-status-purple-light: var(--youlify-color-purple-light);
+  --youlify-color-status-purple-dark: var(--youlify-color-purple-dark);
+  --youlify-color-status-red-light: var(--youlify-color-red-light);
+  --youlify-color-status-red-dark: var(--youlify-color-red-dark);
+  --youlify-color-status-green-light: var(--youlify-color-green-light);
+  --youlify-color-status-green-dark: var(--youlify-color-green-dark);
+  --youlify-color-status-blue-light: var(--youlify-color-blue-100);
+  --youlify-color-status-blue-dark: var(--youlify-color-blue-400);
 }
 
-.youlify-color-indigo-default { background-color: var(--youlify-indigo-default); }
-.youlify-color-primary-default { background-color: var(--youlify-primary-default); }
-.youlify-color-blue-50 { background-color: var(--youlify-blue-50); }
-.youlify-color-blue-100 { background-color: var(--youlify-blue-100); }
-.youlify-color-blue-200 { background-color: var(--youlify-blue-200); }
-.youlify-color-blue-300 { background-color: var(--youlify-blue-300); }
-.youlify-color-blue-400 { background-color: var(--youlify-blue-400); }
-.youlify-color-blue-500 { background-color: var(--youlify-blue-figma-500); }
-.youlify-color-blue-600 { background-color: var(--youlify-blue-600); }
-.youlify-color-blue-700 { background-color: var(--youlify-blue-700); }
-.youlify-color-blue-800 { background-color: var(--youlify-blue-800); }
-.youlify-color-blue-900 { background-color: var(--youlify-blue-900); }
-.youlify-color-blue-950 { background-color: var(--youlify-blue-950); }
-.youlify-color-yellow-light { background-color: var(--youlify-yellow-light); }
-.youlify-color-yellow-light2 { background-color: var(--youlify-yellow-light2); }
-.youlify-color-yellow-medium { background-color: var(--youlify-yellow-medium); }
-.youlify-color-yellow-medium2 { background-color: var(--youlify-yellow-medium2); }
-.youlify-color-yellow-dark { background-color: var(--youlify-yellow-dark); }
-.youlify-color-lime-light { background-color: var(--youlify-lime-light); }
-.youlify-color-lime-light2 { background-color: var(--youlify-lime-light2); }
-.youlify-color-lime-medium { background-color: var(--youlify-lime-medium); }
-.youlify-color-lime-dark { background-color: var(--youlify-lime-dark); }
-.youlify-color-green-light { background-color: var(--youlify-green-light); }
-.youlify-color-green-light2 { background-color: var(--youlify-green-light2); }
-.youlify-color-green-medium { background-color: var(--youlify-green-medium); }
-.youlify-color-green-dark { background-color: var(--youlify-green-dark); }
-.youlify-color-teal-light { background-color: var(--youlify-teal-light); }
-.youlify-color-teal-light2 { background-color: var(--youlify-teal-light2); }
-.youlify-color-teal-medium { background-color: var(--youlify-teal-medium); }
-.youlify-color-teal-dark { background-color: var(--youlify-teal-dark); }
-.youlify-color-purple-light { background-color: var(--youlify-purple-light); }
-.youlify-color-purple-light2 { background-color: var(--youlify-purple-light2); }
-.youlify-color-purple-medium { background-color: var(--youlify-purple-medium); }
-.youlify-color-purple-dark { background-color: var(--youlify-purple-dark); }
-.youlify-color-pink-light { background-color: var(--youlify-pink-light); }
-.youlify-color-pink-light2 { background-color: var(--youlify-pink-light2); }
-.youlify-color-pink-medium { background-color: var(--youlify-pink-medium); }
-.youlify-color-pink-dark { background-color: var(--youlify-pink-dark); }
-.youlify-color-red-light { background-color: var(--youlify-red-light); }
-.youlify-color-red-light2 { background-color: var(--youlify-red-light2); }
-.youlify-color-red-medium { background-color: var(--youlify-red-medium); }
-.youlify-color-red-dark { background-color: var(--youlify-red-dark); }
-.youlify-color-gray-0 { background-color: var(--youlify-gray-0); }
-.youlify-color-gray-50 { background-color: var(--youlify-gray-50); }
-.youlify-color-gray-100 { background-color: var(--youlify-gray-100); }
-.youlify-color-gray-200 { background-color: var(--youlify-gray-200); }
-.youlify-color-gray-300 { background-color: var(--youlify-gray-300); }
-.youlify-color-gray-400 { background-color: var(--youlify-gray-400); }
-.youlify-color-gray-500 { background-color: var(--youlify-gray-500); }
-.youlify-color-gray-600 { background-color: var(--youlify-gray-600); }
-.youlify-color-gray-700 { background-color: var(--youlify-gray-700); }
-.youlify-color-gray-800 { background-color: var(--youlify-gray-800); }
-.youlify-color-gray-900 { background-color: var(--youlify-gray-900); }
-.youlify-color-orange-light { background-color: var(--youlify-orange-light); }
-.youlify-color-orange-light2 { background-color: var(--youlify-orange-light2); }
-.youlify-color-orange-medium { background-color: var(--youlify-orange-medium); }
-.youlify-color-orange-dark { background-color: var(--youlify-orange-dark); }
-.youlify-color-orange-dark2 { background-color: var(--youlify-orange-dark2); }
-.youlify-color-mapping-yellow-light { background-color: var(--youlify-mapping-yellow-light); }
-.youlify-color-mapping-yellow-dark { background-color: var(--youlify-mapping-yellow-dark); }
-.youlify-color-mapping-purple-light { background-color: var(--youlify-mapping-purple-light); }
-.youlify-color-mapping-purple-dark { background-color: var(--youlify-mapping-purple-dark); }
-.youlify-color-mapping-red-light { background-color: var(--youlify-mapping-red-light); }
-.youlify-color-mapping-red-dark { background-color: var(--youlify-mapping-red-dark); }
-.youlify-color-mapping-green-light { background-color: var(--youlify-mapping-green-light); }
-.youlify-color-mapping-green-dark { background-color: var(--youlify-mapping-green-dark); }
-.youlify-color-mapping-blue-light { background-color: var(--youlify-mapping-blue-light); }
-.youlify-color-mapping-blue-dark { background-color: var(--youlify-mapping-blue-dark); }
-.youlify-color-status-yellow-light { background-color: var(--youlify-status-yellow-light); }
-.youlify-color-status-yellow-dark { background-color: var(--youlify-status-yellow-dark); }
-.youlify-color-status-purple-light { background-color: var(--youlify-status-purple-light); }
-.youlify-color-status-purple-dark { background-color: var(--youlify-status-purple-dark); }
-.youlify-color-status-red-light { background-color: var(--youlify-status-red-light); }
-.youlify-color-status-red-dark { background-color: var(--youlify-status-red-dark); }
-.youlify-color-status-green-light { background-color: var(--youlify-status-green-light); }
-.youlify-color-status-green-dark { background-color: var(--youlify-status-green-dark); }
-.youlify-color-status-blue-light { background-color: var(--youlify-status-blue-light); }
-.youlify-color-status-blue-dark { background-color: var(--youlify-status-blue-dark); }
+.youlify-color-indigo-default { background-color: var(--youlify-color-indigo-default); }
+.youlify-color-primary-default { background-color: var(--youlify-color-primary-default); }
+.youlify-color-blue-50 { background-color: var(--youlify-color-blue-50); }
+.youlify-color-blue-100 { background-color: var(--youlify-color-blue-100); }
+.youlify-color-blue-200 { background-color: var(--youlify-color-blue-200); }
+.youlify-color-blue-300 { background-color: var(--youlify-color-blue-300); }
+.youlify-color-blue-400 { background-color: var(--youlify-color-blue-400); }
+.youlify-color-blue-500 { background-color: var(--youlify-color-blue-500); }
+.youlify-color-blue-600 { background-color: var(--youlify-color-blue-600); }
+.youlify-color-blue-700 { background-color: var(--youlify-color-blue-700); }
+.youlify-color-blue-800 { background-color: var(--youlify-color-blue-500); }
+.youlify-color-blue-900 { background-color: var(--youlify-color-blue-600); }
+.youlify-color-blue-950 { background-color: var(--youlify-color-blue-700); }
+.youlify-color-yellow-light { background-color: var(--youlify-color-yellow-light); }
+.youlify-color-yellow-light2 { background-color: var(--youlify-color-yellow-light-2); }
+.youlify-color-yellow-medium { background-color: var(--youlify-color-yellow-medium); }
+.youlify-color-yellow-medium2 { background-color: var(--youlify-color-yellow-medium-2); }
+.youlify-color-yellow-dark { background-color: var(--youlify-color-yellow-dark); }
+.youlify-color-lime-light { background-color: var(--youlify-color-lime-light); }
+.youlify-color-lime-light2 { background-color: var(--youlify-color-lime-light-2); }
+.youlify-color-lime-medium { background-color: var(--youlify-color-lime-medium); }
+.youlify-color-lime-dark { background-color: var(--youlify-color-lime-dark); }
+.youlify-color-green-light { background-color: var(--youlify-color-green-light); }
+.youlify-color-green-light2 { background-color: var(--youlify-color-green-light-2); }
+.youlify-color-green-medium { background-color: var(--youlify-color-green-medium); }
+.youlify-color-green-dark { background-color: var(--youlify-color-green-dark); }
+.youlify-color-teal-light { background-color: var(--youlify-color-teal-light); }
+.youlify-color-teal-light2 { background-color: var(--youlify-color-teal-light-2); }
+.youlify-color-teal-medium { background-color: var(--youlify-color-teal-medium); }
+.youlify-color-teal-dark { background-color: var(--youlify-color-teal-dark); }
+.youlify-color-purple-light { background-color: var(--youlify-color-purple-light); }
+.youlify-color-purple-light2 { background-color: var(--youlify-color-purple-light-2); }
+.youlify-color-purple-medium { background-color: var(--youlify-color-purple-medium); }
+.youlify-color-purple-dark { background-color: var(--youlify-color-purple-dark); }
+.youlify-color-pink-light { background-color: var(--youlify-color-pink-light); }
+.youlify-color-pink-light2 { background-color: var(--youlify-color-pink-light-2); }
+.youlify-color-pink-medium { background-color: var(--youlify-color-pink-medium); }
+.youlify-color-pink-dark { background-color: var(--youlify-color-pink-dark); }
+.youlify-color-red-light { background-color: var(--youlify-color-red-light); }
+.youlify-color-red-light2 { background-color: var(--youlify-color-red-light-2); }
+.youlify-color-red-medium { background-color: var(--youlify-color-red-medium); }
+.youlify-color-red-dark { background-color: var(--youlify-color-red-dark); }
+.youlify-color-gray-0 { background-color: var(--youlify-color-gray-0); }
+.youlify-color-gray-50 { background-color: var(--youlify-color-gray-50); }
+.youlify-color-gray-100 { background-color: var(--youlify-color-gray-100); }
+.youlify-color-gray-200 { background-color: var(--youlify-color-gray-200); }
+.youlify-color-gray-300 { background-color: var(--youlify-color-gray-300); }
+.youlify-color-gray-400 { background-color: var(--youlify-color-gray-400); }
+.youlify-color-gray-500 { background-color: var(--youlify-color-gray-500); }
+.youlify-color-gray-600 { background-color: var(--youlify-color-gray-600); }
+.youlify-color-gray-700 { background-color: var(--youlify-color-gray-700); }
+.youlify-color-gray-800 { background-color: var(--youlify-color-gray-800); }
+.youlify-color-gray-900 { background-color: var(--youlify-color-gray-900); }
+.youlify-color-orange-light { background-color: var(--youlify-color-orange-light); }
+.youlify-color-orange-light2 { background-color: var(--youlify-color-orange-light-2); }
+.youlify-color-orange-medium { background-color: var(--youlify-color-orange-medium); }
+.youlify-color-orange-dark { background-color: var(--youlify-color-orange-dark); }
+.youlify-color-orange-dark2 { background-color: var(--youlify-color-orange-dark-2); }
+.youlify-color-mapping-yellow-light { background-color: var(--youlify-color-mapping-yellow-light); }
+.youlify-color-mapping-yellow-dark { background-color: var(--youlify-color-mapping-yellow-dark); }
+.youlify-color-mapping-purple-light { background-color: var(--youlify-color-mapping-purple-light); }
+.youlify-color-mapping-purple-dark { background-color: var(--youlify-color-mapping-purple-dark); }
+.youlify-color-mapping-red-light { background-color: var(--youlify-color-mapping-red-light); }
+.youlify-color-mapping-red-dark { background-color: var(--youlify-color-mapping-red-dark); }
+.youlify-color-mapping-green-light { background-color: var(--youlify-color-mapping-green-light); }
+.youlify-color-mapping-green-dark { background-color: var(--youlify-color-mapping-green-dark); }
+.youlify-color-mapping-blue-light { background-color: var(--youlify-color-mapping-blue-light); }
+.youlify-color-mapping-blue-dark { background-color: var(--youlify-color-mapping-blue-dark); }
+.youlify-color-status-yellow-light { background-color: var(--youlify-color-status-yellow-light); }
+.youlify-color-status-yellow-dark { background-color: var(--youlify-color-status-yellow-dark); }
+.youlify-color-status-purple-light { background-color: var(--youlify-color-status-purple-light); }
+.youlify-color-status-purple-dark { background-color: var(--youlify-color-status-purple-dark); }
+.youlify-color-status-red-light { background-color: var(--youlify-color-status-red-light); }
+.youlify-color-status-red-dark { background-color: var(--youlify-color-status-red-dark); }
+.youlify-color-status-green-light { background-color: var(--youlify-color-status-green-light); }
+.youlify-color-status-green-dark { background-color: var(--youlify-color-status-green-dark); }
+.youlify-color-status-blue-light { background-color: var(--youlify-color-status-blue-light); }
+.youlify-color-status-blue-dark { background-color: var(--youlify-color-status-blue-dark); }
 
-.youlify-text-indigo-default { color: var(--youlify-indigo-default); }
-.youlify-text-blue-500 { color: var(--youlify-blue-500); }
-.youlify-text-blue-800 { color: var(--youlify-blue-800); }
-.youlify-text-blue-900 { color: var(--youlify-blue-900); }
-.youlify-text-green-dark { color: var(--youlify-green-dark); }
-.youlify-text-yellow-dark { color: var(--youlify-yellow-dark); }
-.youlify-text-red-dark { color: var(--youlify-red-dark); }
-.youlify-text-purple-dark { color: var(--youlify-purple-dark); }
-.youlify-text-gray-0 { color: var(--youlify-gray-0); }
-.youlify-text-gray-500 { color: var(--youlify-gray-500); }
-.youlify-text-gray-600 { color: var(--youlify-gray-600); }
-.youlify-text-gray-700 { color: var(--youlify-gray-700); }
-.youlify-text-gray-800 { color: var(--youlify-gray-800); }
-.youlify-text-gray-900 { color: var(--youlify-gray-900); }
+.youlify-text-indigo-default { color: var(--youlify-color-indigo-default); }
+.youlify-text-blue-500 { color: var(--youlify-color-blue-400); }
+.youlify-text-blue-800 { color: var(--youlify-color-blue-500); }
+.youlify-text-blue-900 { color: var(--youlify-color-blue-600); }
+.youlify-text-green-dark { color: var(--youlify-color-green-dark); }
+.youlify-text-yellow-dark { color: var(--youlify-color-yellow-dark); }
+.youlify-text-red-dark { color: var(--youlify-color-red-dark); }
+.youlify-text-purple-dark { color: var(--youlify-color-purple-dark); }
+.youlify-text-gray-0 { color: var(--youlify-color-gray-0); }
+.youlify-text-gray-500 { color: var(--youlify-color-gray-500); }
+.youlify-text-gray-600 { color: var(--youlify-color-gray-600); }
+.youlify-text-gray-700 { color: var(--youlify-color-gray-700); }
+.youlify-text-gray-800 { color: var(--youlify-color-gray-800); }
+.youlify-text-gray-900 { color: var(--youlify-color-gray-900); }

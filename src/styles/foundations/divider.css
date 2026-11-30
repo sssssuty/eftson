@@ -1,9 +1,9 @@
 /* Foundation: Divider — hairline separators */
 :root {
-  --youlify-divider-primary: var(--youlify-gray-300);
-  --youlify-divider-secondary: var(--youlify-gray-200);
-  --youlify-divider-tertiary: var(--youlify-gray-100);
-  --youlify-divider-blue: var(--youlify-blue-200);
+  --youlify-divider-primary: var(--youlify-color-gray-300);
+  --youlify-divider-secondary: var(--youlify-color-gray-200);
+  --youlify-divider-tertiary: var(--youlify-color-gray-100);
+  --youlify-divider-blue: var(--youlify-color-blue-200);
   --youlify-divider-weight: 1px;
 }
 

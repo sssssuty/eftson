@@ -1,5 +1,6 @@
-import { templates } from '../data/templates.js';
-import { patterns } from '../data/patterns.js';
+import { referenceNodeType, referenceTemplates, templates } from '../data/templates.js';
+import { denialClaim, denialClaims } from './denial-data.js';
+import { inventory } from '../data/inventory.js';
 import { claimColumns, claimFixtures, claimSets } from './fixtures.js';
 
 const text = (value) => typeof value === 'string' && value.trim().length > 0 && value.length <= 180;
@@ -11,19 +12,25 @@ const columns = (value) => Array.isArray(value) && value.length >= 2 && value.le
 const claim = (value) => claimFixtures.some(({ id }) => value === id);
 const selection = (value) => Array.isArray(value) && value.length <= 6 && new Set(value).size === value.length && value.every(claim);
 
+const reportViews = referenceTemplates.filter((template) => referenceNodeType(template) === 'analytics-report').map(({ view }) => view);
+const denialViews = referenceTemplates.filter((template) => referenceNodeType(template) === 'denial-resolution').map(({ view }) => view);
+
 export const prototypeRegistry = {
   heading: {
     label: 'Page header',
+    components: ['Page Header'],
     use: 'Name the page and its primary task. Use once, at the top.',
     props: { title: [text, 'Page title'], description: [longText, 'Optional supporting text', true] },
   },
   metrics: {
     label: 'Summary metrics',
+    components: ['Card'],
     use: 'Show important changes before users scan the underlying records.',
     props: { mode: [oneOf('shortfall', 'denials'), 'shortfall or denials'] },
   },
   chart: {
     label: 'Analytics chart',
+    components: ['Data Visualization Axis'],
     use: 'Compare payers or show a trend. A selected value identifies the next detail or follow-up.',
     props: {
       title: [text, 'Chart title'],
@@ -33,6 +40,7 @@ export const prototypeRegistry = {
   },
   queue: {
     label: 'Claims queue',
+    components: ['Data Table', 'Data Table Cell', 'Input', 'Dropdown Menu', 'Checkbox', 'Status', 'Button', 'Popup Window'],
     use: 'Compare and act on repeated claim records. Use the detail panel for record context and confirm bulk changes.',
     props: {
       title: [text, 'Table title'],
@@ -46,31 +54,62 @@ export const prototypeRegistry = {
   },
   note: {
     label: 'Inline notice',
+    components: ['Alert'],
     use: 'Explain an exception or an important constraint near the work it affects.',
     props: { title: [text, 'Notice title'], body: [longText, 'Specific guidance'], tone: [oneOf('info', 'warning', 'success', 'error'), 'info, warning, success, or error'] },
   },
   chat: {
     label: 'Conversational example',
+    components: ['Conversational AI', 'Card', 'Input', 'Button'],
     use: 'Explore a selected denial period with a simulated follow-up.',
     props: { title: [text, 'Panel title'], placeholder: [text, 'Input hint'] },
   },
   record: {
     label: 'Record detail',
+    components: ['Card', 'Display Form Text', 'Status'],
     use: 'Present the facts of one claim in a focused reading view.',
     props: { title: [text, 'Section title'], claim: [claim, 'A sample claim ID'] },
   },
   form: {
     label: 'Claim review form',
+    components: ['Card', 'Form List', 'Input', 'Dropdown Menu', 'Button'],
     use: 'Collect a review assignment or a short appeal reason with validation.',
     props: { title: [text, 'Form title'], claim: [claim, 'A sample claim ID'], mode: [oneOf('review', 'appeal'), 'review or appeal'] },
   },
   wizard: {
     label: 'Appeal draft steps',
+    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Input', 'Alert', 'Button'],
     use: 'Separate claim context, reason entry, and confirmation for a longer appeal flow.',
     props: { title: [text, 'Flow title'], claim: [claim, 'A sample claim ID'] },
   },
+  'analytics-report': {
+    label: 'Revenue cycle report',
+    components: ['Product Sidebar', 'Page Header', 'Metric Card', 'Analytics Chart', 'Heatmap', 'Ranked Breakdown', 'Card',
+      'Button', 'Dropdown Menu', 'Input', 'Date Picker', 'Popup Window'],
+    use: 'Review sample payment or denial metrics with filters and charts.',
+    props: { view: [oneOf(...reportViews), 'Choose a supported payment or denial report view'] },
+  },
+  'denial-queue': {
+    label: 'Denial management queue',
+    components: ['Product Sidebar', 'Page Header', 'Data Table', 'Data Table Cell', 'Input', 'Dropdown Menu',
+      'Checkbox', 'Status', 'Button', 'Pagination', 'Popup Window'],
+    use: 'Filter and assign denied claims and open the corresponding resolution workflow.',
+    props: {},
+  },
+  'denial-resolution': {
+    label: 'Denial resolution workspace',
+    components: ['Product Sidebar', 'Page Header', 'Breadcrumbs', 'Resolution Section', 'Claim Comparison', 'Document Preview', 'File Dropzone',
+      'Response', 'Data Table', 'Display Form Text', 'Tabs', 'Button', 'Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Tag',
+      'Chips', 'Alert', 'Popup Window'],
+    use: 'Review or update one denied encounter using a corrected claim, a medical-records appeal, or a pending documentation workflow.',
+    props: {
+      view: [oneOf(...denialViews), 'Choose a supported denial resolution view'],
+      claim: [(value) => denialClaims.some(({ id }) => id === value), 'Choose a sample denial encounter', true],
+    },
+  },
   checklist: {
     label: 'Review checklist',
+    components: ['Card', 'Checkbox'],
     use: 'Track a short list of review steps around a record decision.',
     props: {
       title: [text, 'Checklist title'],
@@ -100,9 +139,20 @@ const initialNodes = {
 
 export const defaultAppearance = { primary: '#2D40CB', radius: 4, compact: false };
 
-export function makeSpec(templateId = 'underpayments') {
+export function makeSpec(templateId = 'underpayments', { claim } = {}) {
   const template = templates.find(({ id }) => id === templateId) || templates[1];
-  return { version: 1, template: template.id, appearance: { ...defaultAppearance }, nodes: structuredClone(initialNodes[template.id]) };
+  const spec = { version: 1, template: template.id, appearance: { ...defaultAppearance } };
+  if (!template.view) return { ...spec, nodes: structuredClone(initialNodes[template.id]) };
+  const type = referenceNodeType(template);
+  const encounter = type === 'denial-resolution' ? denialClaim(claim, template.id) : null;
+  return { ...spec, nodes: [
+    { id: 'page-heading', type: 'heading', props: {
+      title: encounter ? 'Encounter #' + encounter.id : template.name, description: template.description,
+    } },
+    { id: 'workspace-content', type, props: type === 'denial-queue' ? {} : {
+      view: template.view, ...(encounter ? { claim: encounter.id } : {}),
+    } },
+  ] };
 }
 
 function object(value) {
@@ -160,6 +210,12 @@ export function validateSpec(raw) {
       if (optional && !Object.hasOwn(node.props, name)) continue;
       if (!valid(node.props[name])) throw new Error(node.id + ' → ' + name + ': ' + description + '.');
     }
+    if (node.type === 'denial-resolution' && node.props.claim) {
+      const template = referenceTemplates.find(({ view }) => view === node.props.view);
+      if (denialClaim(node.props.claim, template.id)?.id !== node.props.claim) {
+        throw new Error('Choose a sample encounter that belongs to this resolution.');
+      }
+    }
     if (node.type === 'queue' && node.props.initialSelection?.some((claimId) => !claimSets[node.props.source].includes(claimId))) {
       throw new Error('Initial selections must belong to the queue’s sample source.');
     }
@@ -168,6 +224,9 @@ export function validateSpec(raw) {
     throw new Error('Use one page header as the first component.');
   }
   if (spec.nodes.filter(({ type }) => type === 'queue').length > 1) throw new Error('Use up to one claims queue.');
+  if (spec.nodes.filter(({ type }) => type === 'denial-resolution').length > 1) {
+    throw new Error('Use one denial resolution workspace per prototype.');
+  }
   if (Object.hasOwn(spec, 'layout')) {
     const rows = spec.layout;
     if (!Array.isArray(rows) || !rows.length || rows.some((row) =>
@@ -182,22 +241,18 @@ export function validateSpec(raw) {
   return spec;
 }
 
-export function generationPrompt(spec) {
-  const registry = Object.entries(prototypeRegistry).map(([type, entry]) =>
-    type + ' (' + entry.label + '): ' + entry.use + ' Props: ' + Object.entries(entry.props)
-      .map(([key, [, description, optional]]) => key + ': ' + description + (optional ? ' (optional)' : '')).join(', '));
-  return [
-    'Create or revise an interactive Youlify Build prototype for a revenue cycle workflow.',
-    'Return one JSON object only, using version 1 and the structure in the current prototype below.',
-    'Use at most 16 components. Keep the heading first and use at most one claims queue. Use unique lowercase hyphenated IDs.',
-    'Optional layout: an array of rows, each with one or two component IDs. Place every component once and put the heading alone in the first row.',
-    'For edits, preserve unrelated components and keep IDs stable. Use only synthetic claim fixtures. Use sentence case and label actions with a verb and object.',
-    'Available templates: ' + templates.map(({ id }) => id).join(', ') + '.',
-    'Available column IDs: ' + Object.keys(claimColumns).join(', ') + '.',
-    'Sample claim IDs: ' + claimFixtures.map(({ id }) => id).join(', ') + '.',
-    'Component types and properties:', ...registry,
-    'Pattern guidance:', ...patterns.map(({ name, use }) => name + ': ' + use),
-    'Current prototype:', JSON.stringify(spec, null, 2),
-    'Product brief or requested change:',
-  ].join('\n');
+const catalogComponents = new Set(inventory.filter(({ group }) => group !== 'Foundations').map(({ name }) => name));
+
+export function validatePlaygroundSpec(raw) {
+  const spec = validateSpec(raw);
+  for (const { type } of spec.nodes) {
+    const { components, label } = prototypeRegistry[type];
+    if (!components?.length || components.some((component) => !catalogComponents.has(component))) {
+      throw new Error(label + ' is unavailable in the Youlify Components catalog.');
+    }
+  }
+  if (spec.appearance.primary.toUpperCase() !== defaultAppearance.primary || spec.appearance.radius !== defaultAppearance.radius || spec.appearance.compact) {
+    throw new Error('Playground prototypes use the standard Youlify colors, corners, and spacing.');
+  }
+  return spec;
 }

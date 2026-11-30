@@ -24,9 +24,9 @@ export function chip(label, { selected = false, disabled = false, size = 'medium
   }, withIcon && icon('Diamond'), label, withIcon && icon('close'));
 }
 
-export function tag(label, tone = 'blue', { size = 'default' } = {}) {
+export function tag(label, tone = 'blue', { size = 'default', glyph = 'Diamond' } = {}) {
   return el('span', { class: 'youlify-tag youlify-tag--' + tone + ' is-' + size },
-    icon('Diamond', { size: size === 'small' ? 12 : 16 }), label);
+    icon(glyph, { size: size === 'small' ? 12 : 16 }), label);
 }
 
 export function inputTag(label, { onRemove, disabled } = {}) {

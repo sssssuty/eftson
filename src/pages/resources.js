@@ -1,3 +1,4 @@
+import { referenceMiniature } from '../components/reference-specimens.js';
 import { icon } from '../components/ui/icon.js';
 import { select } from '../components/ui/dropdown.js';
 import { templates } from '../data/templates.js';
@@ -44,8 +45,10 @@ const templateCards = {
   'denial-insights': { className: 'analytics-template', title: 'Denials over six months', heights: [47, 63, 73, 36, 69, 49] },
 };
 
-function miniature(id) {
-  const config = templateCards[id];
+function miniature(item) {
+  if (item.view) return el('div', { class: 'template-reference-art', 'aria-hidden': true, inert: true },
+    referenceMiniature(item.view));
+  const config = templateCards[item.id];
   return el('div', { class: 'template-art ' + config.className, 'aria-hidden': true },
     el('strong', null, config.title),
     config.rows && el('div', { class: 'template-art-rows' }, config.rows.map((row) =>
@@ -56,10 +59,11 @@ function miniature(id) {
 
 export function templatesPage() {
   const grid = el('div', { class: 'template-list' });
-  const category = select(['All workflows', ...templates.map((item) => item.category)], { 'aria-label': 'Workflow type' });
+  const category = select(['All workflows', ...new Set(templates.map((item) => item.category))], { 'aria-label': 'Workflow type' });
+  const ordered = [...templates].sort((a, b) => Number(Boolean(b.view)) - Number(Boolean(a.view)));
   function update() {
-    grid.replaceChildren(...templates.filter((item) => category.value === 'All workflows' || category.value === item.category).map((item) =>
-      el('article', { class: 'template-entry' }, miniature(item.id),
+    grid.replaceChildren(...ordered.filter((item) => category.value === 'All workflows' || category.value === item.category).map((item) =>
+      el('article', { class: 'template-entry' }, miniature(item),
         el('div', { class: 'template-entry-content' },
           el('span', null, item.category), el('h2', null, item.name), el('p', null, item.description),
           button('Open in Playground', { href: templateHref(item.id), tone: 'solid' })))));

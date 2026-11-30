@@ -8,20 +8,29 @@ export function navigationSectionLabel(label) {
   }, label);
 }
 
-export function breadcrumbs(items) {
+export function breadcrumbs(items, { preview = false } = {}) {
   return el('nav', { class: 'youlify-breadcrumbs', 'aria-label': 'Breadcrumb' }, items.flatMap(({ label, href, current = !href }, index) => [
     index > 0 && el('span', { class: 'youlify-breadcrumb-slash', 'aria-hidden': true }, '/'),
-    el(href ? 'a' : 'span', {
-      href, class: 'youlify-breadcrumb-item' + (href ? '' : ' is-active'), 'aria-current': current ? 'page' : null,
+    el(href && !preview ? 'a' : 'span', {
+      href: preview ? null : href, class: 'youlify-breadcrumb-item' + (href || (preview && !current) ? '' : ' is-active'),
+      'aria-current': current ? 'page' : null,
     }, label),
   ]));
 }
 
-export function pageHeader(title, description, { heading = 'h1', trail, actions, variant = 'landing' } = {}) {
+export function pageHeader(title, description, {
+  heading = 'h1', trail, preview = false, titleActions, summary, actions, descriptionAside, body, navigation, variant = 'landing',
+} = {}) {
+  const copy = el('div', { class: 'youlify-page-header-copy' },
+    titleActions || summary
+      ? el('div', { class: 'youlify-page-header-title-row' },
+        el('div', { class: 'youlify-page-header-title' }, el(heading, null, title), titleActions), summary)
+      : el(heading, null, title),
+    (description || descriptionAside) && el('div', { class: 'youlify-page-header-description' },
+      description && el('p', null, description), descriptionAside));
   return el('header', { class: 'youlify-page-header is-' + variant },
-    trail && breadcrumbs(trail),
-    el('div', { class: 'youlify-page-header-row' },
-      el('div', { class: 'youlify-page-header-copy' }, el(heading, null, title), description && el('p', null, description)), actions));
+    trail && breadcrumbs(trail, { preview }),
+    el('div', { class: 'youlify-page-header-row' }, copy, actions), body, navigation);
 }
 
 export function productFooter(primary, secondary) {
@@ -33,9 +42,17 @@ export function displayFormText(label, value, { size = 'large' } = {}) {
     el('dt', null, label), el('dd', null, value));
 }
 
+export function card(title, content) {
+  return el('article', { class: 'youlify-information-card' }, el('h3', null, title), content);
+}
+
 export function informationCard(title, entries) {
-  return el('article', { class: 'youlify-information-card' },
-    el('h3', null, title), el('dl', null, entries.map(([label, value]) => displayFormText(label, value))));
+  return card(title, el('dl', null, entries.map(([label, value]) => displayFormText(label, value))));
+}
+
+export function steps(labels, { current = 0, label } = {}) {
+  return el('ol', { class: 'sample-steps', 'aria-label': label }, labels.map((name, index) =>
+    el('li', { 'aria-current': index === current ? 'step' : null }, name)));
 }
 
 export function warningBanner(message, trailing) {
@@ -51,15 +68,15 @@ export function tooltip(label, description) {
     el('span', { role: 'tooltip', id, class: 'youlify-tooltip-text' }, description));
 }
 
-export function pagination({ total, onChange, sizes = [10, 25, 50] }) {
+export function pagination({ total, onChange, page = 1, sizes = [10, 25, 50] }) {
   let perPage = sizes[0];
-  let active = 1;
   const count = () => Math.max(1, Math.ceil(total / perPage));
+  let active = Math.min(count(), Math.max(1, page));
   const shown = el('span', { role: 'status', class: 'youlify-pagination-pages' });
-  const previous = button(icon('chevronLeft', { size: 20 }), {
+  const previous = button(icon('chevronLeft', { size: 16 }), {
     tone: 'text', class: 'is-icon-only', 'aria-label': 'Previous page', onClick: () => go(active - 1),
   });
-  const next = button(icon('chevronRight', { size: 20 }), {
+  const next = button(icon('chevronRight', { size: 16 }), {
     tone: 'text', class: 'is-icon-only', 'aria-label': 'Next page', onClick: () => go(active + 1),
   });
   const goTo = el('input', {

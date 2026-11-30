@@ -1,28 +1,28 @@
 /* Elza type styles shared by the reference samples and the application. */
 :root {
-  --youlify-font: Elza, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --youlify-weight-medium: 500;
-  --youlify-weight-semibold: 600;
+  --youlify-font-family: Elza, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --youlify-font-weight-medium: 500;
+  --youlify-font-weight-semibold: 600;
 
-  --youlify-type-h1: var(--youlify-weight-semibold) 40px/48px var(--youlify-font);
-  --youlify-type-h2: var(--youlify-weight-semibold) 36px/44px var(--youlify-font);
-  --youlify-type-h3: var(--youlify-weight-semibold) 32px/40px var(--youlify-font);
-  --youlify-type-h4: var(--youlify-weight-semibold) 28px/36px var(--youlify-font);
-  --youlify-type-h5: var(--youlify-weight-semibold) 24px/32px var(--youlify-font);
-  --youlify-type-h6: var(--youlify-weight-semibold) 20px/24px var(--youlify-font);
+  --youlify-type-h1: var(--youlify-font-weight-semibold) 40px/48px var(--youlify-font-family);
+  --youlify-type-h2: var(--youlify-font-weight-semibold) 36px/44px var(--youlify-font-family);
+  --youlify-type-h3: var(--youlify-font-weight-semibold) 32px/40px var(--youlify-font-family);
+  --youlify-type-h4: var(--youlify-font-weight-semibold) 28px/36px var(--youlify-font-family);
+  --youlify-type-h5: var(--youlify-font-weight-semibold) 24px/32px var(--youlify-font-family);
+  --youlify-type-h6: var(--youlify-font-weight-semibold) 20px/24px var(--youlify-font-family);
 
-  --youlify-type-label-xlarge-semibold: var(--youlify-weight-semibold) 18px/24px var(--youlify-font);
-  --youlify-type-label-xlarge-medium: var(--youlify-weight-medium) 18px/24px var(--youlify-font);
-  --youlify-type-label-large-semibold: var(--youlify-weight-semibold) 16px/22px var(--youlify-font);
-  --youlify-type-label-large-medium: var(--youlify-weight-medium) 16px/22px var(--youlify-font);
-  --youlify-type-label-medium-semibold: var(--youlify-weight-semibold) 14px/20px var(--youlify-font);
-  --youlify-type-label-medium-medium: var(--youlify-weight-medium) 14px/20px var(--youlify-font);
-  --youlify-type-label-small-semibold: var(--youlify-weight-semibold) 12px/16px var(--youlify-font);
-  --youlify-type-label-small-medium: var(--youlify-weight-medium) 12px/16px var(--youlify-font);
-  --youlify-type-label-extra-small-semibold: var(--youlify-weight-semibold) 10px/12px var(--youlify-font);
-  --youlify-type-label-extra-small-medium: var(--youlify-weight-medium) 10px/12px var(--youlify-font);
+  --youlify-type-label-xlarge-semibold: var(--youlify-font-weight-semibold) 18px/24px var(--youlify-font-family);
+  --youlify-type-label-xlarge-medium: var(--youlify-font-weight-medium) 18px/24px var(--youlify-font-family);
+  --youlify-type-label-large-semibold: var(--youlify-font-weight-semibold) 16px/22px var(--youlify-font-family);
+  --youlify-type-label-large-medium: var(--youlify-font-weight-medium) 16px/22px var(--youlify-font-family);
+  --youlify-type-label-medium-semibold: var(--youlify-font-weight-semibold) 14px/20px var(--youlify-font-family);
+  --youlify-type-label-medium-medium: var(--youlify-font-weight-medium) 14px/20px var(--youlify-font-family);
+  --youlify-type-label-small-semibold: var(--youlify-font-weight-semibold) 12px/16px var(--youlify-font-family);
+  --youlify-type-label-small-medium: var(--youlify-font-weight-medium) 12px/16px var(--youlify-font-family);
+  --youlify-type-label-extra-small-semibold: var(--youlify-font-weight-semibold) 10px/12px var(--youlify-font-family);
+  --youlify-type-label-extra-small-medium: var(--youlify-font-weight-medium) 10px/12px var(--youlify-font-family);
 
-  --youlify-type-overline-medium: var(--youlify-weight-semibold) 14px/18px var(--youlify-font);
+  --youlify-type-overline-medium: var(--youlify-font-weight-semibold) 14px/18px var(--youlify-font-family);
   --youlify-type-overline-small: var(--youlify-type-label-small-semibold);
   --youlify-type-overline-tracking: .08em;
 

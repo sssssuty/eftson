@@ -1,0 +1,82 @@
+.youlify-metric-card {
+  display: grid; align-content: start; min-width: 0; gap: var(--youlify-spacing-8);
+  padding: var(--youlify-spacing-24); background: var(--youlify-color-gray-0);
+  border: 1px solid var(--youlify-color-gray-100); border-radius: var(--youlify-corner-4);
+}
+.youlify-metric-card small { color: var(--youlify-color-gray-600); }
+.youlify-analytics-chart { align-content: start; min-width: 0; gap: var(--youlify-spacing-16); }
+.youlify-chart-output { color: var(--youlify-color-gray-700); font: var(--youlify-type-label-small-medium); }
+.youlify-chart-output:empty { display: none; }
+.youlify-chart-scroll { min-width: 0; overflow-x: auto; }
+.youlify-chart-grid {
+  display: grid; grid-template: 220px auto / max-content minmax(0, 1fr); column-gap: var(--youlify-spacing-8);
+  min-width: max(100%, calc(var(--youlify-chart-count) * 24px + 48px));
+}
+.youlify-chart-axis, .youlify-chart-labels {
+  display: flex; justify-content: space-between; font: var(--youlify-type-label-extra-small-medium); color: var(--youlify-color-gray-600);
+}
+.youlify-chart-axis { flex-direction: column; align-items: end; }
+.youlify-chart-labels { grid-column: 2; justify-content: initial; text-align: center; }
+.youlify-chart-labels span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.youlify-chart-plot {
+  position: relative; min-width: 0; border-bottom: 1px solid var(--youlify-color-gray-100);
+  background: repeating-linear-gradient(to top, transparent 0%, transparent calc(25% - 1px), var(--youlify-color-gray-100) calc(25% - 1px), var(--youlify-color-gray-100) 25%);
+}
+.youlify-chart-columns { display: flex; height: 100%; }
+.youlify-chart-mark.youlify-btn {
+  flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0 5%; border: 0; border-radius: 0;
+}
+.youlify-chart-columns .youlify-chart-mark { padding-inline: 2px; }
+.youlify-chart-mark.youlify-btn[aria-pressed='true'] { background: var(--youlify-color-blue-50); }
+.youlify-chart-mark:focus-visible { outline-offset: -2px; }
+.youlify-chart-bar-group { width: 100%; height: 100%; display: flex; align-items: end; justify-content: center; gap: 2px; }
+.youlify-chart-bar-group i { width: min(25px, 86%); height: var(--youlify-chart-value); background: var(--youlify-chart-color); border-radius: 2px 2px 0 0; }
+.is-stacked .youlify-chart-bar-group { flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 0; }
+.is-stacked .youlify-chart-bar-group i { border-radius: 0; }
+.youlify-chart-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.youlify-chart-line polyline { fill: none; stroke: var(--youlify-color-gray-900); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.youlify-chart-benchmark {
+  position: absolute; bottom: var(--youlify-chart-value); width: 100%; border-bottom: 1px dashed var(--youlify-color-gray-500);
+  color: var(--youlify-color-gray-700); text-align: end; pointer-events: none; font: var(--youlify-type-label-extra-small-medium);
+}
+.youlify-chart-grid.is-horizontal { grid-template: auto 220px / minmax(74px, max-content) minmax(0, 1fr); }
+.youlify-chart-grid.is-horizontal .youlify-chart-axis { grid-column: 2; flex-direction: row; }
+.youlify-chart-grid.is-horizontal .youlify-chart-labels { grid-area: 2 / 1; flex-direction: column; text-align: start; }
+.youlify-chart-grid.is-horizontal .youlify-chart-labels span { display: grid; align-items: center; }
+.youlify-chart-grid.is-horizontal .youlify-chart-plot {
+  grid-area: 2 / 2; background: repeating-linear-gradient(to right, var(--youlify-color-gray-100), var(--youlify-color-gray-100) 1px, transparent 1px, transparent 25%);
+}
+.is-horizontal .youlify-chart-columns { flex-direction: column; }
+.is-horizontal .youlify-chart-bar-group { justify-content: flex-start; align-items: center; }
+.is-horizontal .youlify-chart-bar-group i { width: var(--youlify-chart-value); height: 65%; border-radius: 0 2px 2px 0; }
+.youlify-chart-pie-layout { display: flex; align-items: start; justify-content: center; flex-wrap: wrap; gap: var(--youlify-spacing-24); }
+.youlify-chart-pie-layout.is-semicircle { flex-direction: column-reverse; align-items: center; }
+.youlify-chart-disc { position: relative; width: min(100%, 220px); aspect-ratio: 1; border-radius: 50%; background: var(--youlify-chart-gradient); }
+.youlify-chart-disc.is-semicircle { aspect-ratio: 2; border-radius: 999px 999px 0 0; background-size: 100% 200%; }
+.youlify-chart-disc-center {
+  position: absolute; inset: 40% 19% 0; display: grid; align-content: end; justify-items: center;
+  border-radius: 999px 999px 0 0; background: var(--youlify-color-gray-0);
+}
+.youlify-chart-disc-center small { font: var(--youlify-type-label-extra-small-medium); }
+.youlify-chart-legend, .youlify-chart-series { list-style: none; margin: 0; padding: 0; }
+.youlify-chart-legend button { justify-content: start; width: 100%; white-space: normal; text-align: start; }
+.youlify-chart-legend button span { margin-inline-start: auto; }
+.youlify-chart-legend button[aria-pressed='true'] { background: var(--youlify-color-blue-100); }
+.youlify-chart-series { display: flex; gap: var(--youlify-spacing-12); flex-wrap: wrap; font: var(--youlify-type-label-extra-small-medium); }
+.youlify-chart-series li { display: flex; gap: var(--youlify-spacing-4); align-items: center; }
+:is(.youlify-chart-legend, .youlify-chart-series) i { flex: none; width: 8px; height: 8px; background: var(--youlify-chart-color); }
+.youlify-heatmap { width: 100%; border-collapse: collapse; font: var(--youlify-type-label-small-medium); }
+.youlify-heatmap th { background: var(--youlify-color-gray-100); padding: var(--youlify-spacing-8); text-align: left; }
+.youlify-heatmap :is(th, td) { border: 1px solid var(--youlify-color-gray-50); }
+.youlify-heatmap td { background: var(--youlify-color-gray-50); }
+.youlify-heatmap td[data-intensity='low'] { background: var(--youlify-color-blue-50); }
+.youlify-heatmap td[data-intensity='medium'] { background: var(--youlify-color-blue-100); }
+.youlify-heatmap td[data-intensity='high'] { background: var(--youlify-color-yellow-light-2); }
+.youlify-heatmap td .youlify-btn { min-width: 35px; width: 100%; }
+.youlify-heatmap button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--youlify-color-primary-default); }
+.youlify-ranked-breakdown { list-style: none; padding: 0; margin: 0; }
+.youlify-ranked-breakdown li {
+  display: flex; justify-content: space-between; gap: var(--youlify-spacing-12);
+  padding: var(--youlify-spacing-12); background: var(--youlify-color-gray-50); border-bottom: 1px solid var(--youlify-color-gray-100);
+}
+.youlify-ranked-breakdown li:first-child { background: var(--youlify-color-blue-200); }
