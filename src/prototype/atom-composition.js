@@ -1,4 +1,4 @@
-import { chip, status, tag } from '../components/ui/feedback.js';
+import { chip, status, categoryTag } from '../components/ui/feedback.js';
 import { textAreaInput } from '../components/ui/input-elements.js';
 import { response } from '../components/ui/input-feedback.js';
 import { checkboxLabel } from '../components/ui/selection.js';
@@ -10,7 +10,7 @@ export const atomKinds = {
   button: { component: 'Button', label: 'Save review' },
   chip: { component: 'Chips', label: 'Needs review' },
   status: { component: 'Status', label: 'Needs review' },
-  tag: { component: 'Tag', label: 'Review' },
+  tag: { component: 'Category Tag', label: 'Review' },
   divider: { component: 'Divider', label: 'Divider' },
 };
 
@@ -63,7 +63,7 @@ export function renderAtomSection({ id, props }, runtime) {
           show(state.message);
         } });
       case 'chip': return chip(label, { selected: Boolean(value), onChange: record });
-      case 'tag': return tag(label, 'blue', { size: 'small' });
+      case 'tag': return categoryTag(label, 'blue', { size: 'small' });
       case 'status': return status(label, 'quarter');
       case 'divider': return el('hr', { class: 'youlify-divider youlify-divider-secondary', 'aria-label': label });
     }

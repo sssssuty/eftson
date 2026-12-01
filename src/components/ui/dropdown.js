@@ -3,7 +3,7 @@ import { icon } from './icon.js';
 
 let nextMenuId = 0;
 
-export function dropdownItem(label, { selected, disabled = false, onClick, href, role = 'option', marked = selected, compact = false, checkboxMarker = false } = {}) {
+export function dropdownItem(label, { selected, disabled = false, onClick, href, role = 'option', marked = selected, compact = false, checkboxMarker = false, glyph } = {}) {
   return el(href ? 'a' : 'button', {
     ...(href ? { href, 'aria-disabled': disabled || null } : { type: 'button', disabled }),
     role,
@@ -13,7 +13,7 @@ export function dropdownItem(label, { selected, disabled = false, onClick, href,
     'aria-checked': role === 'menuitemradio' ? Boolean(selected) : null,
     onClick,
   }, checkboxMarker && el('span', { class: 'youlify-dropdown-checkbox-marker', 'aria-hidden': true }, icon('check', { size: 12 })),
-  el('span', { class: 'youlify-dropdown-item-label' }, label), marked && icon('check'));
+  el('span', { class: 'youlify-dropdown-item-label' }, glyph && icon(glyph), label), marked && icon('check'));
 }
 
 export function dropdownItemList(entries, { label, multiple = false, compact = false } = {}) {
@@ -21,33 +21,32 @@ export function dropdownItemList(entries, { label, multiple = false, compact = f
     class: 'dropdown-item-specimen', role: 'listbox', 'aria-label': label,
     'aria-multiselectable': multiple ? true : null,
   });
-  const rows = entries.map(({ content, selected, disabled }) => dropdownItem(content, {
-    selected, disabled, compact, marked: !multiple, checkboxMarker: multiple,
+  const rows = entries.filter((entry) => !entry.disabled).map(({ content, selected, glyph }) => dropdownItem(content, {
+    selected, compact, glyph, marked: !multiple, checkboxMarker: multiple,
     onClick: ({ currentTarget }) => {
       const checked = currentTarget.getAttribute('aria-selected') === 'true';
       if (multiple) currentTarget.setAttribute('aria-selected', String(!checked));
       else rows.forEach((row) => row.setAttribute('aria-selected', String(row === currentTarget)));
     },
   }));
-  const enabled = rows.filter((row) => !row.disabled);
-  const first = enabled.find((row) => row.getAttribute('aria-selected') === 'true') || enabled[0];
+  const first = rows.find((row) => row.getAttribute('aria-selected') === 'true') || rows[0];
   if (first) first.tabIndex = 0;
   list.addEventListener('focusin', ({ target }) => {
-    if (enabled.includes(target)) enabled.forEach((row) => { row.tabIndex = row === target ? 0 : -1; });
+    if (rows.includes(target)) rows.forEach((row) => { row.tabIndex = row === target ? 0 : -1; });
   });
   list.addEventListener('keydown', (event) => {
-    const index = enabled.indexOf(event.target);
-    const next = { ArrowDown: (index + 1) % enabled.length, ArrowUp: (index + enabled.length - 1) % enabled.length,
-      Home: 0, End: enabled.length - 1 };
+    const index = rows.indexOf(event.target);
+    const next = { ArrowDown: (index + 1) % rows.length, ArrowUp: (index + rows.length - 1) % rows.length,
+      Home: 0, End: rows.length - 1 };
     if (index < 0 || !Object.hasOwn(next, event.key)) return;
     event.preventDefault();
-    enabled[next[event.key]].focus();
+    rows[next[event.key]].focus();
   });
   list.append(...rows);
   return list;
 }
 
-function popup(trigger, menu, items) {
+function popup(trigger, menu, items, anchor = trigger) {
   let scope;
   let typeahead = '';
   let typedAt = 0;
@@ -62,17 +61,17 @@ function popup(trigger, menu, items) {
   }
 
   function position() {
-    const anchor = trigger.getBoundingClientRect();
-    menu.style.setProperty('--youlify-dropdown-min-width', anchor.width + 'px');
+    const bounds = anchor.getBoundingClientRect();
+    menu.style.setProperty('--youlify-dropdown-min-width', bounds.width + 'px');
     menu.style.maxHeight = '320px';
     const width = menu.offsetWidth;
-    const below = Math.max(0, window.innerHeight - anchor.bottom - 12);
-    const above = Math.max(0, anchor.top - 12);
+    const below = Math.max(0, window.innerHeight - bounds.bottom - 12);
+    const above = Math.max(0, bounds.top - 12);
     const openAbove = above > below && menu.offsetHeight > below;
     const space = Math.max(0, openAbove ? above : below);
     menu.style.maxHeight = Math.min(320, space) + 'px';
-    menu.style.left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8)) + 'px';
-    menu.style.top = (openAbove ? anchor.top - 4 - menu.offsetHeight : anchor.bottom + 4) + 'px';
+    menu.style.left = Math.max(8, Math.min(bounds.left, window.innerWidth - width - 8)) + 'px';
+    menu.style.top = (openAbove ? bounds.top - 4 - menu.offsetHeight : bounds.bottom + 4) + 'px';
   }
 
   function close(restoreFocus = false) {
@@ -144,7 +143,34 @@ function popup(trigger, menu, items) {
       if (match !== -1) focusAt(match);
     }
   });
-  return { close };
+  return { close, position };
+}
+
+export function multiSelect(options, { anchor, label, onToggle }) {
+  const id = 'youlify-listbox-' + ++nextMenuId;
+  const trigger = el('button', {
+    type: 'button', class: 'youlify-dropdown-trigger', 'data-placeholder': '',
+    'aria-label': label, 'aria-haspopup': 'listbox', 'aria-expanded': false, 'aria-controls': id,
+  }, el('span', { class: 'youlify-dropdown-value' }, 'Please select'));
+  const rows = options.map((option) => dropdownItem(option, {
+    checkboxMarker: true,
+    onClick: () => {
+      onToggle(option);
+      visibility.position();
+    },
+  }));
+  const menu = el('div', {
+    id, class: 'youlify-dropdown-menu', role: 'listbox', 'aria-label': label,
+    'aria-multiselectable': true, hidden: true, popover: 'manual',
+  }, rows);
+  const visibility = popup(trigger, menu, () => rows, anchor);
+  return {
+    element: el('div', { class: 'youlify-dropdown' }, trigger, menu),
+    trigger,
+    sync: (selected) => rows.forEach((row, index) => {
+      row.setAttribute('aria-selected', String(selected.has(options[index])));
+    }),
+  };
 }
 
 export function select(options, attributes = {}) {
@@ -152,6 +178,7 @@ export function select(options, attributes = {}) {
   const entries = options.map((option) => typeof option === 'string' ? { value: option, label: option } : option);
   const id = 'youlify-listbox-' + ++nextMenuId;
   const isFilter = variant === 'filter';
+  const triggerGlyph = leadingIcon === undefined && isFilter ? 'Diamond' : leadingIcon;
   const label = el('span', { class: 'youlify-dropdown-value' });
   const trigger = el('button', {
     ...rest,
@@ -164,7 +191,7 @@ export function select(options, attributes = {}) {
     'aria-required': required ? true : null,
     disabled,
     autofocus,
-  }, (leadingIcon || isFilter) && icon(leadingIcon || 'Diamond'), label, !isFilter && trailingIcon && icon(trailingIcon));
+  }, triggerGlyph && icon(triggerGlyph), label, !isFilter && trailingIcon && icon(trailingIcon));
   const control = el('select', {
     name,
     required,
@@ -194,6 +221,7 @@ export function select(options, attributes = {}) {
       changeValue(entry.value);
     },
   }));
+  rowNodes.forEach((row) => { row.hidden = row.disabled; });
   menu.append(...rowNodes);
   const visibility = popup(trigger, menu, () => rowNodes.filter((item) => !item.disabled));
 
@@ -243,6 +271,8 @@ export function select(options, attributes = {}) {
       if (index < 0) return;
       control.options[index].disabled = unavailable;
       rowNodes[index].disabled = unavailable;
+      rowNodes[index].hidden = unavailable;
+      if (unavailable && document.activeElement === rowNodes[index]) visibility.close(true);
     } },
     setCustomValidity: { value: (message) => control.setCustomValidity(message) },
     reportValidity: { value: () => control.reportValidity() },
@@ -276,6 +306,7 @@ export function actionDropdown(label, actions, { class: extra = '' } = {}) {
     compact: true,
     disabled: action.disabled,
     href: action.href,
+    glyph: action.glyph,
     onClick: (event) => {
       if (action.disabled) { event.preventDefault(); return; }
       visibility.close(true);

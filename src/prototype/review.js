@@ -92,7 +92,7 @@ export function wizardBlock({ id, props: { title, claim: claimId } }, runtime) {
       draw(true);
     } }, heading, content, el('div', { class: 'native-row' },
     state.step > 0 && button('Back', { onClick: () => { state.step -= 1; draw(true); } }),
-    button(state.step === 2 ? 'Create appeal draft' : 'Continue', { tone: 'solid', type: 'submit' })));
+    button(state.step === 2 ? 'Create Appeal Draft' : 'Continue', { tone: 'solid', type: 'submit' })));
     stage.replaceChildren(navigation, form);
     if (focus) heading.focus();
   }

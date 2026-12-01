@@ -19,19 +19,19 @@ function examples(entries) {
 export function writingStylePage(page) {
   return el('article', { class: 'reading-page writing-style-page' },
     el('header', { class: 'page-heading' }, el('h1', null, page.title), el('p', null, brandVoice)),
-    section('Brand voice', el('div', { class: 'writing-guide-grid' }, voicePrinciples.map(({ name, meaning, guidance }) =>
+    section('Brand Voice', el('div', { class: 'writing-guide-grid' }, voicePrinciples.map(({ name, meaning, guidance }) =>
       el('article', { class: 'writing-guide-card' }, el('h3', null, name), el('p', null, meaning), el('p', null, guidance))))),
-    section('Write for the audience', el('div', { class: 'writing-guide-grid' }, writingChannels.map(({ name, guidance }) =>
+    section('Write for the Audience', el('div', { class: 'writing-guide-grid' }, writingChannels.map(({ name, guidance }) =>
       el('article', { class: 'writing-guide-card' }, el('h3', null, name), el('p', null, guidance)))),
       el('p', { class: 'writing-patient-example' }, 'Example billing update for a patient. “Your health plan is reviewing the claim. You don’t need to take any action right now. If you receive a bill you don’t recognize, contact your provider’s billing team.”')),
-    section('Writing rules', el('ul', { class: 'writing-rule-list' }, writingRules.map((rule) => el('li', null, rule)))),
+    section('Writing Rules', el('ul', { class: 'writing-rule-list' }, writingRules.map((rule) => el('li', null, rule)))),
     section('Examples', tabs([
-      { title: 'UX writing', content: examples(uxWritingExamples) },
-      { title: 'Marketing', content: examples(marketingWritingExamples) },
-    ], { label: 'Writing examples', style: 'button' })),
-    section('For AI agents',
+      { title: 'UX Writing', glyph: null, content: examples(uxWritingExamples) },
+      { title: 'Marketing', glyph: null, content: examples(marketingWritingExamples) },
+    ], { label: 'Writing Examples' })),
+    section('For AI Agents',
       el('p', null, 'Use the downloadable guide when drafting product copy or marketing content. Include the intended audience, channel, workflow state, and known facts in your brief. Flag anything a person needs to verify.'),
       el('div', { class: 'native-row' },
-        button('Download agent writing guide', { onClick: () => downloadFile(agentWritingGuide(), 'text/markdown', 'youlify-writing-guide.md') }),
+        button('Download Agent Writing Guide', { onClick: () => downloadFile(agentWritingGuide(), 'text/markdown', 'youlify-writing-guide.md') }),
         button('Open Playground', { href: '#/playground' }))));
 }

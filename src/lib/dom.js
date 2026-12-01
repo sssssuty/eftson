@@ -29,7 +29,7 @@ export function button(label, { tone = 'outline', size = 'md', class: extra = ''
 let nextFieldId = 0;
 
 export function field(label, control, hint) {
-  const target = control.querySelector('[role="combobox"], textarea') || control;
+  const target = control.querySelector('[role="combobox"], .youlify-multi-input button[aria-haspopup="listbox"], textarea') || control;
   if (!target.id) target.id = 'youlify-field-' + ++nextFieldId;
   const hintId = target.id + '-hint';
   if (hint) target.setAttribute('aria-describedby', [hintId, target.getAttribute('aria-describedby')].filter(Boolean).join(' '));
@@ -42,7 +42,11 @@ export function input({ class: extra = '', ...attributes } = {}) {
 }
 
 export function downloadFile(content, type, name) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+  downloadBlob(new Blob([content], { type }), name);
+}
+
+export function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
   const link = el('a', { href: url, download: name });
   document.body.append(link);
   link.click();

@@ -1,15 +1,15 @@
-import { componentNavSections } from './componentNav.js';
+import { componentNavSections, flattenNavNames } from './componentNav.js';
 import { referenceComponents } from './reference-components.js';
 import { componentDescriptions } from './components.js';
 
 const interactive = new Set([
   'Breadcrumbs Item', 'Button', 'Character Count', 'Checkbox', 'Dropdown Menu Item', 'Input Elements', 'Chips',
-  'Navigation Tab', 'Radio Selection Element', 'Breadcrumbs', 'Chip',
-  'Input', 'Message Box', 'Filter Item', 'Slider', 'Tabs', 'Data Table Cell', 'Warning Banner', 'Toggle',
+  'Navigation Tab', 'Radio Selection Item', 'Breadcrumbs', 'Chip', 'Input Tag',
+  'Input', 'Message Box', 'Filter Item', 'Slider', 'Underline Tab', 'Button Tab', 'Table Header Cell', 'Table Content Cell', 'Warning Banner', 'Toggle',
   'Tooltips', 'Radio Selection', 'Navigation Profile', 'Conversational AI', 'Date Picker',
   'Dropdown Menu', 'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Navigation',
   'Product Sidebar', 'Analytics Chart', 'Heatmap', 'Resolution Section', 'File Dropzone',
-  'Pagination', 'Popup Window', 'Quick Info', 'Data Table', 'Upload & Download',
+  'Pagination', 'Popup Window', 'Quick Info', 'Data Table', 'Upload File Window', 'Upload File',
 ]);
 
 const registered = {
@@ -25,7 +25,7 @@ const registered = {
   'Resolution Section': 'denial-resolution',
 };
 
-export const inventory = componentNavSections.flatMap(({ title: group, items }) => items.map(({ name }) => ({
+export const inventory = componentNavSections.flatMap(({ title: group, items }) => flattenNavNames(items).map((name) => ({
   name,
   group,
   description: referenceComponents[name]?.description || componentDescriptions[name] || 'A reusable ' + name.toLowerCase() + ' for Youlify interfaces.',

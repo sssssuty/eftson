@@ -4,6 +4,7 @@ import { parseRoute } from '../lib/routing.js';
 import { makeSpec, validateSpec } from './spec.js';
 
 const embeddedId = 'shared-prototype';
+const unavailableReview = 'Review HTML is unavailable. You can still download the prototype as JSON.';
 
 export function readSharedSpec() {
   const embedded = document.getElementById(embeddedId);
@@ -30,11 +31,11 @@ export async function exportReview(spec) {
   if (document.querySelector('script[type="importmap"]')) {
     page = document.documentElement.cloneNode(true);
   } else {
-    const response = await fetch('./Youlify Build.html');
-    if (!response.ok) throw new Error('Build the current HTML before exporting a review file.');
+    const response = await fetch('./Youlify Build.html').catch(() => null);
+    if (!response?.ok) throw new Error(unavailableReview);
     page = new DOMParser().parseFromString(await response.text(), 'text/html').documentElement;
   }
-  if (!page.querySelector('script[type="importmap"]')) throw new Error('The offline review files are unavailable.');
+  if (!page.querySelector('script[type="importmap"]')) throw new Error(unavailableReview);
   page.querySelector('#root').replaceChildren();
   page.querySelectorAll('dialog, #' + embeddedId).forEach((node) => node.remove());
   const source = document.createElement('script');

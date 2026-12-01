@@ -13,8 +13,8 @@ export function slugify(name) {
   return componentSlugs[name] || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-export function componentHref(name) {
-  return '#/components/' + slugify(name);
+export function componentHref(name, mode) {
+  return '#/components/' + slugify(name) + (mode ? '?mode=' + encodeURIComponent(mode) : '');
 }
 
 export function parseRoute(hash = window.location.hash) {

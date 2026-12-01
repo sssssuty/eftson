@@ -22,7 +22,7 @@ export const figmaSources = {
   "Tab Menu Item": ["72:2770", 18],
   "Tag": ["5770:6491", 38],
   "Steps": ["6393:17611", 23],
-  "Radio Selection Element": ["9890:6658", 4],
+  "Radio Selection Item": ["9890:6658", 4],
   "System Notification Popup": ["3675:5839", 2],
   "Breadcrumbs": ["72:1276", 1],
   "Card": ["3459:3724", 9],
@@ -55,7 +55,7 @@ export const figmaSources = {
   "Popup Window": ["2474:4013", 5],
   "Quick Info": ["3430:2967", 3],
   "Data Table": ["3230:5782", 0],
-  "Upload & Download": ["2500:2646", 11],
+  "Upload File Window": ["2500:2646", 11],
   "Progress": ["5512:1466", 3],
   "Data Visualization Axis": ["7266:8362", 0],
 };

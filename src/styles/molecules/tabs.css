@@ -1,9 +1,9 @@
 /* Figma 2028:736, 6720:1048, 9893:8692, 3635:1302 and 6784:3948. */
 .youlify-tab-section { display: grid; justify-items: start; gap: 12px; min-width: 0; }
 .youlify-tabs { display: inline-flex; max-width: 100%; align-items: center; overflow-x: auto; }
-.youlify-tabs.is-underline { gap: 24px; }
+.youlify-tabs.is-underline { gap: var(--youlify-spacing-24); }
 .youlify-tab-item {
-  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; position: relative;
+  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--youlify-spacing-8); position: relative;
   height: 36px; padding: 0 var(--youlify-spacing-8) var(--youlify-spacing-12); white-space: nowrap; border: 0;
   background: transparent; color: var(--youlify-color-gray-900);
   font: var(--youlify-type-label-medium-semibold);
@@ -16,16 +16,24 @@
 .youlify-tab-item[data-disabled] { color: var(--youlify-color-gray-600); }
 .youlify-tab-item.is-background[data-disabled][data-selected] { background: var(--youlify-color-gray-100); }
 .youlify-tabs.is-button {
-  gap: 4px; padding: var(--youlify-spacing-4); border-radius: 4px; background: var(--youlify-color-gray-0);
+  gap: var(--youlify-spacing-4); padding: var(--youlify-spacing-4); border-radius: var(--youlify-corner-4); background: var(--youlify-color-gray-0);
   box-shadow: inset 0 0 0 1px var(--youlify-color-gray-100);
 }
-.youlify-tab-item.is-button { height: 32px; padding: 0 var(--youlify-spacing-16); border-radius: 4px; font: var(--youlify-type-label-medium-medium); }
-.youlify-tab-item.is-button[aria-selected='true'] {
+.youlify-tab-item.is-button { height: 32px; padding: 0 var(--youlify-spacing-16); border-radius: var(--youlify-corner-4); font: var(--youlify-type-label-medium-medium); }
+/* Align Elza's visible letterforms with the center of the button. */
+.youlify-tab-item.is-button > .youlify-tab-item-label { translate: 0 1px; }
+.youlify-tab-item.is-button.is-icon-only { width: 48px; gap: 0; }
+.youlify-tab-item.is-button:is([aria-selected='true'], [data-selected]) {
   color: var(--youlify-color-gray-900); box-shadow: inset 0 0 0 1px currentColor; background: var(--youlify-color-blue-200);
+}
+.youlify-tabs.is-button[aria-disabled='true'] {
+  background: var(--youlify-color-gray-100);
+  box-shadow: inset 0 0 0 1px var(--youlify-color-gray-200);
+}
+.youlify-tab-item.is-button[data-disabled] { color: var(--youlify-color-gray-600); }
+.youlify-tab-item.is-button[data-disabled]:is([aria-selected='true'], [data-selected]) {
+  background: var(--youlify-color-gray-200);
+  box-shadow: inset 0 0 0 1px var(--youlify-color-gray-400);
 }
 .youlify-tabs .youlify-tab-item:focus-visible { outline-offset: -3px; }
 .youlify-tab-panel { font: var(--youlify-type-label-medium-medium); }
-.youlify-tab-variants { display: grid; gap: 16px; }
-.youlify-tab-variants h3 { font: var(--youlify-type-label-xlarge-semibold); }
-.youlify-tab-variants > div { display: flex; align-items: start; flex-wrap: wrap; gap: 12px 20px; }
-.youlify-tab-variants small { display: block; color: var(--youlify-color-gray-700); }

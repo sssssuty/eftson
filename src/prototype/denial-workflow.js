@@ -1,7 +1,7 @@
 import { cell, dataTable } from '../components/ui/data-table.js';
 import { popupWindow, showDialog } from '../components/ui/dialog.js';
 import { select } from '../components/ui/dropdown.js';
-import { alertBox, chip, status, tag } from '../components/ui/feedback.js';
+import { alertBox, chip, status, categoryTag } from '../components/ui/feedback.js';
 import { icon } from '../components/ui/icon.js';
 import { checkboxLabel, toggle } from '../components/ui/selection.js';
 import { displayFormText, pageHeader } from '../components/ui/surfaces.js';
@@ -61,7 +61,7 @@ export function denialHeader(title, claim, state) {
       { label: 'Denial Management Detail' },
     ],
     titleActions: [copy, stage],
-    actions: claim.resolution !== 'Pending' && tag('Eligible for sample submission', 'green', { size: 'small' }),
+    actions: claim.resolution !== 'Pending' && categoryTag('Eligible for sample submission', 'green', { size: 'small' }),
     body: [toolbar, metadata],
   });
 }
@@ -334,7 +334,7 @@ export function denialWorkflow(view, claim, state) {
     { title: 'Review', content: el('p', null, 'Review the denial reason, recommended resolution, and supporting evidence for ' + claim.id + '.') },
     { title: 'Claim', content: facts([['Charge', money.format(claim.charge)], ['Denied charge', money.format(claim.denied)]]) },
     { title: 'Notes', content: el('p', null, 'This workflow uses synthetic claim data.') },
-  ], { label: 'Denial context', style: 'button' });
+  ], { label: 'Denial context' });
   const letterContent = () => documentPreview('Medical records appeal letter', letterText(claim));
   const packetView = el('div', null);
   state.refreshPacket = () => packetView.replaceChildren(packetList(state, claim));

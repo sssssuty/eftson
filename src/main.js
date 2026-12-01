@@ -2,7 +2,7 @@ import { dialog, showDialog } from './components/ui/dialog.js';
 import { actionDropdown } from './components/ui/dropdown.js';
 import { icon } from './components/ui/icon.js';
 import { navigationSectionLabel } from './components/ui/surfaces.js';
-import { filterNavSections } from './data/componentNav.js';
+import { searchComponentSidebar } from './data/component-search.js';
 import { docs } from './data/design.js';
 import { inventory } from './data/inventory.js';
 import { patterns } from './data/patterns.js';
@@ -16,6 +16,9 @@ import { renderPrototype } from './prototype/render.js';
 import { readSharedSpec, resolveSharedReview } from './prototype/share.js';
 
 const root = document.getElementById('root');
+let sidebarMatch = 'name';
+let sidebarQuery = '';
+const sidebarFamilyOpen = new Map();
 const sharedSpec = readSharedSpec();
 const nav = [
   ['docs', 'Docs', '#/docs/getting-started'],
@@ -67,26 +70,49 @@ function sideNavigation(route) {
         el('a', { href: '#/docs/' + page.id, 'aria-current': page.id === route.page.id ? 'page' : null }, page.title))));
   }
   const results = el('div', null);
-  const search = input({ type: 'search', placeholder: 'Filter components', 'aria-label': 'Filter sidebar components' });
-  function componentLink({ name, variants }, searching) {
-    const href = componentHref(name);
-    const current = name === route.title;
-    if (!variants) return el('a', { href, 'aria-current': current ? 'page' : null }, name);
-    return el('details', { class: 'side-nav-family', open: current || searching },
-      el('summary', { class: current ? 'has-current' : null }, name, icon('chevronRight', { size: 12 })),
-      el('div', { class: 'side-nav-children' }, variants.map(({ id, name: label }) =>
-        el('a', { href: href + '?mode=' + id, 'aria-current': current && route.mode?.id === id ? 'page' : null }, label))));
+  const match = el('select', { class: 'native-control youlify-input', 'aria-label': 'Component match rule' },
+    el('option', { value: 'name' }, 'Name'), el('option', { value: 'is' }, 'Is'), el('option', { value: 'contains' }, 'Contains'));
+  match.value = sidebarMatch;
+  const search = input({ type: 'search', placeholder: 'Filter components', value: sidebarQuery, 'aria-label': 'Filter sidebar components' });
+  function componentLink({ name, variants, children }, searching) {
+    const current = children ? children.includes(route.title) : name === route.title;
+    if (!variants && !children) {
+      return el('a', { href: componentHref(name), 'aria-current': current ? 'page' : null }, name);
+    }
+    const links = children
+      ? children.map((child) => el('a', {
+        href: componentHref(child), 'aria-current': child === route.title ? 'page' : null,
+      }, child))
+      : variants.map(({ id, name: label }) => el('a', {
+        href: componentHref(name, id), 'aria-current': current && route.mode?.id === id ? 'page' : null,
+      }, label));
+    const open = sidebarFamilyOpen.get(name) ?? (current || searching);
+    if (open) sidebarFamilyOpen.set(name, true);
+    const family = el('details', { class: 'side-nav-family', open },
+      el('summary', { class: current ? 'has-current' : null, onClick: (event) => {
+        event.preventDefault();
+        family.open = !family.open;
+        sidebarFamilyOpen.set(name, family.open);
+      } }, name, icon('chevronRight', { size: 12 })),
+      el('div', { class: 'side-nav-children' }, links));
+    return family;
   }
   function update() {
     const filter = search.value.trim();
-    results.replaceChildren(...filterNavSections(filter).map(({ title, items }) =>
+    sidebarMatch = match.value;
+    sidebarQuery = search.value;
+    const sections = searchComponentSidebar(filter, sidebarMatch);
+    search.placeholder = sidebarMatch === 'contains' ? 'e.g. Text Button' : 'Filter components';
+    results.replaceChildren(...sections.map(({ title, items }) =>
       el('div', { class: 'side-nav-group' }, navigationSectionLabel(title), items.map((item) => componentLink(item, Boolean(filter))))));
+    if (!sections.length) results.append(el('p', { role: 'status', class: 'side-nav-empty' }, 'No matching components.'));
   }
   search.addEventListener('input', update);
+  match.addEventListener('change', update);
   update();
   return el('aside', { class: 'side-nav' }, el('nav', { 'aria-label': 'Component catalog' },
     el('a', { href: '#/components/all', 'aria-current': ['all', 'overview'].includes(route.type) ? 'page' : null }, 'All components'),
-    search, results));
+    el('div', { class: 'side-nav-filter' }, match, search), results));
 }
 
 function content(route) {
@@ -115,7 +141,7 @@ function renderSharedReview() {
   document.title = title + ' · Youlify Build review';
   root.replaceChildren(
     el('header', { class: 'site-header' },
-      el('div', { class: 'brand', 'aria-label': 'Youlify Build' }, el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Build')),
+      el('div', { class: 'brand', 'aria-label': 'Youlify Prototype' }, el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Prototype')),
       el('span', { class: 'review-sample-label' }, 'Sample data'),
       el('div', { class: 'native-row' },
         active !== sharedSpec && button('Back to shared prototype', { href: '#', tone: 'text', size: 'sm' }),
@@ -135,15 +161,15 @@ function renderRoute() {
     ...(route.section === 'docs' ? docs.slice(1).map((page) => ({ label: page.title, href: '#/docs/' + page.id })) : []),
   ], { class: 'mobile-nav' });
   const header = el('header', { class: 'site-header' },
-    el('a', { class: 'brand', href: '#/', 'aria-label': 'Youlify Build home' },
-      el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Build')),
+    el('a', { class: 'brand', href: '#/', 'aria-label': 'Youlify Prototype home' },
+      el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Prototype')),
     navigation(route, 'primary-nav desktop-nav', 'Primary navigation'),
     el('div', { class: 'header-actions' },
       button([icon('search'), el('span', null, 'Search'), el('kbd', { 'aria-hidden': true }, '⌘ K')], {
         tone: 'text', class: 'site-search', 'aria-label': 'Search', onClick: openSearch,
       }), mobile));
   document.title = route.section === 'home' ? 'Youlify Build'
-    : (route.mode?.description ? route.mode.name : route.title) + ' · Youlify Build';
+    : (route.mode?.pageTitle ?? (route.mode?.description ? route.mode.name : route.title)) + ' · Youlify Build';
   root.replaceChildren(el('a', { class: 'skip-link', href: '#main-content', onClick: (event) => {
     event.preventDefault();
     document.getElementById('main-content').focus();
@@ -153,7 +179,7 @@ function renderRoute() {
     el('main', { id: 'main-content', tabIndex: -1 }, content(route))),
   el('footer', { class: 'site-footer' },
     el('a', { href: '#/' }, 'Youlify Build'),
-    el('a', { href: '#/docs/writing-style' }, 'Writing style')));
+    el('a', { href: '#/docs/writing-style' }, 'Writing Style')));
   const nextSidebar = root.querySelector('.side-nav');
   if (oldSidebar && nextSidebar) nextSidebar.scrollTop = sidebarScroll;
   if (activeComponent && nextSidebar) {

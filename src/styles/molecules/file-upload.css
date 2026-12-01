@@ -1,0 +1,73 @@
+.youlify-upload-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--youlify-spacing-12);
+  min-width: 0;
+  padding: var(--youlify-spacing-16);
+  color: var(--youlify-color-gray-900);
+  background: var(--youlify-color-gray-0);
+  box-shadow: inset 0 0 0 1px var(--youlify-color-gray-100);
+  border-radius: var(--youlify-corner-4);
+  font: var(--youlify-type-label-medium-medium);
+}
+.youlify-upload-file-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--youlify-corner-4);
+  box-shadow: inset 0 0 0 1px var(--youlify-color-gray-100);
+}
+.youlify-upload-file:not(:has(> .youlify-upload-file-icon)) { grid-template-columns: minmax(0, 1fr) auto; }
+.youlify-upload-file:not(:has(> .youlify-upload-file-icon)) > .youlify-upload-file-progress { grid-column: 1 / -1; }
+.youlify-upload-file-copy { display: grid; gap: var(--youlify-spacing-4); }
+.youlify-upload-file-name { overflow-wrap: anywhere; }
+.youlify-upload-file-copy small {
+  color: var(--youlify-color-gray-600);
+  font: var(--youlify-type-label-extra-small-medium);
+}
+.youlify-upload-file-actions, .youlify-upload-file-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--youlify-spacing-12);
+}
+.youlify-upload-file-status {
+  color: var(--youlify-upload-color);
+  font: var(--youlify-type-label-small-medium);
+}
+.youlify-upload-file:is([data-upload-state='uploading'], [data-upload-state='complete'], [data-upload-state='failed']) {
+  padding-block-end: var(--youlify-spacing-12);
+}
+.youlify-upload-file[data-upload-state='uploading'] { --youlify-upload-color: var(--youlify-color-primary-default); }
+.youlify-upload-file[data-upload-state='complete'] { --youlify-upload-color: var(--youlify-color-green-dark); }
+.youlify-upload-file[data-upload-state='failed'] { --youlify-upload-color: var(--youlify-color-red-dark); }
+.youlify-upload-file[data-upload-state='disabled'] {
+  background: var(--youlify-color-gray-100);
+  color: var(--youlify-color-gray-600);
+}
+.youlify-upload-file-progress {
+  grid-column: 2 / -1;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--youlify-color-gray-100);
+}
+.youlify-upload-file-progress::-webkit-progress-bar { background: var(--youlify-color-gray-100); }
+.youlify-upload-file-progress::-webkit-progress-value { background: var(--youlify-upload-color); border-radius: 999px; }
+.youlify-upload-file-progress::-moz-progress-bar { background: var(--youlify-upload-color); border-radius: 999px; }
+.youlify-upload-window-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--youlify-spacing-8); }
+
+@media (max-width: 520px) {
+  .youlify-upload-file { grid-template-columns: auto minmax(0, 1fr); }
+  .youlify-upload-file-actions, .youlify-upload-file-progress { grid-column: 2; }
+  .youlify-upload-file-actions { justify-content: flex-start; }
+  .youlify-upload-file:not(:has(> .youlify-upload-file-icon)) { grid-template-columns: minmax(0, 1fr); }
+  .youlify-upload-file:not(:has(> .youlify-upload-file-icon)) > .youlify-upload-file-actions { grid-column: 1; }
+}

@@ -55,8 +55,6 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
   padding: var(--youlify-spacing-8); gap: var(--youlify-spacing-8);
 }
 .youlify-input-tags { display: contents; }
-.youlify-multi-input .youlify-input-tag { font: var(--youlify-type-label-medium-medium); }
-.youlify-multi-input[aria-disabled='true'] .youlify-input-tag { color: var(--youlify-color-gray-700); }
 .youlify-multi-input .youlify-dropdown-trigger { padding: 0; border: 0; min-height: 24px; background: transparent; }
 .youlify-multi-input .youlify-dropdown > .youlify-dropdown-trigger[aria-expanded='true'] { background: transparent; }
 .youlify-textarea-input { width: min(320px, 100%); min-height: 88px; display: grid; padding: var(--youlify-spacing-12) var(--youlify-spacing-16); }

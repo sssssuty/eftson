@@ -1,6 +1,6 @@
 import { button, el, input } from '../../lib/dom.js';
-import { select } from './dropdown.js';
-import { inputTag, status, tag } from './feedback.js';
+import { multiSelect, select } from './dropdown.js';
+import { inputTag, status, categoryTag } from './feedback.js';
 import { icon } from './icon.js';
 import { characterCount, countCharacters, inlineFeedback, response } from './input-feedback.js';
 
@@ -26,29 +26,29 @@ export function multiSelectionInput(options, { state, values = [], label = 'Sele
   const disabled = state === 'disabled';
   const selected = new Set(values);
   const tags = el('div', { class: 'youlify-input-tags' });
-  const picker = select([{ value: '', label: 'Please select', disabled: true }, ...options], {
-    value: '', variant: 'input-element', trailingIcon: null, 'aria-label': label,
-    onChange: () => {
-      selected.add(picker.value);
-      picker.value = '';
+  const field = el('div', { class: 'youlify-multi-input', 'data-input-element': '', 'data-input-state': state,
+    'aria-disabled': disabled ? true : null }, tags);
+  const picker = disabled ? null : multiSelect(options, {
+    anchor: field, label,
+    onToggle: (value) => {
+      if (!selected.delete(value)) selected.add(value);
       sync();
-      if (picker.hidden) tags.lastElementChild?.focus();
     },
   });
   function sync() {
     tags.replaceChildren(...[...selected].map((value) => inputTag(value, {
+      disabled,
       onRemove: disabled ? undefined : () => {
         selected.delete(value);
         sync();
-        picker.focus();
+        picker.trigger.focus();
       },
     })));
-    options.forEach((value) => picker.setOptionDisabled(value, selected.has(value)));
-    picker.hidden = disabled || selected.size === options.length;
+    picker?.sync(selected);
   }
   sync();
-  return el('div', { class: 'youlify-multi-input', 'data-input-element': '', 'data-input-state': state,
-    'aria-disabled': disabled ? true : null }, tags, picker);
+  if (picker) field.append(picker.element);
+  return field;
 }
 
 let feedbackSequence = 0;
@@ -105,7 +105,7 @@ export function textAreaInput({ label, state, value = '', composer = false, feed
 }
 
 export function selectionTagOption(label, tone) {
-  return { label, value: label, render: (disabled) => tag(label, disabled ? 'gray' : tone, { size: 'small' }) };
+  return { label, value: label, render: (disabled) => categoryTag(label, disabled ? 'gray' : tone, { size: 'small' }) };
 }
 
 export function selectionStatusOption(label, tone) {

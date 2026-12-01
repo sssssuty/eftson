@@ -1,7 +1,7 @@
 export const referenceComponents = {
   'Product Sidebar': {
     description: 'Grouped product navigation with expanded and condensed layouts.',
-    detail: ['.youlify-product-sidebar', 'Use grouped navigation to move between related product screens.',
+    detail: ['.youlify-product-sidebar', 'Use grouped navigation to move between related product screens. Icons are optional in the expanded layout and required for the condensed rail.',
       { Expanded: '224 px panel with labels and 16 px icons.', Condensed: '60 px rail with accessible names and visible icons.' },
       { Expanded: [['Desktop reference width', '224 px']], Condensed: [['Rail width', '60 px'], ['Icon alignment', 'Centered']] }],
   },

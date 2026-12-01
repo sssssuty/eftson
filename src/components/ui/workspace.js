@@ -5,7 +5,8 @@ import { response } from './input-feedback.js';
 
 export function productSidebar(groups, { condensed = false, label = 'Product navigation' } = {}) {
   const rail = el('nav', { class: 'youlify-product-sidebar', 'aria-label': label });
-  const toggle = button(icon('layout-panel-left'), {
+  const canCondense = groups.every(({ items }) => items.every(({ glyph }) => glyph));
+  const toggle = canCondense && button(icon('layout-panel-left'), {
     tone: 'text', size: 'sm', 'aria-label': 'Expand navigation', 'aria-expanded': false,
     onClick: () => setCondensed(!rail.classList.contains('is-condensed')),
   });
@@ -19,7 +20,7 @@ export function productSidebar(groups, { condensed = false, label = 'Product nav
   for (const { title, items } of groups) {
     const section = el('div', { class: 'youlify-product-sidebar-group' }, el('p', null, title));
     const list = el('ul', null, items.map(({ label, glyph, href, current, onClick }) => {
-      const control = button([icon(glyph), el('span', null, label)], {
+      const control = button([glyph && icon(glyph), el('span', null, label)], {
         tone: 'text', size: 'sm', href, onClick, 'aria-label': label,
         'aria-current': current ? 'page' : null, title: label,
       });
@@ -28,7 +29,7 @@ export function productSidebar(groups, { condensed = false, label = 'Product nav
     section.append(list);
     rail.append(section);
   }
-  setCondensed(condensed);
+  if (canCondense) setCondensed(condensed);
   return rail;
 }
 
@@ -41,7 +42,7 @@ export function resolutionSection(title, content, { open = false, tone = 'defaul
 const maxBytes = 10 * 1024 * 1024;
 const allowedFile = /\.(pdf|png|jpe?g|txt)$/i;
 
-export function fileDropzone(label, { file = null, onChange, required = false, disabled = false, sampleFile } = {}) {
+export function fileDropzone(label, { file = null, onChange, required = false, disabled = false, sampleFile, withIcon = true } = {}) {
   const input = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg,.txt', hidden: true, disabled,
     onChange: () => {
       if (input.files.length) setFile(input.files[0]);
@@ -53,7 +54,7 @@ export function fileDropzone(label, { file = null, onChange, required = false, d
   const choose = button(file ? 'Replace file' : 'Click to upload', {
     tone: 'link', size: 'md', 'aria-label': 'Choose ' + label, disabled, onClick: () => input.click(),
   });
-  const drop = el('div', { class: 'youlify-file-dropzone-target' }, icon('File'),
+  const drop = el('div', { class: 'youlify-file-dropzone-target' }, withIcon && icon('File'),
     el('strong', null, label), el('div', { class: 'youlify-file-dropzone-prompt' }, choose, ' or drag and drop'),
     el('small', null, 'Maximum file size 10 MB.'),
     sampleFile && button('Use sample file', { tone: 'link', size: 'sm', disabled, onClick: () =>

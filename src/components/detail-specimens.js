@@ -1,11 +1,12 @@
 import { buttonExample } from './button-specimens.js';
 import { chipFamilyExample, chipFamilyState } from './chip-specimens.js';
-import { referenceSizes, referenceStates } from './reference-specimens.js';
+import { fileUploadExample, uploadWindowExample } from './file-upload-specimens.js';
+import { dropzone, metricCardSpecimen, referenceSizes, referenceStates, sidebar } from './reference-specimens.js';
 import { cell, dataTable } from './ui/data-table.js';
 import { datePicker } from './ui/date-picker.js';
 import { actionDropdown, dropdownItem, dropdownItemList, select } from './ui/dropdown.js';
 import { popupWindow } from './ui/dialog.js';
-import { alertIcon, chip, inputTag, status, tag } from './ui/feedback.js';
+import { alertIcon, chip, inputTag, status, categoryTag } from './ui/feedback.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { icon } from './ui/icon.js';
 import { characterCount, response } from './ui/input-feedback.js';
@@ -13,35 +14,63 @@ import { progressIndicator, progressMeter } from './ui/progress.js';
 import { checkbox, checkboxLabel, radioLabel, toggle } from './ui/selection.js';
 import { breadcrumbs, displayFormText, pagination, tooltip, warningBanner } from './ui/surfaces.js';
 import { pageHeaderExamples } from './page-header-specimens.js';
-import { tabItem, tabs } from './ui/tabs.js';
-import { checkboxExamples, chipExamples, dropdownItemExamples, inlineFeedbackExample, inputElementExample, notificationPopupExample, tabItemExamples } from './specimens.js';
-import { secondaryTableSpecimen, tableCellSpecimens } from './table-specimens.js';
+import { buttonTabState, tabGroupSpecimen, tabItemSpecimen } from './tab-specimens.js';
+import { checkboxExamples, chipExamples, dropdownExample, dropdownItemExamples, filterExample, inlineFeedbackExample, inputElementExample, inputFieldExample, notificationPopupExample, quickInfoHeaderExample } from './specimens.js';
+import { secondaryTableSpecimen } from './table-specimens.js';
 import { button, el, field, input } from '../lib/dom.js';
+import { inputElementModes } from '../data/componentNav.js';
 import { renderPrototype } from '../prototype/render.js';
 import { makeSpec } from '../prototype/spec.js';
 
 const row = (...items) => el('div', { class: 'native-row specimen-row' }, items);
+const iconVariantFactories = {
+  Button: (withIcon) => buttonExample({ withIcon }),
+  'Dropdown Menu Item': (withIcon, mode) => dropdownItemExamples({ mode, primary: true, glyph: withIcon ? 'Diamond' : null }),
+  Chips: (withIcon) => chip('All payers', { withIcon }),
+  Chip: (withIcon) => chip('Needs review', { withIcon }),
+  'Quick Info Header': quickInfoHeaderExample,
+  Status: (withIcon) => status('Needs review', 'threeQuarters', { withIcon }),
+  'Underline Tabs Item': (withIcon) => el('div', { class: 'specimen-stack' }, ['Default', 'Selected'].map((state) =>
+    row(el('span', { class: 'youlify-type-label-small-medium' }, state), tabItemSpecimen('underline', state, { withIcon })))),
+  'Category Tag': (withIcon) => row(...['default', 'small'].map((size) =>
+    categoryTag('Worker’s Comp', 'teal', { size, glyph: withIcon ? 'Diamond' : null }))),
+  'Filter Item': (withIcon) => filterExample(false, withIcon),
+  'Dropdown Menu': (withIcon) => dropdownExample(withIcon ? 'Diamond' : null),
+  'Filter Bar & Dropdown Menu': (withIcon) => filterExample(true, withIcon),
+  'Underline Tab': (withIcon) => tabGroupSpecimen('underline', { withIcon }),
+  'Metric Card': metricCardSpecimen,
+  'Product Sidebar': (withIcon) => sidebar(false, withIcon),
+  'File Dropzone': (withIcon) => dropzone('Default', withIcon),
+  'Upload File': (withIcon) => fileUploadExample('Attached', withIcon),
+  'Upload File Window': (withIcon) => uploadWindowExample(undefined, withIcon),
+};
+
+export function iconVariantPreviews(name, mode) {
+  if (name === 'Button' && mode?.id === 'icon-only-button') return null;
+  if (name === 'Chip' && mode?.id && mode.id !== 'functional-chip') return null;
+  const preview = Object.hasOwn(iconVariantFactories, name) && iconVariantFactories[name];
+  if (!preview) return null;
+  return [true, false].map((withIcon) => ({
+    title: withIcon ? 'With Icon' : 'No Icon',
+    glyph: null,
+    content: el('div', { class: 'specimen-frame' }, preview(withIcon, mode)),
+  }));
+}
 const sizeIds = { Small: 'sm', Medium: 'md', Large: 'lg' };
 const formText = (size) => el('dl', null, displayFormText('Payer', 'Blue Shield', { size }));
-const removable = (disabled = false) => inputTag('Payer: Aetna', {
-  disabled, onRemove: ({ currentTarget }) => {
-    const next = currentTarget.nextElementSibling || currentTarget.previousElementSibling;
-    next?.focus();
-    currentTarget.hidden = true;
-  },
-});
+const categoryTagTones = [
+  ['Teal', 'teal'], ['Lime', 'lime'], ['Pink', 'pink'], ['Blue', 'blue'], ['Purple', 'purple'],
+  ['Yellow', 'yellow'], ['Muted gray', 'muted-gray'], ['Green', 'green'], ['Red', 'red'],
+  ['Dark gray', 'dark-gray'], ['Dark green', 'dark-green'], ['Dark orange', 'dark-orange'],
+  ['Dark red', 'dark-red'], ['Dark purple', 'dark-purple'], ['Dark blue', 'dark-blue'],
+];
 const statusPreview = (tone) => {
   const names = { text: 'Text', quarter: '1/4', half: '1/2', threeQuarters: '3/4', done: '4/4', denied: 'Denied',
     archived: 'Archived', draft: 'Draft', ai: 'AI', teal: 'Teal', lime: 'Lime', pink: 'Pink' };
   return status(names[tone], tone);
 };
-const tabGroup = (style) => tabs(['Overview', 'Claims', 'Activity'].map((title) => ({ title, content: title + ' for CLM-10482.' })), {
-  label: 'Claim views', style,
-});
-
 const chipSizes = (size) => chipExamples(size.toLowerCase());
 const tableSizes = (size) => {
-  if (size === 'Secondary') return [secondaryTableSpecimen(), '.youlify-data-table'];
   if (size === 'Selection') return [dataTable(['Select', 'Claim'], [[cell(checkbox({ 'aria-label': 'Select claim' }), { kind: 'checkbox', width: 44 }), 'CLM-10482']]), 'tbody td'];
   return [dataTable(['Claim', 'Payer'], [['CLM-10482', 'Aetna']]), size === 'Header' ? 'thead th' : 'tbody td'];
 };
@@ -52,12 +81,11 @@ const sizeFactories = {
   Chip: (size, mode) => chipFamilyExample(mode, { size: size.toLowerCase() }),
   Button: (size, mode) => buttonExample({ mode, size: sizeIds[size], placements: true }),
   Checkbox: (size) => checkboxExamples(sizeIds[size]),
-  'Tab Menu Item': (size) => tabItemExamples(size === 'Large with background' ? 'background' : size.toLowerCase()),
-  Tag: (size) => size === 'Input tag' ? row(removable(), inputTag('Medicare')) : [row(tag('Medicare', 'blue', { size: size === 'Small' ? 'small' : 'default' }),
-    tag('Appeals', 'purple', { size: size === 'Small' ? 'small' : 'default' })), '.youlify-tag'],
+  Input: (name) => inputFieldExample(inputElementModes.find((mode) => mode.name === name).id),
+  'Category Tag': (size) => row(categoryTagTones.map(([label, tone]) =>
+    categoryTag(label, tone, { size: size === 'Small' ? 'small' : 'default' }))),
   'Display Form Text': (size) => formText(size.toLowerCase()),
   'Progress Indicator': (size) => row(progressIndicator(40, { size: size.toLowerCase() })),
-  Tabs: (size) => tabGroup(size.toLowerCase()),
   'Page Header': (variant) => pageHeaderExamples[variant](),
   'Date Picker': (size) => size === 'Month and year'
     ? row(datePicker({ date: '2025-02-01', mode: 'month' }), datePicker({ date: '2025-02-01', mode: 'year' }))
@@ -65,8 +93,6 @@ const sizeFactories = {
   'Dropdown Menu Item': (size, mode) => dropdownItemExamples({ mode, compact: size === 'Compact' }),
   Status: (size) => size === 'Standard' ? row(statusPreview('quarter'), statusPreview('archived')) : row(statusPreview('teal'), statusPreview('ai')),
   'Data Table': tableSizes,
-  'Data Table Cell': (size) => size === 'Header' || size === 'Body'
-    ? [tableCellSpecimens(size), size === 'Header' ? 'thead th' : 'tbody td'] : tableSizes(size),
 };
 
 export function sizePreviews(name, sizes, mode) {
@@ -105,11 +131,6 @@ const dropdownState = (state, mode) => paint(dropdownItem('Billing review', {
   disabled: state === 'Disabled',
 }), state);
 
-const inputState = (state) => paint(input({
-  placeholder: 'Claim ID', value: state === 'Invalid' ? 'CLM' : '', disabled: state === 'Disabled',
-  'aria-invalid': state === 'Invalid' ? true : null,
-}), state);
-
 
 function filterState(state) {
   const field = select([{ label: 'All payers', value: '' }, 'Aetna'], {
@@ -122,7 +143,7 @@ function filterState(state) {
   return el('div', null, field, dropdownItemList([{ content: 'All payers', selected: true }, { content: 'Aetna' }], { label: 'Payers' }));
 }
 
-function tableState(state) {
+function tableState(state, { nested = false } = {}) {
   const heading = state === 'Sorted' ? cell('Claim', { order: 'ascending', onSort() {} }) : 'Claim';
   const selectable = state === 'Disabled' || state === 'Selected';
   const claim = state === 'Unread' ? cell('CLM-10482', { kind: 'unread' }) : 'CLM-10482';
@@ -131,7 +152,7 @@ function tableState(state) {
     { kind: 'checkbox', width: 44 }), claim, 'Aetna'] : [claim, 'Aetna'];
   const table = dataTable(cols, [cells], {
     rowStates: [state.toLowerCase()],
-    rowDetails: state === 'Expanded' ? [{ content: secondaryTableSpecimen() }] : [],
+    rowDetails: nested && state === 'Expanded' ? [{ content: secondaryTableSpecimen() }] : [],
   });
   if (state === 'Selected') table.querySelector('tbody tr').dataset.selected = 'true';
   return table;
@@ -178,11 +199,11 @@ const stateFactories = {
     Loading: 'Checking the claim…', 'AI response': 'Suggested appeal wording is ready.' }[state], state === 'AI response' ? 'ai' : state.toLowerCase()),
   Button: (state, mode) => buttonExample({ mode, state }),
   Checkbox: checkboxState,
-  'Radio Selection Element': radioState, 'Radio Selection': radioState,
+  'Radio Selection Item': radioState, 'Radio Selection': radioState,
   'Dropdown Menu Item': dropdownState,
   'Dropdown Menu': (state) => state === 'Open' ? dropdownItemList([{ content: 'View details', selected: true }, { content: 'Assign claim' }], { label: 'Claim actions' })
     : state === 'Default' ? actionDropdown('Claim actions', [{ label: 'View details' }]) : dropdownState(state),
-  Input: inputState,
+  Input: (state) => inputFieldExample('short-text-input', state.toLowerCase()),
   'Input Elements': (state, mode) => inputElementExample(mode?.id || 'selection', state.toLowerCase(), mode?.name || 'Selection'),
   'Message Box': (state) => inputElementExample('message-box', state.toLowerCase(), 'Message Box'),
   'Inline Feedback': inlineFeedbackExample,
@@ -201,13 +222,21 @@ const stateFactories = {
       '4/4': ['done'], Denied: ['denied'], Archived: ['archived'], AI: ['ai'], 'Teal, Lime, Pink': ['teal', 'lime', 'pink'] };
     return row(tones[state].map(statusPreview));
   },
-  'Tab Menu Item': (state) => tabItem('Claims', { selected: state === 'Selected', editing: state === 'Editing', disabled: state === 'Disabled' }),
-  Tabs: (state) => row(paint(tabItem('Claims', { selected: state === 'Selected' }), state), tabItem('Activity')),
+  'Underline Tabs Item': (state) => tabItemSpecimen('underline', state),
+  'Button Tab Item': (state) => tabItemSpecimen('button', state),
+  'Underline Tab': (state) => tabGroupSpecimen('underline', { selectedIndex: state === 'First selected' ? 0 : 2 }),
+  'Button Tab': buttonTabState,
   'Navigation Tab': (state) => row(paint(button('Claims', { tone: 'text', role: 'tab', 'aria-selected': state === 'Selected' }), state), button('Denials', { tone: 'text' })),
   Navigation: (state) => row(paint(button('Claims', { tone: 'text', role: 'tab', 'aria-selected': state === 'Selected' }), state), button('Denials', { tone: 'text' })),
-  Tag: (state) => state === 'Default' ? tag('Medicare') : removable(state === 'Disabled'),
+  'Input Tag': (state) => {
+    const disabled = state === 'Disabled';
+    return row(
+      el('div', null, el('small', null, 'No Clear Icon'), row(inputTag('Medicare', { disabled }))),
+      el('div', null, el('small', null, 'With Clear Icon'), row(inputTag('Medicare', { disabled, onRemove() {} }))));
+  },
   Steps: (state) => el('ol', { class: 'sample-steps' }, el('li', { 'aria-current': state === 'Current' ? 'step' : null }, 'Review')),
-  'Data Table': tableState, 'Data Table Cell': tableState,
+  'Data Table': (state) => tableState(state, { nested: true }),
+  'Table Header Cell': tableState, 'Table Content Cell': tableState,
   'Warning Banner': (state) => state === 'Visible' ? warningBanner('Confirm payer eligibility before submitting this claim.', button('Dismiss', { tone: 'text', size: 'sm' }))
     : button('Show warning'),
   Message: (state) => el('p', { class: 'message-bubble' + (state === 'Received' ? ' reply' : '') },
@@ -238,8 +267,8 @@ const stateFactories = {
   Footer: (state) => paint(el('footer', { class: 'youlify-product-footer' }, el('a', {
     href: 'mailto:onboarding@youlify.com', 'data-preview-state': state.toLowerCase(),
   }, 'Contact us'), el('small', null, 'Youlify')), state),
-  'Upload & Download': (state) => state === 'Export' ? button('Download sample')
-    : row(input({ type: 'file', 'aria-label': 'Choose a sample file' }), state === 'Selected' && el('span', null, 'sample-claims.json')),
+  'Upload File': (state) => fileUploadExample(state),
+  'Upload File Window': (state) => uploadWindowExample(state),
   'Conversational AI': (state) => analyticsState(state, true),
   'Data Visualization Axis': (state) => analyticsState(state),
 };

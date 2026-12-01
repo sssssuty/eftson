@@ -1,6 +1,6 @@
 import { button, el } from '../lib/dom.js';
 import { dialog, showDialog } from './ui/dialog.js';
-import { status, tag } from './ui/feedback.js';
+import { status, categoryTag } from './ui/feedback.js';
 import { icon } from './ui/icon.js';
 import { displayFormText, pageHeader } from './ui/surfaces.js';
 import { tabs } from './ui/tabs.js';
@@ -39,7 +39,7 @@ function action(label, glyph, { tone = 'outline', trailing = false, onClick } = 
 
 function claimHeader(complex) {
   const title = 'Encounter #ENC-10482';
-  const badge = tag('Added to Watchlist', 'dark-blue', { size: 'small', glyph: 'Enter' });
+  const badge = categoryTag('Added to Watchlist', 'dark-blue', { size: 'small', glyph: 'Enter' });
   const claimStatus = status('New', 'quarter');
   const copy = button(icon('Duplicate'), {
     tone: 'link', 'aria-label': 'Copy encounter ID', onClick: async () => {
@@ -89,7 +89,7 @@ function claimHeader(complex) {
   return pageHeader(title, null, {
     heading: 'h3', variant: complex ? 'claim-complex' : 'claim-simple', preview: true,
     trail: trail('Claim Review', 'Claim Review Detail'), titleActions: [copy, claimStatus],
-    actions: controls(badge, tag('Worker’s Comp', 'teal', { size: 'small' })),
+    actions: controls(badge, categoryTag('Worker’s Comp', 'teal', { size: 'small' })),
     body: complex ? [
       split(tools, decisions), split(facts(fields), updateNote('Last updated on 11/02/2025'), 'is-claim-facts'),
     ] : split(facts(fields), decisions),

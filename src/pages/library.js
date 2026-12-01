@@ -1,10 +1,12 @@
 import { writingStylePage } from './writing-style.js';
-import { dataTable } from '../components/ui/data-table.js';
-import { sizePreviews, statePreview } from '../components/detail-specimens.js';
+import { cell, dataTable } from '../components/ui/data-table.js';
+import { iconVariantPreviews, sizePreviews, statePreview } from '../components/detail-specimens.js';
 import { select } from '../components/ui/dropdown.js';
+import { categoryTag } from '../components/ui/feedback.js';
 import { pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
 import { anatomyRows, bestPractices } from '../data/components.js';
+import { compositionTags } from '../data/component-composition.js';
 import { chipFamilyDetails, componentDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
 import { COLOR_GROUPS, TYPE_STYLES } from '../data/foundations.js';
 import { inventory } from '../data/inventory.js';
@@ -98,6 +100,8 @@ function measurementRows(name, target) {
   ];
   const css = getComputedStyle(target);
   const isIconOnlyButton = target.matches('.youlify-btn.is-icon-only');
+  const isIconOnlyTab = target.matches('.youlify-tab-item.is-icon-only');
+  const isTabGroup = target.matches('.youlify-tabs');
   const textTarget = name === 'Progress Indicator' ? target.querySelector('.youlify-progress-percentage')
     : name === 'Page Header' ? target.querySelector('.youlify-page-header-copy :is(h1, h2, h3)')
     : target.closest('.youlify-checkbox-label, .youlify-radio-label') || target.querySelector('.youlify-input-textarea');
@@ -121,25 +125,34 @@ function measurementRows(name, target) {
   const radius = /^(\d+(?:\.\d+)?)px$/.exec(css.borderRadius);
   const pill = radius && height && width && Number(radius[1]) > Math.min(width, height) / 2;
   const rows = [
-    ['Background color', colorValue(css.backgroundColor)], ['Border', borders.join(' / ') || 'None'], ['Text color', colorValue(textStyle.color)],
+    ['Background color', colorValue(css.backgroundColor)], ['Border', borders.join(' / ') || 'None'],
     ['Padding (top / right / bottom / left)', [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft].join(' / ')],
   ];
+  if (!isTabGroup) rows.splice(2, 0, [isIconOnlyTab ? 'Icon color' : 'Text color', colorValue(textStyle.color)]);
   if (height) rows.push([name === 'Page Header' ? 'Height in this preview' : 'Height', Math.round(height) + ' px']);
   rows.push(['Corner radius', pill ? 'Pill' : css.borderRadius]);
-  if (isIconOnlyButton) {
+  if (isIconOnlyButton || isIconOnlyTab) {
     const glyph = target.querySelector('.youlify-icon');
     rows.push(['Width', Math.round(width) + ' px'], ['Icon size', getComputedStyle(glyph).width]);
-  } else rows.push(['Typography', typographyValue(textStyle)]);
+  } else if (!isTabGroup) rows.push(['Typography', typographyValue(textStyle)]);
   if (target.matches('.youlify-chip.is-color-chip')) {
     rows.push(['Width', Math.round(width) + ' px'], ['Selection icon', '16 × 16 px checkmark']);
   }
-  if (target.matches('.youlify-tab-item')) {
+  if (target.matches('.youlify-tab-item') && !isIconOnlyTab) {
     rows.push(['Font size / line height', textStyle.fontSize + ' / ' + textStyle.lineHeight]);
+    rows.push(['Icon size', getComputedStyle(target.querySelector('.youlify-icon')).width]);
   }
+  if (isTabGroup) rows.push(['Item gap', css.columnGap]);
   if (target.matches('.native-alert')) {
     const disc = target.querySelector('.youlify-alert-icon').getBoundingClientRect();
     rows.push(['Minimum height', css.minHeight], ['Content gap', css.columnGap],
       ['Icon disc size', Math.round(disc.width) + ' × ' + Math.round(disc.height) + ' px']);
+  }
+  if (target.matches('.youlify-upload-file')) {
+    const glyph = target.querySelector('.youlify-upload-file-icon .youlify-icon');
+    const progress = target.querySelector('progress');
+    rows.push(['File glyph size', getComputedStyle(glyph).width]);
+    if (progress) rows.push(['Progress bar height', getComputedStyle(progress).height]);
   }
   if (shadows.length) rows.push(['Shadow', shadows.join(' / ')]);
   if (target.matches('.youlify-checkbox') && textTarget) {
@@ -147,11 +160,17 @@ function measurementRows(name, target) {
   }
   if (target.matches('.youlify-radio')) {
     const ring = getComputedStyle(target, '::after');
-    rows.push(['Control width', Math.round(width) + ' px'], ['Outer ring', ring.width], ['Ring stroke', ring.borderTopWidth]);
-    if (target.checked) rows.push(['Inner circle', getComputedStyle(target, '::before').width]);
+    rows.push(['Control width', Math.round(width) + ' px'], ['Indicator diameter', ring.width]);
+    if (target.checked) {
+      const dot = getComputedStyle(target, '::before');
+      rows.push(['Indicator fill', colorValue(ring.backgroundColor)], ['Center dot diameter', dot.width],
+        ['Center dot color', colorValue(dot.backgroundColor)]);
+    } else {
+      rows.push(['Indicator outline', ring.borderTopWidth + ' solid ' + colorValue(ring.borderTopColor)]);
+    }
     if (textTarget) rows.push(['Label gap', textStyle.columnGap]);
   }
-  if (!isIconOnlyButton && target.matches('.youlify-chip, .youlify-tab-item, .youlify-btn, .native-status')) rows.push(['Content gap', css.columnGap]);
+  if (!isIconOnlyButton && !isIconOnlyTab && target.matches('.youlify-chip, .youlify-tab-item, .youlify-btn, .native-status')) rows.push(['Content gap', css.columnGap]);
   if (name === 'Page Header') {
     rows.push(['Section gap', css.rowGap]);
     const description = target.querySelector('.youlify-page-header-copy p');
@@ -181,7 +200,7 @@ function referenceMeasurements(sizes) {
 }
 
 function measuredPreview(title, preview, selector, { details = [], heading, exact } = {}) {
-  const output = el('div', null);
+  const output = el('div', { class: heading ? 'detail-measurements' : null });
   const headingNode = heading && el('h3', { class: 'youlify-type-label-large-semibold' }, heading);
   return { output, refresh: () => requestAnimationFrame(() => {
     if (!preview.isConnected || !preview.getClientRects().length) return;
@@ -209,27 +228,40 @@ function stateSection(title, states, palette, mode, selector, details) {
     const sample = statePreview(title, name, mode);
     return sample && el('div', { class: 'specimen-frame status-preview', inert: true }, sample);
   }) : [];
-  const stateSelector = {
-    'Data Table Cell': 'tbody td.is-text',
-    Tag: '.youlify-tag, .youlify-input-tag',
-  }[title] || selector;
-  const hasMeasurements = snapshots.some((preview) => preview && measurementTarget(preview, stateSelector));
+  const hasMeasurements = snapshots.some((preview) => preview && measurementTarget(preview, selector));
   const content = snapshots.some(Boolean)
-    ? el('div', { class: 'detail-tabs' }, tabs(entries.map(([name, description], index) => {
+    ? el('div', { class: 'detail-tabs' }, tabs(entries.map(([name], index) => {
       const preview = snapshots[index];
-      const measurement = preview && hasMeasurements && measuredPreview(title, preview, stateSelector, {
+      const measurement = preview && hasMeasurements && measuredPreview(title, preview, selector, {
         details, heading: 'Measurements', exact: true,
       });
-      return { title: name, onShow: measurement?.refresh, content: el('div', { class: 'detail-tab-content' },
-        preview, el('p', null, description), measurement?.output) };
-    }), { label: 'Component states', style: 'button' }))
+      return { title: name, glyph: null, onShow: measurement?.refresh, content: el('div', { class: 'detail-tab-content' },
+        preview, measurement?.output) };
+    }), { label: 'Component states' }))
     : dataTable(['State', 'Appearance and behavior'], entries, { wrap: true });
   return { hasMeasurements, section: el('section', { class: 'reading-section' }, el('h2', null, 'Status'), content, palette) };
+}
+
+function compositionSection(title, mode) {
+  const { atoms, foundations } = compositionTags(title, mode?.id);
+  const rows = [['Foundations', foundations], ['Atoms', atoms]].map(([label, dependencies]) => [
+    label,
+    dependencies.length
+      ? el('ul', { class: 'component-composition-tags', role: 'list' }, dependencies.map(({ name, page, mode: dependencyMode }) =>
+        el('li', null, categoryTag(name, 'gray', {
+          size: 'small', glyph: null, href: componentHref(page, dependencyMode),
+        }))))
+      : 'None',
+  ]);
+  return el('section', { class: 'reading-section component-composition' },
+    el('h2', null, 'Composition'),
+    dataTable([cell('Category', { width: 128 }), 'Dependencies'], rows, { wrap: true }));
 }
 
 export function componentPage(title, mode) {
   const record = inventory.find((item) => item.name === title);
   const registry = record.registry && prototypeRegistry[record.registry];
+  const dropdownItemMode = title === 'Dropdown Menu Item' && mode;
   const iconOnly = title === 'Button' && mode?.id === 'icon-only-button';
   const practices = !iconOnly && bestPractices[title];
   const [selector, usage, states, sizes] = iconOnly ? iconOnlyButtonDetails
@@ -239,12 +271,14 @@ export function componentPage(title, mode) {
   const isFoundation = record.group === 'Foundations';
   const example = el('div', { class: 'specimen-frame' }, specimen(record, { primary: !isFoundation, mode }));
   const sized = sizePreviews(title, sizes, mode);
+  const iconVariants = iconVariantPreviews(title, mode);
   const details = sized.length ? [] : referenceMeasurements(sizes);
   const variants = !sized.length && !isFoundation && hasVariantExamples(title, mode)
     && el('div', { class: 'component-variant-content' }, specimen(record, { mode }));
   const statusPalette = title === 'Status' && el('div', { class: 'component-size-details' });
-  const { section: statusSection, hasMeasurements } = stateSection(title, states, statusPalette, mode, selector, details);
-  const measurements = !sized.length && !hasMeasurements && measuredPreview(title, example, selector, { details });
+  const { section: statusSection, hasMeasurements } = isFoundation
+    ? {} : stateSection(title, states, statusPalette, mode, selector, details);
+  const measurements = title !== 'Typography' && !sized.length && !hasMeasurements && measuredPreview(title, example, selector, { details });
   measurements && measurements.refresh();
   if (statusPalette) requestAnimationFrame(() => {
     if (!example.isConnected) return;
@@ -259,7 +293,7 @@ export function componentPage(title, mode) {
         return [name, colorValue(disc.backgroundColor),
           colorValue(label.color), typographyValue(label)];
       });
-      statusPalette.replaceChildren(el('h3', null, 'Variant colors'),
+      statusPalette.replaceChildren(el('h3', null, 'Variant Colors'),
         dataTable(['Variant', 'Icon background', 'Text color', 'Typography'], rows, { wrap: true }));
   });
   const sizeTabs = sized.length > 0 && el('div', { class: 'detail-tabs' }, tabs(sized.map((item) => {
@@ -267,25 +301,29 @@ export function componentPage(title, mode) {
     const table = measuredPreview(title, preview, item.selector || selector, {
       details: item.measurements || [], heading: 'Measurements',
     });
-    return { title: item.title, onShow: table.refresh, content: el('div', { class: 'detail-tab-content' }, preview,
+    return { title: item.title, glyph: null, onShow: table.refresh, content: el('div', { class: 'detail-tab-content' }, preview,
       table.output) };
-  }), { label: 'Component variants', style: 'button' }));
+  }), { label: 'Component variants' }));
   const variantSection = (sizeTabs || variants) && el('section', { class: 'reading-section' },
-    el('h2', null, 'Variant examples'), sizeTabs, variants);
+    el('h2', null, 'Variant Examples'), sizeTabs, variants);
   const measurementSection = measurements && el('section', { class: 'reading-section' },
     el('h2', null, 'Measurements'), measurements.output);
   const multipleStates = Object.keys(states).length > 1;
   return el('article', { class: 'component-page reading-page' },
-    pageHeader(mode?.description ? mode.name : title,
+    pageHeader(mode?.pageTitle ?? (mode?.description ? mode.name : title),
       mode?.description || (mode ? mode.name + ' options for text, statuses, and tags.' : record.description), {
       variant: 'detail', trail: [{ label: 'Components', href: '#/components/all' }, { label: record.group, current: false }],
     }),
     el('div', { class: 'reading-section' }, example),
     el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, usage),
-      title === 'Dropdown Menu Item' && mode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
+      dropdownItemMode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
+      dropdownItemMode && el('p', null, 'Show only available options.'),
       practices && el('div', { class: 'practice-grid' },
         el('div', null, el('h3', null, 'Use'), el('ul', null, practices.do.map((label) => el('li', null, label)))),
         el('div', null, el('h3', null, 'Avoid'), el('ul', null, practices.dont.map((label) => el('li', null, label)))))),
+    !isFoundation && compositionSection(title, mode),
+    iconVariants && el('section', { class: 'reading-section' }, el('h2', null, 'Icon Variants'),
+      el('div', { class: 'detail-tabs' }, tabs(iconVariants, { label: 'Icon Variants' }))),
     multipleStates && sizeTabs && statusSection,
     variantSection,
     multipleStates && !sizeTabs && statusSection,
@@ -294,7 +332,7 @@ export function componentPage(title, mode) {
     anatomy && el('section', { class: 'reading-section' },
       el('h2', null, 'Anatomy'), dataTable(['Part', 'Purpose'], anatomy, { wrap: true })),
     registry && el('section', { class: 'reading-section' },
-      el('h2', null, 'Prototype registry'), el('p', null, registry.use),
+      el('h2', null, 'Prototype Registry'), el('p', null, registry.use),
       dataTable(['Property', 'Value'], Object.entries(registry.props).map(([key, [, description, optional]]) =>
         [el('code', null, key), description + (optional ? ' (optional)' : '')]), { wrap: true })));
 }

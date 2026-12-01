@@ -8,7 +8,7 @@ const styles = [
 ];
 const stateClasses = { Hover: 'is-hover', Pressed: 'is-pressed', Focus: 'is-focus-preview' };
 
-export function buttonExample({ mode, size = 'md', placements = false, state } = {}) {
+export function buttonExample({ mode, size = 'md', placements = false, state, withIcon = false } = {}) {
   const feedback = el('p', { role: 'status', class: 'specimen-feedback' });
   const options = {
     size,
@@ -34,7 +34,7 @@ export function buttonExample({ mode, size = 'md', placements = false, state } =
     el('div', { class: 'button-style-examples' }, styles.map(({ name, tone, label }) => {
       const config = { ...options, tone, class: stateClasses[state] };
       return el('div', { class: 'specimen-stack' }, el('h3', null, name),
-        el('div', { class: 'native-row' }, button(label, config),
+        el('div', { class: 'native-row' }, button([withIcon && icon('Diamond', { size: iconSize }), label], config),
           placements && button([icon('Diamond', { size: iconSize }), label], config),
           placements && button([label, icon('Diamond', { size: iconSize })], config)));
     })), !state && feedback);

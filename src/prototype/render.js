@@ -62,7 +62,7 @@ function confirmBulk(config, state, onComplete) {
   if (!eligible.length) return;
   const count = eligible.length;
   const countLabel = count + (count === 1 ? ' claim' : ' claims');
-  const actionLabel = appeal ? 'Create appeal draft' + (count === 1 ? '' : 's') : 'Assign claims';
+  const actionLabel = appeal ? 'Create Appeal Draft' + (count === 1 ? '' : 's') : 'Assign Claims';
   const control = appeal
     ? el('textarea', { class: 'native-control', required: true, maxLength: 300, rows: 4, autofocus: true })
     : select([{ label: 'Choose a team', value: '' }, ...assignees], { required: true, autofocus: true });
@@ -111,7 +111,7 @@ function renderQueue(node, runtime, hooks) {
   const selectAll = checkbox({ size: 'lg', 'aria-label': 'Select all eligible visible claims' });
   const search = input({ type: 'search', placeholder: 'Search claims', value: state.query, 'aria-label': 'Search claims' });
   const summary = el('p', { class: 'queue-result-count', role: 'status' });
-  const bulk = button(config.action === 'appeal' ? 'Create appeal draft' : 'Assign claims', {
+  const bulk = button(config.action === 'appeal' ? 'Create Appeal Draft' : 'Assign Claims', {
     tone: 'solid',
     onClick: () => confirmBulk(config, state, () => { refreshRows(); summary.focus(); }),
   });

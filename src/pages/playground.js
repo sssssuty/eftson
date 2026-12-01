@@ -40,7 +40,7 @@ export function playground(params) {
     field('Component Usage', componentUsage));
   const brief = el('textarea', {
     class: 'youlify-input-textarea', id: 'playground-brief', rows: 3, required: true, maxLength: 600,
-    'aria-label': 'Prototype brief', 'aria-describedby': 'playground-guidance playground-feedback',
+    'aria-label': 'Prototype Brief', 'aria-describedby': 'playground-guidance playground-feedback',
     placeholder: 'Build an underpaid claims dashboard so billing managers can find payment shortfalls by payer.',
     onKeyDown: (event) => {
       if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing) {
@@ -64,17 +64,17 @@ export function playground(params) {
       }
     } },
   brief, el('div', { class: 'playground-composer-actions' },
-    button([icon('Send', { size: 16 }), 'Build prototype'], { tone: 'solid', type: 'submit' })));
+    button([icon('Send', { size: 16 }), 'Build Prototype'], { tone: 'solid', type: 'submit' })));
 
   const preview = el('div', { class: 'playground-preview' });
   const previewHeading = el('h2', { class: 'youlify-type-h6', tabIndex: -1 }, 'Preview');
   const previewUsage = el('p', { class: 'playground-preview-usage youlify-type-label-small-medium' });
-  const view = select(['Desktop', 'Phone'], { 'aria-label': 'Preview size',
+  const view = select(['Desktop', 'Phone'], { 'aria-label': 'Preview Size',
     onChange: () => preview.classList.toggle('is-phone', view.value === 'Phone') });
   const undo = button('Undo', { tone: 'text', size: 'sm', onClick: () => restoreVersion(past, future) });
   const redo = button('Redo', { tone: 'text', size: 'sm', onClick: () => restoreVersion(future, past) });
-  const download = actionDropdown('Download prototype', [
-    { label: 'Download review HTML', onSelect: async () => {
+  const download = actionDropdown('Download Prototype', [
+    { label: 'Download Review HTML', onSelect: async () => {
       try {
         await exportReview(spec);
       } catch (error) {
@@ -84,32 +84,32 @@ export function playground(params) {
     { label: 'Download JSON', onSelect: () => downloadJSON(spec, spec.template + '-youlify-build.json') },
   ]);
   download.hidden = true;
-  const example = writingExample && el('aside', { class: 'playground-writing-example', 'aria-label': 'Writing style example' },
+  const example = writingExample && el('aside', { class: 'playground-writing-example', 'aria-label': 'Writing Style Example' },
     el('div', null, el('h3', null, writingExample.name),
       el('p', null, writingExample.after), el('p', null, writingExample.try)),
-    button('Back to Writing style', { href: writingStyleHref, size: 'sm' }));
-  const stage = el('section', { class: 'playground-stage', 'aria-label': 'Prototype preview', hidden: true },
+    button('Back to Writing Style', { href: writingStyleHref, size: 'sm' }));
+  const stage = el('section', { class: 'playground-stage', 'aria-label': 'Prototype Preview', hidden: true },
     el('div', { class: 'playground-toolbar' }, el('div', null, previewHeading, previewUsage), el('div', { class: 'native-row' }, undo, redo, view,
-      button('Review copy', { tone: 'text', size: 'sm', onClick: showCopyReview }),
-      button('Reset sample data', { tone: 'text', size: 'sm', onClick: () => {
+      button('Review Copy', { tone: 'text', size: 'sm', onClick: showCopyReview }),
+      button('Reset Sample Data', { tone: 'text', size: 'sm', onClick: () => {
         runtime = makeRuntime();
         draw();
       } }), download)), example, preview);
 
   function showCopyReview() {
     const findings = reviewPrototypeCopy(spec);
-    const modal = dialog('Review prototype copy', el('div', { class: 'dialog-body' },
+    const modal = dialog('Review Prototype Copy', el('div', { class: 'dialog-body' },
       el('p', null, 'This check reviews editable messages, labels, and headings for common wording issues.'),
       findings.length
         ? el('ul', { class: 'writing-copy-findings' }, findings.map(({ field, text, guidance }) =>
           el('li', null, el('strong', null, field), el('blockquote', null, text), el('p', null, guidance))))
         : el('p', null, 'No wording flags found. Check that the copy matches the audience and workflow state.'),
-      el('div', { class: 'native-row' }, button('Read Writing style', { href: writingStyleHref }),
+      el('div', { class: 'native-row' }, button('Read Writing Style', { href: writingStyleHref }),
         button('Done', { tone: 'solid', onClick: () => modal.close() }))));
     showDialog(modal);
   }
 
-  const resume = button('Resume saved prototype', { tone: 'text', hidden: !saved, onClick: () => {
+  const resume = button('Resume Saved Prototype', { tone: 'text', hidden: !saved, onClick: () => {
     try {
       setSpec(validatePlaygroundSpec(JSON.parse(saved)));
       tell('');
@@ -175,6 +175,6 @@ export function playground(params) {
     el('header', { class: 'playground-intro' }, el('h1', null, 'What do you want to build?'),
       el('p', { id: 'playground-guidance' }, 'Describe the screen, who uses it, and what they need to do. For a new composition, name the Youlify atoms you want to use.'),
       settings, composer, feedback, el('div', { class: 'native-row' },
-        button('Writing style', { href: writingStyleHref, tone: 'link', size: 'sm' }), resume)),
+        button('Writing Style', { href: writingStyleHref, tone: 'link', size: 'sm' }), resume)),
     stage);
 }

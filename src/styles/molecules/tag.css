@@ -55,6 +55,7 @@
   color: var(--youlify-color-gray-700);
   background: var(--youlify-color-gray-100);
 }
+.youlify-tag--muted-gray { color: var(--youlify-color-gray-500); background: var(--youlify-color-gray-100); }
 
 .youlify-tag.is-small { height: 24px; gap: var(--youlify-spacing-8); font: var(--youlify-type-label-small-medium); border-radius: 999px; }
 .youlify-tag--lime { color: var(--youlify-color-lime-dark); background: var(--youlify-color-lime-light-2); }
@@ -69,6 +70,6 @@
   display: inline-flex; align-items: center; gap: var(--youlify-spacing-4);
   height: 24px; padding: 0 var(--youlify-spacing-8); border: 0; border-radius: var(--youlify-corner-2);
   color: var(--youlify-color-gray-900); background: var(--youlify-color-gray-100);
-  font: var(--youlify-type-label-extra-small-medium);
+  font: var(--youlify-type-label-medium-medium);
 }
-.youlify-input-tag:disabled { color: var(--youlify-color-gray-600); }
+.youlify-input-tag[data-disabled] { color: var(--youlify-color-gray-600); }

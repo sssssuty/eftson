@@ -63,7 +63,7 @@
 .youlify-data-cell-label { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .youlify-data-table.can-wrap :is(.youlify-data-cell-label, .youlify-data-cell-content) { white-space: normal; overflow-wrap: anywhere; }
 .youlify-data-cell-sort { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit; }
-.youlify-data-cell-sort .youlify-icon { color: var(--youlify-color-gray-500); }
+.youlify-data-cell-sort > .youlify-icon { flex: none; margin-inline-start: auto; color: var(--youlify-color-gray-500); }
 .youlify-data-table :is([aria-sort='ascending'], [aria-sort='descending']) .youlify-data-cell-sort .youlify-icon { color: var(--youlify-color-gray-900); }
 .youlify-data-table td.is-progress .youlify-data-cell-content { gap: var(--youlify-spacing-24); }
 .youlify-data-table > tbody > tr.youlify-data-table-detail > td { padding: 0; height: auto; border: 0; }

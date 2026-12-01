@@ -36,9 +36,9 @@ export function chip(label, {
   (tagChip || colorOnly) && el('span', { class: 'youlify-chip-indicator', 'aria-hidden': true }, icon('check')));
 }
 
-export function tag(label, tone = 'blue', { size = 'default', glyph = 'Diamond' } = {}) {
-  return el('span', { class: 'youlify-tag youlify-tag--' + tone + ' is-' + size },
-    icon(glyph, { size: size === 'small' ? 12 : 16 }), label);
+export function categoryTag(label, tone = 'blue', { size = 'default', glyph = 'Diamond', href } = {}) {
+  return el(href ? 'a' : 'span', { href, class: 'youlify-tag youlify-tag--' + tone + ' is-' + size },
+    glyph && icon(glyph, { size: size === 'small' ? 12 : 16 }), label);
 }
 
 export function inputTag(label, { onRemove, disabled } = {}) {
@@ -47,6 +47,7 @@ export function inputTag(label, { onRemove, disabled } = {}) {
     class: 'youlify-input-tag',
     type: onRemove ? 'button' : null,
     disabled: onRemove ? disabled : null,
+    'data-disabled': disabled || null,
     'aria-label': onRemove ? 'Remove ' + label : null,
     onClick: onRemove,
   }, label, trailing);
@@ -71,10 +72,10 @@ export function alertBox(title, detail, tone = 'info') {
       : [el('strong', null, title), detail && el('p', null, detail)]));
 }
 
-export function status(label, tone = 'neutral') {
+export function status(label, tone = 'neutral', { withIcon = true } = {}) {
   const variant = Object.hasOwn(statusAliases, tone) ? statusAliases[tone] : tone;
   const glyph = Object.hasOwn(statusGlyphs, variant) ? statusGlyphs[variant] : statusGlyphs.text;
   return el('span', { class: 'native-status is-' + variant },
-    el('span', { class: 'youlify-status-icon' }, icon(glyph)),
+    withIcon && el('span', { class: 'youlify-status-icon' }, icon(glyph)),
     label);
 }

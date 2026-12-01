@@ -7,8 +7,8 @@ import { referenceComponents } from './reference-components.js';
  * Data Grid omitted per product direction.
  */
 export const dropdownItemModes = [
-  { id: 'single-select', name: 'Single Select' },
-  { id: 'multi-select', name: 'Multi-Select' },
+  { id: 'single-select', name: 'Single Select', pageTitle: 'Single Select Dropdown Menu Item' },
+  { id: 'multi-select', name: 'Multi-Select', pageTitle: 'Multi-select Dropdown Menu Item' },
 ];
 
 export const buttonModes = [
@@ -60,10 +60,11 @@ export const componentNavSections = [
       { kind: 'item', name: 'Quick Info Header' },
       { kind: 'item', name: 'Response' },
       { kind: 'item', name: 'Status' },
-      { kind: 'item', name: 'Tab Menu Item' },
-      { kind: 'item', name: 'Tag' },
+      { kind: 'group', name: 'Tab Item', children: ['Underline Tabs Item', 'Button Tab Item'] },
+      { kind: 'group', name: 'Table Cell', children: ['Table Header Cell', 'Table Content Cell'] },
+      { kind: 'group', name: 'Tag', children: ['Input Tag', 'Category Tag'] },
       { kind: 'item', name: 'Steps' },
-      { kind: 'item', name: 'Radio Selection Element' },
+      { kind: 'item', name: 'Radio Selection Item' },
       { kind: 'item', name: 'Shadow' },
     ],
   },
@@ -78,8 +79,6 @@ export const componentNavSections = [
       { kind: 'item', name: 'Filter Item' },
       { kind: 'item', name: 'Slider' },
       { kind: 'item', name: 'System Notification Popup' },
-      { kind: 'item', name: 'Tabs' },
-      { kind: 'item', name: 'Data Table Cell' },
       { kind: 'item', name: 'Warning Banner' },
       { kind: 'item', name: 'Text Paragraph' },
       { kind: 'item', name: 'Footer' },
@@ -106,8 +105,11 @@ export const componentNavSections = [
       { kind: 'item', name: 'Pagination' },
       { kind: 'item', name: 'Popup Window' },
       { kind: 'item', name: 'Quick Info' },
+      { kind: 'group', name: 'Tabs', children: ['Underline Tab', 'Button Tab'] },
       { kind: 'item', name: 'Data Table' },
-      { kind: 'item', name: 'Upload & Download' },
+      { kind: 'item', name: 'Secondary Table' },
+      { kind: 'item', name: 'Upload File Window' },
+      { kind: 'item', name: 'Upload File' },
       { kind: 'item', name: 'Progress' },
       { kind: 'item', name: 'Data Visualization Axis' },
       ...Object.keys(referenceComponents).sort().map((name) => ({ kind: 'item', name })),

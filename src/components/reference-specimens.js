@@ -3,11 +3,11 @@ import { claimDocumentExample, comparisonExample } from '../prototype/denial-wor
 import { analyticsChart, heatmap, metricCard, rankedBreakdown } from './ui/analytics.js';
 import { fileDropzone, productSidebar, resolutionSection } from './ui/workspace.js';
 
-function sidebar(condensed) {
+export function sidebar(condensed, withIcon = true) {
   const message = el('p', { role: 'status' }, 'Payment Analysis');
   const items = [['Payment Analysis', 'Claims'], ['Payer Mix', 'Chart - Pie Chart'], ['Provider Payment', 'People']];
   const navigation = productSidebar([{ title: 'Reporting', items: items.map(([label, glyph], index) => ({
-    label, glyph, current: index === 0,
+    label, glyph: withIcon ? glyph : null, current: index === 0,
     onClick: ({ currentTarget }) => {
       for (const item of navigation.querySelectorAll('[aria-current]')) item.removeAttribute('aria-current');
       currentTarget.setAttribute('aria-current', 'page');
@@ -39,13 +39,19 @@ function chosen(element) {
   element.querySelector('button')?.click();
   return element;
 }
-function dropzone(state) {
+export function dropzone(state, withIcon = true) {
   const upload = fileDropzone('Supporting document', {
-    required: true, disabled: state === 'Disabled',
+    required: true, disabled: state === 'Disabled', withIcon,
     file: state === 'Attached' ? new File(['Sample document'], 'sample-records.txt', { type: 'text/plain' }) : null,
   });
   if (state === 'Invalid') upload.validate();
   return upload.element;
+}
+
+export function metricCardSpecimen(withIcon = true) {
+  return metricCard('Denied claims submitted', '180', {
+    glyph: withIcon ? 'Denial' : null, detail: '$42,860.00 in denied charges',
+  });
 }
 function panel(variant = 'Review', open = true) {
   return resolutionSection('Resolution: ' + (variant === 'Pending' ? 'Pending' : 'Appeal letter'),
@@ -54,7 +60,7 @@ function panel(variant = 'Review', open = true) {
 
 export const referenceSpecimens = {
   'Product Sidebar': () => sidebar(false),
-  'Metric Card': () => metricCard('Denied claims submitted', '180', { glyph: 'Denial', detail: '$42,860.00 in denied charges' }),
+  'Metric Card': () => metricCardSpecimen(),
   'Analytics Chart': () => chart(),
   Heatmap: matrix,
   'Ranked Breakdown': () => rankedBreakdown('Denial reason breakdown', [

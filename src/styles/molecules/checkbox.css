@@ -4,7 +4,7 @@
   color: var(--youlify-color-gray-0); background: var(--youlify-color-gray-0);
   border: 1px solid var(--youlify-color-gray-200); border-radius: var(--youlify-corner-4);
 }
-.youlify-checkbox:checked, .youlify-checkbox:indeterminate, .youlify-radio:checked {
+.youlify-checkbox:checked, .youlify-checkbox:indeterminate {
   border-color: var(--youlify-color-primary-default); background: var(--youlify-color-primary-default);
 }
 .youlify-checkbox:is(:checked, :indeterminate):is(:hover, [data-preview-state='hover']):not(:disabled) { box-shadow: 0 0 0 1px var(--youlify-color-blue-300); }
@@ -25,10 +25,11 @@
   box-sizing: border-box; width: 20px; height: 20px;
   border: 1px solid var(--youlify-radio-indicator-color); content: '';
 }
-.youlify-radio:checked { background: transparent; --youlify-radio-indicator-color: var(--youlify-color-primary-default); }
+.youlify-radio:checked { --youlify-radio-indicator-color: var(--youlify-color-primary-default); }
+.youlify-radio:checked::after { background: var(--youlify-radio-indicator-color); }
 .youlify-radio:checked::before {
-  width: var(--youlify-spacing-12); height: var(--youlify-spacing-12);
-  background: var(--youlify-radio-indicator-color); content: '';
+  width: 6px; height: 6px; z-index: 1;
+  background: var(--youlify-color-gray-0); content: '';
 }
 .youlify-radio:disabled { --youlify-radio-indicator-color: var(--youlify-color-gray-500); }
 .youlify-radio-label {

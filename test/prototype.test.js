@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { inventory } from '../src/data/inventory.js';
 import { chipFamilyDetails, componentDetails, iconOnlyButtonDetails, inputElementDetails } from '../src/data/component-details.js';
+import { compositionTags, directDependencies } from '../src/data/component-composition.js';
+import { searchComponentSidebar } from '../src/data/component-search.js';
+import { componentNavSections } from '../src/data/componentNav.js';
 import { agentWritingGuide, marketingWritingExamples, uxWritingExamples, workflowCopy } from '../src/data/writing-style.js';
 import { reviewPrototypeCopy } from '../src/prototype/copy-review.js';
 import { patterns } from '../src/data/patterns.js';
@@ -34,6 +37,42 @@ test('variant measurement details are individual property and value rows', () =>
   }
 });
 
+test('composition covers every component and only links to catalog entries', () => {
+  const catalog = componentNavSections.flatMap(({ title, items }) => items.flatMap(({ name, variants, children }) =>
+    (children || [name, ...(variants || []).map((variant) => variant.name)]).map((name) => ({ name, group: title }))));
+  const names = new Set(catalog.map(({ name }) => name));
+  for (const entry of catalog) {
+    const isFamily = componentNavSections.some(({ items }) => items.some(({ name, variants }) => name === entry.name && variants));
+    if (entry.group === 'Foundations' || isFamily) continue;
+    const dependencies = directDependencies(entry);
+    assert.ok(dependencies, entry.name);
+    for (const { name } of dependencies) assert.ok(names.has(name), entry.name + ' → ' + name);
+  }
+  const { atoms, foundations } = compositionTags('Page Header');
+  assert.ok(atoms.some(({ name, page, mode }) => name === 'Text Button' && page === 'Button' && mode === 'text-button'));
+  assert.ok(atoms.some(({ name }) => name === 'Breadcrumbs Item'));
+  assert.ok(foundations.some(({ name }) => name === 'Typography'));
+  assert.ok(!compositionTags('Input Elements', 'tag-selection').atoms.some(({ name }) => name === 'Status'));
+});
+
+test('sidebar supports exact identity and nested composition queries', () => {
+  const items = (query, operator) => searchComponentSidebar(query, operator).flatMap(({ items }) => items);
+  const exact = items('Is Text Button');
+  assert.deepEqual(exact.map(({ name, variants }) => [name, variants.map(({ name }) => name)]), [['Button', ['Text Button']]]);
+  const contains = items('  Contains  Text Button  ').map(({ name }) => name);
+  assert.ok(contains.includes('Page Header'));
+  assert.ok(contains.includes('Data Table'));
+  assert.ok(!contains.includes('Upload File'));
+  assert.ok(!contains.includes('Button'));
+  const checkbox = items('Checkbox', 'contains').find(({ name }) => name === 'Dropdown Menu Item');
+  assert.deepEqual(checkbox.variants.map(({ name }) => name), ['Multi-Select']);
+  assert.ok(items('Contains Shadow').some(({ name }) => name === 'Dropdown Menu'));
+  assert.ok(items('header').some(({ name }) => name === 'Page Header'));
+  assert.deepEqual(items('Is Button Tab Item').map(({ name, children }) => [name, children]), [['Tab Item', ['Button Tab Item']]]);
+  assert.deepEqual(items('Is Tabs').map(({ name, children }) => [name, children]), [['Tabs', ['Underline Tab', 'Button Tab']]]);
+  assert.deepEqual(items('Contains Button Tab Item').find(({ name }) => name === 'Tabs').children, ['Button Tab']);
+});
+
 test('templates, patterns, and component routes resolve after the migration', () => {
   for (const { id } of templates) assert.equal(validatePlaygroundSpec(makeSpec(id)).template, id);
   for (const { id } of patterns) {
@@ -45,6 +84,7 @@ test('templates, patterns, and component routes resolve after the migration', ()
   assert.equal(parseRoute('#/components/button?mode=text-button').mode.name, 'Text Button');
   assert.equal(parseRoute('#/components/button?mode=icon-only-button').mode.name, 'Icon Only Button');
   assert.equal(parseRoute('#/components/input-elements').mode.name, 'Selection');
+  assert.equal(parseRoute('#/components/upload-download').title, 'Upload File Window');
   for (const [id, name] of [['tag-selection', 'Tag Selection'], ['short-text-input', 'Short Text Input'], ['text-area', 'Text Area']]) {
     assert.equal(parseRoute('#/components/input-elements?mode=' + id).mode.name, name);
   }
