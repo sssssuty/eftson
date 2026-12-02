@@ -1,4 +1,13 @@
+import { graphDefinitions } from './graphs.js';
+
 export const referenceComponents = {
+  ...Object.fromEntries(Object.entries(graphDefinitions).map(([name, { description, usage }]) => [name, {
+    description,
+    detail: ['.youlify-analytics-chart', usage, {
+      Default: 'Each category and its values are available from the chart controls.',
+      Selected: 'The active category is highlighted and the exact values appear below the chart.',
+    }],
+  }])),
   'Product Sidebar': {
     description: 'Grouped product navigation with expanded and condensed layouts.',
     detail: ['.youlify-product-sidebar', 'Use grouped navigation to move between related product screens. Icons are optional in the expanded layout and required for the condensed rail.',

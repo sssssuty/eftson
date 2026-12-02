@@ -90,15 +90,25 @@
 .youlify-pagination-actions { gap: var(--youlify-spacing-16); }
 .youlify-pagination-pages [aria-current='page'] { color: var(--youlify-color-primary-default); font: var(--youlify-type-label-medium-semibold); }
 
-.native-dialog.youlify-popup-window {
+.youlify-popup-window {
   width: min(600px, calc(100% - 32px)); padding: var(--youlify-spacing-32);
   background: var(--youlify-color-gray-0); border: 0; border-radius: var(--youlify-corner-4);
   box-shadow: var(--youlify-shadow-small); color: var(--youlify-color-gray-900);
 }
-.native-dialog.youlify-popup-window[open] { display: grid; gap: var(--youlify-spacing-32); }
+.youlify-popup-window:is([open], .is-inline) { display: grid; gap: var(--youlify-spacing-32); }
+.youlify-popup-window.is-inline { width: min(600px, 100%); }
 .native-dialog.youlify-popup-window.is-side { position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: 100dvh; width: min(448px, 100%); align-content: start; }
-.native-dialog.youlify-popup-window > header { display: grid; gap: var(--youlify-spacing-12); padding: 0; border: 0; }
+.youlify-popup-window > header { display: grid; gap: var(--youlify-spacing-12); padding: 0; border: 0; }
+.youlify-popup-window > header .youlify-alert-icon { margin-block-end: var(--youlify-spacing-4); }
 .youlify-popup-window h2 { font: var(--youlify-type-label-large-semibold); }
 .youlify-popup-window p { font: var(--youlify-type-label-medium-medium); }
+.youlify-popup-window.is-loading > header p { color: var(--youlify-color-gray-500); }
 .youlify-popup-fields { display: grid; gap: var(--youlify-spacing-12); }
-.youlify-popup-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--youlify-spacing-24); }
+.youlify-popup-fields.is-input-popup { gap: var(--youlify-spacing-32); }
+.youlify-popup-fields input { width: 100%; min-width: 0; }
+.youlify-popup-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--youlify-spacing-16); }
+.youlify-popup-actions .youlify-btn { max-width: 100%; white-space: normal; }
+.youlify-popup-price-grid { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: var(--youlify-spacing-12) var(--youlify-spacing-32); }
+.youlify-popup-price-total { font: var(--youlify-type-label-large-semibold); }
+.popup-preview-control, .popup-specimens { display: grid; justify-items: start; gap: var(--youlify-spacing-16); min-width: 0; }
+.popup-specimens > div { display: grid; gap: var(--youlify-spacing-12); width: 100%; }

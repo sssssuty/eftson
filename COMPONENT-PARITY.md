@@ -1,6 +1,6 @@
 # Youlify Build 组件对照记录
 
-对照源为本地 `Youlify Design System New_202611.fig` 中的组件、变量和引用的文字样式，以及后续提供的 SVG。表中的尺寸用 CSS px 表示。当前目录含 77 项，包括 5 项 Foundations、26 项 Atoms、17 项 Molecules 和 29 项 Components。[源节点记录](src/data/figma-sources.js)
+对照源为本地 `Youlify Design System New_202611.fig` 中的组件、变量和引用的文字样式，以及后续提供的 SVG。表中的尺寸用 CSS px 表示。当前目录含 86 项，包括 5 项 Foundations、26 项 Atoms、17 项 Molecules、25 项 Components 和 13 项 Graphs。按预览覆盖划分为 5 项 Token Reference、52 项 Interactive Example 和 29 项 Static Specimen。[源节点记录](src/data/figma-sources.js)
 
 Data Table Cell 的参考组件集是 [69:2099](https://www.figma.com/design/jZ0HJLMQ4sgrRr6wobo9Na/Youlify-Design-System-New?node-id=69-2099)，组合后的主表与二级表见 [3230:5782](https://www.figma.com/design/jZ0HJLMQ4sgrRr6wobo9Na/Youlify-Design-System-New?node-id=3230-5782)。两个详情页的 38 个示例使用原组件宽度。主表的复选框列宽 44px，独立表头复选框示例宽 86px，复选框保留可访问名称。
 
@@ -22,7 +22,7 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 
 | 条目 | 当前实现和核对范围 | 待核对 |
 | --- | --- | --- |
-| Alert Icon | 11 个变体共用 32×32 容器，内含 16px 原始图标或数字，背景按对应状态设置。 | 加载态动效和各业务场景中的引用。 |
+| Alert Icon | 11 个变体共用 32×32 容器，内含 16px 原始图标或数字。Loading 的沙漏每秒转动 180°，随后停留一秒。Loading Popup 和 Playground 复用同一个 Atom。 | 各业务场景中的引用。 |
 | Profile Image | 使用文件中的 24×24 图像，圆角 3px。 | 插画头像和无图像时的变体。 |
 | Breadcrumbs Item | 有默认和当前项样式，使用现有 14/20 Elza。 | 选中、悬停、长标签截断。 |
 | Button | 大、中、小高 48、40、28px。Medium 使用 2px 圆角。共用 Primary、Secondary、Outline、Text 和 Icon Only 的主要状态。 | 所有图标槽位、组合按钮和其余业务变体。 |
@@ -37,6 +37,8 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Status | 12 个变体使用原始图标、24×24 图标槽、Elza 14/20 与 8px 间距。理赔状态复用同组件。 | 各业务状态名称、图形与颜色的对应关系。 |
 | Underline Tabs Item | 36px 高，Label Medium Semibold。图标可选，示例使用 16px 图标。With Icon 与 No Icon 均展示默认和选中，选中时显示 2px 下划线。 | — |
 | Button Tab Item | 48 × 32px 图标按钮，包含默认、选中、禁用、选中且禁用四个状态。 | — |
+| Table Header Cell | 16 个表头变体，包括排序、两种比较色和复选框。表头高 52px，分隔线 1×20px。 | 内容极长、缩窄和高对比模式的视觉细节。 |
+| Table Content Cell | 22 个内容变体，包括展开底色、未读左条 4px，以及输入、按钮、状态、标签、进度和开关。内容高 60px，横向内边距通常为 12px。 | 内容极长、缩窄和高对比模式的视觉细节。 |
 | Category Tag | 按 SVG 展示标准 40px 和小号 24px 的配色，保留 SVG 中深灰小号的 32px 变体。Composition 使用小号 Category Tag。 | — |
 | Input Tag | 24px 高、2px 圆角、Label Medium Medium。展示默认、悬停、按下和禁用，以及有无 Clear 图标。 | — |
 | Steps | 有顺序与当前步骤语义。 | 编号容器、连线、状态和纵向布局。 |
@@ -55,10 +57,6 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Input | Regular 高 40px、4px 圆角、Elza 14/20、Gray-100 边框，焦点为深蓝边框加 3px 浅蓝环。 | Segmented、Multi Tag、Message Box 等组合变体。 |
 | Filter Item | 共用 40px Single Field。图标 16px、间距 8px、内边距 12px。菜单打开为 Blue-200，已填值为 Blue-100 并带 Clear。 | 200px 双字段和错误样例。 |
 | Slider | 原生范围控件和数值反馈。 | 轨道、游标、高度、范围和焦点样式。 |
-| Underline Tab | 标签项之间间隔 24px。支持点击和键盘切换内容面板。 | — |
-| Button Tab | 双项示例为 108 × 40px，内边距和项间距均为 4px，仅用于同一数据的两种可视化。整组禁用时保留当前选中样式。 | — |
-| Table Header Cell | 16 个表头变体，包括排序、两种比较色和复选框。表头高 52px，分隔线 1×20px。 | 内容极长、缩窄和高对比模式的视觉细节。 |
-| Table Content Cell | 22 个内容变体，包括展开底色、未读左条 4px，以及输入、按钮、状态、标签、进度和开关。内容高 60px，横向内边距通常为 12px。 | 内容极长、缩窄和高对比模式的视觉细节。 |
 | Warning Banner | 独立布局，最小高度 52px、16px 内边距与图标间距、32px 内容与操作间距。 | 其他类型、动作组合和多行换行。 |
 | Text Paragraph | 正文样例复用 Label Medium Medium（14/20）。 | 长文案的换行与段间距。 |
 | Footer | 产品样例使用 40px 边距、12/16 联系文案和 10/12 版权文字。 | 窄宽度下的产品排版。 |
@@ -85,11 +83,26 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Pagination | 40px 排布，每页选择器 70px、页码输入 60px，支持页数、跳页和前后翻页。 | 完整页码范围与边界反馈。 |
 | Popup Window | Warning 样式宽 600px、圆角 4px、内边距与区块间距 32px，和批量理赔操作共用。 | 其余弹窗的变体、业务字段和内容自适应。 |
 | Quick Info | 当前用可展开文本示例。 | Figma Claims 和 ServiceClaimNotes 的浮层、字段组和焦点。 |
+| Underline Tab | 标签项之间间隔 24px。支持点击和键盘切换内容面板。 | — |
+| Button Tab | 双项示例为 108 × 40px，内边距和项间距均为 4px，仅用于同一数据的两种可视化。整组禁用时保留当前选中样式。 | — |
 | Data Table | 理赔队列复用 Table Header Cell 和 Table Content Cell。表头 52px、内容行 60px、复选框列 44px。支持排序、筛选、行选择、批量操作和逐行展开服务明细。 | — |
 | Secondary Table | 展开行内的明细表，复用表头与内容单元格。 | Figma 11 列二级表的完整内容、动作与窄屏视觉。 |
 | Upload File Window | 支持选择或拖放本地文件，校验格式和大小，并在通过校验后启用 Attach File。 | 实际上传服务及业务接入。 |
 | Upload File | 展示 Attached、Uploading、Complete、Failed 和 Disabled，支持样本文件下载及移除。 | 状态与实际上传服务的联动。 |
 | Progress | 有完成比例样例。 | Figma Progress Bar 和 Popup Window 的组合及异常状态。 |
+
+## Graphs
+
+图表示例使用合成数据。Procedure Price 提供带 CMS 基准线的柱状图参考，Provider Payment 提供横向条形图参考，Payer Mix 提供饼图参考。Command Center 的 Claim Review 和 Denial Management 提供堆叠柱、分组柱、折线叠加和半圆图参考。Denial Analysis 提供热力图参考。折线图和点图各有独立的示例页。
+
+| 条目 | 当前实现和核对范围 | 待核对 |
+| --- | --- | --- |
 | Data Visualization Axis | 当前图表按样本值绘制。 | Figma 的刻度、线宽、网格、单位和范围设定。 |
+
+## 响应式验收
+
+本地 Figma 提取记录显示，Spacing-24 在 XL-LG、MD-SM 和 XS 下都是 24px。Spacing-48 对应 48px、32px 和 24px。网站详情页的区块间距固定使用 Spacing-48（48px），符合详情页目前的统一间距要求。
+
+网站目录在 1070px 及以下使用双列，在 550px 及以下使用单列。侧栏和桌面导航在 780px 及以下收起。下一轮在这些断点两侧检查布局，并核对组件的禁用、悬停和按下状态。
 
 Figma 中另有 Logos、Grids、Overlay、Data Grid 和 Data Grid Cell 页面，留作后续对照。

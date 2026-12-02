@@ -1,5 +1,5 @@
 import { allComponents, componentSlugs, slugRedirects } from '../data/components.js';
-import { buttonModes, chipModes, dropdownItemModes, inputElementModes } from '../data/componentNav.js';
+import { buttonModes, chipModes, dropdownItemModes, inputElementModes, popupModes } from '../data/componentNav.js';
 import { docs, legacyDocRoutes } from '../data/design.js';
 import { patterns } from '../data/patterns.js';
 
@@ -7,6 +7,7 @@ const componentModes = new Map([
   ['Chip', chipModes],
   ['Button', buttonModes],
   ['Input Elements', inputElementModes],
+  ['Popup Window', popupModes],
 ]);
 
 export function slugify(name) {
@@ -21,7 +22,7 @@ export function parseRoute(hash = window.location.hash) {
   const [rawPath, query = ''] = hash.slice(1).split('?');
   const path = (rawPath || '/').replace(/\/$/, '') || '/';
   const params = new URLSearchParams(query);
-  if (path === '/') return { section: 'home', title: 'Youlify Build', params };
+  if (path === '/') return { section: 'home', title: 'Youlify Prototype', params };
   if (path === '/patterns') return { section: 'patterns', title: 'Patterns', params };
   if (path.startsWith('/patterns/')) {
     const pattern = patterns.find(({ id }) => id === path.split('/').at(-1));
@@ -45,7 +46,7 @@ export function parseRoute(hash = window.location.hash) {
     }
     const modes = componentModes.get(title);
     if (modes) {
-      const mode = modes.find(({ id }) => id === params.get('mode')) || modes[0];
+      const mode = modes.find(({ id }) => id === (params.get('mode') || (title === 'Popup Window' && 'warning'))) || modes[0];
       return { section: 'components', type: 'component', title, params, mode };
     }
     if (title) return { section: 'components', type: 'component', title, params };

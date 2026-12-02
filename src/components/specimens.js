@@ -7,7 +7,7 @@ import { pageHeaderExamples } from './page-header-specimens.js';
 import { dataTable } from './ui/data-table.js';
 import { tableCellSpecimens, secondaryTableSpecimen } from './table-specimens.js';
 import { progressIndicator, progressMeter } from './ui/progress.js';
-import { popupWindow, showDialog } from './ui/dialog.js';
+import { popupExample } from './popup-specimens.js';
 import { checkboxLabel, radioLabel, toggle } from './ui/selection.js';
 import { tabGroupSpecimen, tabItemSpecimen } from './tab-specimens.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
@@ -437,13 +437,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Form List': return formListExample(primary);
     case 'Message': return stack(el('p', { class: 'message-bubble' }, 'Show claims awaiting review.'), el('p', { class: 'message-bubble reply' }, '4 sample claims are awaiting review.'));
     case 'Pagination': return pagination({ total: 72 });
-    case 'Popup Window': return button('Open review dialog', { onClick: () => {
-      const modal = popupWindow('Review claim', 'Confirm the payment and payer before continuing.', null, [
-        button('Cancel', { onClick: () => modal.close() }),
-        button('Confirm', { tone: 'solid', onClick: () => modal.close() }),
-      ]);
-      showDialog(modal);
-    } });
+    case 'Popup Window': return popupExample(mode?.id, { primary });
     case 'Quick Info': return detailsExample('What is expected payment?');
     case 'Upload File': return fileUploadExample();
     case 'Upload File Window': return uploadWindowExample();
@@ -457,6 +451,7 @@ export function specimen(record, { primary = false, mode } = {}) {
 }
 
 export function hasVariantExamples(name, mode) {
+  if (name === 'Popup Window') return mode?.id === 'input';
   if (name === 'Input Elements') return !mode || mode.id === 'selection';
   if (name === 'Input Tag') return false;
   return Object.hasOwn(primaryExamples, name) || ['Form List', 'Dropdown Menu Item', 'Chip'].includes(name);

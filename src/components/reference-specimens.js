@@ -2,6 +2,8 @@ import { button, el } from '../lib/dom.js';
 import { claimDocumentExample, comparisonExample } from '../prototype/denial-workflow.js';
 import { analyticsChart, heatmap, metricCard, rankedBreakdown } from './ui/analytics.js';
 import { fileDropzone, productSidebar, resolutionSection } from './ui/workspace.js';
+import { graphDefinitions } from '../data/graphs.js';
+import { graphSpecimen } from './graph-specimens.js';
 
 export function sidebar(condensed, withIcon = true) {
   const message = el('p', { role: 'status' }, 'Payment Analysis');
@@ -59,6 +61,7 @@ function panel(variant = 'Review', open = true) {
 }
 
 export const referenceSpecimens = {
+  ...Object.fromEntries(Object.keys(graphDefinitions).map((name) => [name, () => graphSpecimen(name)])),
   'Product Sidebar': () => sidebar(false),
   'Metric Card': () => metricCardSpecimen(),
   'Analytics Chart': () => chart(),
@@ -77,6 +80,7 @@ export const referenceSizes = {
   'Resolution Section': panel,
 };
 export const referenceStates = {
+  ...Object.fromEntries(Object.keys(graphDefinitions).map((name) => [name, (state) => graphSpecimen(name, state)])),
   'Product Sidebar': (state) => sidebar(state === 'Condensed'),
   'Analytics Chart': (state) => state === 'Selected' ? chosen(chart('Vertical')) : chart('Vertical'),
   Heatmap: (state) => state === 'Selected' ? chosen(matrix()) : matrix(),

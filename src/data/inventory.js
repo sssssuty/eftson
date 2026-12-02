@@ -1,8 +1,10 @@
 import { componentNavSections, flattenNavNames } from './componentNav.js';
 import { referenceComponents } from './reference-components.js';
 import { componentDescriptions } from './components.js';
+import { graphDefinitions } from './graphs.js';
 
 const interactive = new Set([
+  ...Object.keys(graphDefinitions),
   'Breadcrumbs Item', 'Button', 'Character Count', 'Checkbox', 'Dropdown Menu Item', 'Input Elements', 'Chips',
   'Navigation Tab', 'Radio Selection Item', 'Breadcrumbs', 'Chip', 'Input Tag',
   'Input', 'Message Box', 'Filter Item', 'Slider', 'Underline Tab', 'Button Tab', 'Table Header Cell', 'Table Content Cell', 'Warning Banner', 'Toggle',
@@ -16,7 +18,7 @@ const registered = {
   'Page Header': 'heading',
   'Data Table': 'queue',
   'Filter Bar & Dropdown Menu': 'queue',
-  'Popup Window': 'queue',
+  'Popup Window': 'popup',
   'System Notification Popup': 'note',
   'Warning Banner': 'note',
   'Conversational AI': 'chat',

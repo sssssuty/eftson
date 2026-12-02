@@ -248,7 +248,7 @@ export const componentDetails = {
   Message: ['.message-bubble', 'Use distinct message surfaces for the two speakers in a thread.', { Sent: 'Blue-tinted message bubble.', Received: 'Neutral reply bubble.' }, { Standard: null }],
   Navigation: ['[role="tab"]', 'Group destination choices under a recognizable product area.', { Default: 'Available destination.', Selected: 'The active view has a tinted fill.', Focus: 'Arrow keys move between visible views.' }],
   Pagination: ['.youlify-pagination', 'Use when a result set is divided into explicit pages.', { Default: 'Page size and page navigation are available.', Current: 'The active page uses primary-color semibold text.', Disabled: 'Previous or next is disabled at the boundary.' }, { Standard: [['Group minimum height', '40 px'], ['Size selector minimum width', '70 px'], ['Page entry width', '60 px']] }],
-  'Popup Window': ['.youlify-popup-window', 'Use for a focused decision or confirmation that needs explicit action.', { Closed: 'Dialog is outside the flow.', Open: 'Shows context, actions, and warning icon.', Dismissed: 'Cancel or Escape closes the dialog.' }],
+  'Popup Window': ['.youlify-popup-window', 'Use a popup to focus attention on progress, a decision, or required input.', { Closed: 'The trigger is available.', Open: 'The popup displays the task.' }],
   'Quick Info': ['.sample-disclosure', 'Reveal contextual help without leaving the current view.', { Collapsed: 'Only the summary is visible.', Expanded: 'Supporting text appears under the summary.' }],
   'Data Table': table,
   'Upload File Window': ['.youlify-upload-file-window', 'Use the window to choose or drop a file, review the selection, and attach it.', {

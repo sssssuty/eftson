@@ -4,6 +4,7 @@ import { formatDescription } from './copy-review.js';
 import { makePatternSpec } from './patterns.js';
 import { makeSpec, validatePlaygroundSpec, withComponentUsage } from './spec.js';
 import { atomsFromBrief } from './atom-composition.js';
+import { popupFromBrief } from './popup-brief.js';
 
 const workflows = [
   [/eligibility checklist|prerequisite checklist|checklist|资格清单|检查清单/i, 'eligibility-checklist'],
@@ -78,6 +79,14 @@ export function createPrototype(brief, usage = 'catalog') {
   const text = brief.trim();
   checkBrief(text, usage);
   const finish = (spec) => validatePlaygroundSpec(withComponentUsage(spec, usage));
+  const popup = popupFromBrief(text);
+  if (popup) return finish({
+    ...makeSpec(), template: 'popup-window',
+    nodes: [
+      { id: 'page-heading', type: 'heading', props: { title: 'Popup Preview' } },
+      { id: 'popup', type: 'popup', props: popup },
+    ],
+  });
   const atoms = atomsFromBrief(text);
   if (usage === 'atoms' && atoms.length) return finish(makeAtomComposition(text, atoms));
   if (usage === 'atoms' && customComposition.test(text)) {
@@ -95,7 +104,7 @@ export function createPrototype(brief, usage = 'catalog') {
   if (!workflow && !template) {
     const examples = usage === 'atoms'
       ? 'Name the atoms you need, such as a checkbox, text area, or button.'
-      : 'Describe a claims queue, analytics dashboard, eligibility checklist, or appeal workflow.';
+      : 'Describe a popup, claims queue, analytics dashboard, eligibility checklist, or appeal workflow.';
     throw new Error('This brief doesn’t match a supported screen yet. ' + examples);
   }
 

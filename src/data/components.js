@@ -1,4 +1,5 @@
 import { componentNav, flattenNavNames } from './componentNav.js';
+import { graphNames } from './graphs.js';
 
 export {
   componentNav,
@@ -84,9 +85,10 @@ export const componentGroups = [
       'Button Tab', 'Conversational AI', 'Date Picker', 'Page Header', 'Dropdown Menu', 'Log In',
       'Filter Bar & Dropdown Menu', 'Form List', 'Message', 'Navigation', 'Pagination',
       'Popup Window', 'Quick Info', 'Data Table', 'Secondary Table', 'Upload File Window', 'Upload File', 'Progress',
-      'Data Visualization Axis', 'Underline Tab',
+      'Underline Tab',
     ],
   },
+  { title: 'Graphs', items: graphNames },
 ];
 
 export const componentSlugs = {

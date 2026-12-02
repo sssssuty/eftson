@@ -14,26 +14,31 @@ export function metricCard(label, value, { glyph, detail } = {}) {
     detail && el('small', { class: 'youlify-type-label-small-medium' }, detail));
 }
 
-function lineOverlay(values, maximum) {
+function lineOverlay(values, maximum, tone) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'youlify-chart-line');
+  svg.setAttribute('class', 'youlify-chart-line-path');
   const line = document.createElementNS(ns, 'polyline');
   line.setAttribute('points', values.map((value, i) => ((i + .5) * 100 / values.length) + ',' + (100 - value * 100 / maximum)).join(' '));
   svg.append(line);
-  return svg;
+  return el('div', { class: 'youlify-chart-line', 'aria-hidden': true, style: { '--youlify-chart-color': tone } },
+    svg, values.map((value, index) => el('i', { class: 'youlify-chart-point', style: {
+      left: (index + .5) * 100 / values.length + '%', '--youlify-chart-value': value * 100 / maximum + '%',
+    } })));
 }
 
 export function analyticsChart(title, labels, series, {
-  variant = 'vertical', format = String, line, benchmark, onSelect,
+  variant = 'vertical', format = String, line, benchmark, onSelect, colors,
 } = {}) {
   const output = el('p', { class: 'youlify-chart-output', role: 'status' });
   const pie = variant === 'pie' || variant === 'semicircle';
   const stacked = variant === 'stacked';
   const horizontal = variant === 'horizontal';
+  const dot = variant === 'dot';
+  const connected = variant === 'line';
   const chart = card(title);
   chart.classList.add('youlify-analytics-chart');
   const choose = (label, text) => {
@@ -45,17 +50,18 @@ export function analyticsChart(title, labels, series, {
     const total = values.reduce((sum, value) => sum + value, 0);
     const arc = variant === 'semicircle' ? 180 : 360;
     let position = 0;
+    const segmentColor = (index) => tint(colors?.[index]) || color(index);
     const segments = values.map((value, i) => {
       const start = position;
       position += total ? value * arc / total : 0;
-      return color(i) + ' ' + start + 'deg ' + position + 'deg';
+      return segmentColor(i) + ' ' + start + 'deg ' + position + 'deg';
     });
     if (position < 360) segments.push('transparent ' + position + 'deg 360deg');
     const disc = el('div', { class: 'youlify-chart-disc is-' + variant, 'aria-hidden': true, style: {
       '--youlify-chart-gradient': 'conic-gradient(from ' + (arc === 180 ? '-90' : '0') + 'deg, ' + segments.join(',') + ')',
     } }, arc === 180 && el('div', { class: 'youlify-chart-disc-center' }, el('strong', null, format(total)), el('small', null, series[0].name)));
     const legend = el('ul', { class: 'youlify-chart-legend' }, labels.map((label, i) =>
-      el('li', null, button([el('i', { style: { '--youlify-chart-color': color(i) } }), label, el('span', null, format(values[i]))], {
+      el('li', null, button([el('i', { style: { '--youlify-chart-color': segmentColor(i) } }), label, el('span', null, format(values[i]))], {
         tone: 'text', size: 'sm', 'aria-pressed': false,
         onClick: ({ currentTarget }) => {
           for (const entry of legend.querySelectorAll('button')) entry.setAttribute('aria-pressed', String(entry === currentTarget));
@@ -75,11 +81,14 @@ export function analyticsChart(title, labels, series, {
   const markers = [1, .75, .5, .25, 0].map((step) => format(max * step));
   const columns = el('div', { class: 'youlify-chart-columns' }, labels.map((label, i) => {
     const text = series.map(({ name, values }) => name + ' ' + format(values[i])).concat(line ? line.name + ' ' + format(line.values[i]) : []).join(' · ');
-    return button(el('span', { class: 'youlify-chart-bar-group' }, series.map(({ values, tone }, j) =>
-      el('i', { style: {
+    const marks = !connected && series.map(({ values, tone }, j) => {
+      const mark = el('i', { class: dot ? 'youlify-chart-point' : null, style: {
         '--youlify-chart-value': values[i] * 100 / max + '%',
         '--youlify-chart-color': tint(tone) || color(j),
-      } }))), {
+      } });
+      return dot ? el('span', null, mark) : mark;
+    });
+    return button(el('span', { class: dot ? 'youlify-chart-dot-group' : 'youlify-chart-bar-group' }, marks), {
       tone: 'text', class: 'youlify-chart-mark', 'aria-label': label + ', ' + text, 'aria-pressed': false,
       onClick: ({ currentTarget }) => {
         for (const mark of columns.querySelectorAll('button')) mark.setAttribute('aria-pressed', String(mark === currentTarget));
@@ -88,13 +97,14 @@ export function analyticsChart(title, labels, series, {
     });
   }));
   const plot = el('div', { class: 'youlify-chart-plot is-' + variant }, columns,
-    line && lineOverlay(line.values, max),
+    connected && series.map(({ values, tone }, index) => lineOverlay(values, max, tint(tone) || color(index))),
+    line && lineOverlay(line.values, max, tint(line.tone || 'gray-900')),
     benchmark && el('div', { class: 'youlify-chart-benchmark', style: {
       '--youlify-chart-value': benchmark.value * 100 / max + '%',
     } }, benchmark.label));
   const axis = el('div', { class: 'youlify-chart-axis' }, (horizontal ? [...markers].reverse() : markers).map((value) => el('span', null, value)));
   const labelsAxis = el('div', { class: 'youlify-chart-labels' }, labels.map((label) => el('span', { title: label }, label)));
-  const items = series.concat(line ? [{ name: line.name, tone: 'gray-900' }] : []);
+  const items = series.concat(line ? [{ name: line.name, tone: line.tone || 'gray-900' }] : []);
   const legend = items.length > 1 && el('ul', { class: 'youlify-chart-series' }, items.map(({ name, tone }, i) =>
     el('li', null, el('i', { style: { '--youlify-chart-color': tint(tone) || color(i) } }), name)));
   chart.append(el('div', { class: 'youlify-chart-scroll' },

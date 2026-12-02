@@ -16,6 +16,29 @@ import { makePatternSpec } from '../src/prototype/patterns.js';
 import { resolveSharedReview } from '../src/prototype/share.js';
 import { makeSpec, validatePlaygroundSpec, validateSpec } from '../src/prototype/spec.js';
 
+test('Popup Window routes and Playground briefs resolve all three variants', () => {
+  const loading = createPrototype('Show a loading popup while checking payer eligibility.');
+  assert.deepEqual(loading.nodes[1].props, {
+    variant: 'loading', title: 'Loading…', description: 'Checking payer eligibility.',
+  });
+  const warning = createPrototype('Create a warning popup titled “Delete Invoice” with the message “This removes the sample invoice.” and a confirm button labeled “Delete Invoice”.');
+  assert.deepEqual(warning.nodes[1].props, {
+    variant: 'warning', title: 'Delete Invoice', description: 'This removes the sample invoice.', confirmLabel: 'Delete Invoice',
+  });
+  const { spec: input, newScreen } = applyPlaygroundBrief('Create an input popup that asks for the Claim ID and Date of Service.', warning);
+  assert.equal(newScreen, true);
+  assert.deepEqual(input.nodes[1].props.fields, [{ label: 'Claim ID', kind: 'text' }, { label: 'Date of Service', kind: 'date' }]);
+  assert.equal(createPrototype('创建一个输入弹窗，填写理赔编号和服务日期。', 'atoms').nodes[1].props.fields[1].kind, 'date');
+  assert.deepEqual(validatePlaygroundSpec(JSON.parse(JSON.stringify(input))), input);
+  for (const variant of ['loading', 'warning', 'input']) {
+    assert.equal(parseRoute(componentHref('Popup Window', variant)).mode.id, variant);
+  }
+  assert.equal(parseRoute(componentHref('Popup Window')).mode.id, 'warning');
+  assert.throws(() => validateSpec({ ...loading, nodes: [loading.nodes[0], {
+    ...loading.nodes[1], props: { ...loading.nodes[1].props, confirmLabel: 'Continue' },
+  }] }), /Loading popups cannot have action buttons/);
+});
+
 test('every catalog entry has a measurement target, usage, and states', () => {
   assert.deepEqual(Object.keys(componentDetails).sort(), inventory.map(({ name }) => name).sort());
   for (const [name, [selector, usage, states]] of Object.entries(componentDetails)) {

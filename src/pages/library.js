@@ -96,7 +96,9 @@ function measurementRows(name, target) {
     ['Background color', 'Gray-0'], ['Border', 'None'], ['Text color', 'Gray-900'],
     ['Maximum width', '600 px'], ['Height', 'Follows the content'], ['Padding', '32 px'],
     ['Section gap', '32 px'], ['Corner radius', '4 px'],
-    ['Title typography', 'Label Large Semibold'], ['Description typography', 'Label Medium Medium'],
+    ['Title Typography', 'Label Large Semibold'],
+    ...(target.querySelector('header p') ? [['Description Typography', 'Label Medium Medium']] : []),
+    ...(target.querySelector('.youlify-alert-icon') ? [['Alert Icon', '32 × 32 px']] : []),
   ];
   const css = getComputedStyle(target);
   const isIconOnlyButton = target.matches('.youlify-btn.is-icon-only');
@@ -315,7 +317,7 @@ export function componentPage(title, mode) {
       variant: 'detail', trail: [{ label: 'Components', href: '#/components/all' }, { label: record.group, current: false }],
     }),
     el('div', { class: 'reading-section' }, example),
-    el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, usage),
+    el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, title === 'Popup Window' ? mode?.description || usage : usage),
       dropdownItemMode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
       dropdownItemMode && el('p', null, 'Show only available options.'),
       practices && el('div', { class: 'practice-grid' },

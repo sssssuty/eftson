@@ -41,7 +41,7 @@ export function playground(params) {
   const brief = el('textarea', {
     class: 'youlify-input-textarea', id: 'playground-brief', rows: 3, required: true, maxLength: 600,
     'aria-label': 'Prototype Brief', 'aria-describedby': 'playground-guidance playground-feedback',
-    placeholder: 'Build an underpaid claims dashboard so billing managers can find payment shortfalls by payer.',
+    placeholder: 'Create an input popup that asks for the Claim ID and Date of Service.',
     onKeyDown: (event) => {
       if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing) {
         event.preventDefault();

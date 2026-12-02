@@ -26,5 +26,16 @@
 .youlify-alert-icon:is(.is-warning, .is-timeout) { --youlify-alert-icon-color: var(--youlify-color-yellow-dark); --youlify-alert-icon-background: var(--youlify-color-yellow-light-2); }
 .youlify-alert-icon:is(.is-error, .is-delete) { --youlify-alert-icon-color: var(--youlify-color-red-dark); --youlify-alert-icon-background: var(--youlify-color-red-light-2); }
 .youlify-alert-icon.is-loading { --youlify-alert-icon-color: var(--youlify-color-blue-400); --youlify-alert-icon-background: var(--youlify-color-blue-50); }
+.youlify-alert-icon.is-loading > [data-youlify-icon='Hourglass'] {
+  animation: youlify-hourglass-flip 4s linear infinite;
+}
+@keyframes youlify-hourglass-flip {
+  0% { transform: rotate(0deg); }
+  25%, 50% { transform: rotate(180deg); }
+  75%, 100% { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .youlify-alert-icon.is-loading > [data-youlify-icon='Hourglass'] { animation: none; }
+}
 .youlify-alert-icon.is-white { background: var(--youlify-color-gray-0); }
 .native-alert > button { margin-inline-start: auto; flex: 0 0 auto; }

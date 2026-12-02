@@ -2,6 +2,7 @@ import { workflowCopy } from '../data/writing-style.js';
 import { renderAtomSection } from './atom-composition.js';
 import { cell, dataTable, secondaryTable } from '../components/ui/data-table.js';
 import { popupWindow, showDialog } from '../components/ui/dialog.js';
+import { popupPreview } from '../components/ui/popup-preview.js';
 import { icon } from '../components/ui/icon.js';
 import { checkbox, checkboxLabel } from '../components/ui/selection.js';
 import { alertBox, status } from '../components/ui/feedback.js';
@@ -387,6 +388,7 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
           : workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description);
         break;
       case 'atom-section': piece = renderAtomSection(node, runtime); break;
+      case 'popup': piece = popupPreview(props); break;
       case 'metrics': piece = renderMetrics(props); break;
       case 'chart': piece = renderChart(props, runtime, hooks); break;
       case 'queue': piece = renderQueue(node, runtime, hooks); break;

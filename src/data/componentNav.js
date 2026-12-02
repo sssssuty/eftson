@@ -1,4 +1,5 @@
 import { referenceComponents } from './reference-components.js';
+import { graphNames } from './graphs.js';
 
 /**
  * Components sidebar: section titles are non-clickable labels.
@@ -27,6 +28,12 @@ export const chipModes = [
   { id: 'functional-chip', name: 'Functional Chip', description: 'Toggle a workflow option or filter.' },
   { id: 'tag-chips', name: 'Tag Chips', description: 'Select labeled categories with a color and a checkmark.' },
   { id: 'color-chips', name: 'Color Chips', description: 'Select a color from the Youlify palette.' },
+];
+
+export const popupModes = [
+  { id: 'loading', name: 'Loading Popup', description: 'Show progress while an operation is running.' },
+  { id: 'warning', name: 'Warning Popup', description: 'Ask users to confirm an action with important consequences.' },
+  { id: 'input', name: 'Input Popup', description: 'Collect the values needed for a focused task.' },
 ];
 
 export const componentNavSections = [
@@ -103,7 +110,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Message' },
       { kind: 'item', name: 'Navigation' },
       { kind: 'item', name: 'Pagination' },
-      { kind: 'item', name: 'Popup Window' },
+      { kind: 'item', name: 'Popup Window', variants: popupModes },
       { kind: 'item', name: 'Quick Info' },
       { kind: 'group', name: 'Tabs', children: ['Underline Tab', 'Button Tab'] },
       { kind: 'item', name: 'Data Table' },
@@ -111,9 +118,12 @@ export const componentNavSections = [
       { kind: 'item', name: 'Upload File Window' },
       { kind: 'item', name: 'Upload File' },
       { kind: 'item', name: 'Progress' },
-      { kind: 'item', name: 'Data Visualization Axis' },
-      ...Object.keys(referenceComponents).sort().map((name) => ({ kind: 'item', name })),
+      ...Object.keys(referenceComponents).filter((name) => !graphNames.includes(name)).sort().map((name) => ({ kind: 'item', name })),
     ],
+  },
+  {
+    title: 'Graphs',
+    items: graphNames.map((name) => ({ kind: 'item', name })),
   },
 ];
 

@@ -20,7 +20,7 @@ export function homePage() {
           button('Open Playground', { href: '#/playground', tone: 'solid', size: 'lg' }),
           button('Browse components', { href: '#/components/all', size: 'lg' }))),
       el('div', { class: 'hero-sample', inert: true, 'aria-hidden': true },
-        el('div', { class: 'hero-sample-bar' }, el('span', null, 'Youlify Build'), el('span', null, 'Sample preview')),
+        el('div', { class: 'hero-sample-bar' }, el('span', null, 'Youlify Prototype'), el('span', null, 'Sample preview')),
         renderPrototype(sample))),
     el('section', { class: 'home-resources', 'aria-label': 'Resources' },
       [

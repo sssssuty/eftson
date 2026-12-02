@@ -42,9 +42,9 @@ function openSearch() {
     ...patterns.map(({ name, group, id }) => ({ name, detail: group, href: '#/patterns/' + id })),
     ...nav.slice(2).map(([, name, href]) => ({ name, detail: 'Workspace', href })),
   ];
-  const query = input({ type: 'search', placeholder: 'Search Youlify Build', 'aria-label': 'Search Youlify Build', autofocus: true });
+  const query = input({ type: 'search', placeholder: 'Search Youlify Prototype', 'aria-label': 'Search Youlify Prototype', autofocus: true });
   const results = el('div', { class: 'search-results' });
-  const modal = dialog('Search Youlify Build', el('div', { class: 'dialog-body' }, query, results), 'search-dialog');
+  const modal = dialog('Search Youlify Prototype', el('div', { class: 'dialog-body' }, query, results), 'search-dialog');
   function update() {
     const matching = items.filter(({ name, detail }) => (name + ' ' + detail).toLowerCase().includes(query.value.trim().toLowerCase()));
     results.replaceChildren(...matching.slice(0, 12).map(({ name, detail, href }) =>
@@ -125,12 +125,12 @@ function content(route) {
     case 'components':
       if (route.type === 'component') return componentPage(route.title, route.mode);
       if (route.type === 'changelog') return el('article', { class: 'reading-page' },
-        pageHeading('Changelog', 'Youlify Build brings the component catalog, prototype templates, and workflow guidance into one workspace.'),
+        pageHeading('Changelog', 'Youlify Prototype brings the component catalog, prototype templates, and workflow guidance into one workspace.'),
         button('Browse components', { href: '#/components/all' }));
       return catalogPage();
     default: return el('article', { class: 'reading-page' },
       pageHeading('Page unavailable', 'Open the component catalog or return to the workspace.'),
-      button('Back to Youlify Build', { href: '#/' }));
+      button('Back to Youlify Prototype', { href: '#/' }));
   }
 }
 
@@ -138,7 +138,7 @@ function renderSharedReview() {
   document.querySelectorAll('dialog[open]').forEach((modal) => modal.close());
   const active = resolveSharedReview(sharedSpec, window.location.hash);
   const title = active.nodes[0].props.title;
-  document.title = title + ' · Youlify Build review';
+  document.title = title + ' · Youlify Prototype review';
   root.replaceChildren(
     el('header', { class: 'site-header' },
       el('div', { class: 'brand', 'aria-label': 'Youlify Prototype' }, el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Prototype')),
@@ -168,8 +168,8 @@ function renderRoute() {
       button([icon('search'), el('span', null, 'Search'), el('kbd', { 'aria-hidden': true }, '⌘ K')], {
         tone: 'text', class: 'site-search', 'aria-label': 'Search', onClick: openSearch,
       }), mobile));
-  document.title = route.section === 'home' ? 'Youlify Build'
-    : (route.mode?.pageTitle ?? (route.mode?.description ? route.mode.name : route.title)) + ' · Youlify Build';
+  document.title = route.section === 'home' ? 'Youlify Prototype'
+    : (route.mode?.pageTitle ?? (route.mode?.description ? route.mode.name : route.title)) + ' · Youlify Prototype';
   root.replaceChildren(el('a', { class: 'skip-link', href: '#main-content', onClick: (event) => {
     event.preventDefault();
     document.getElementById('main-content').focus();
@@ -178,7 +178,7 @@ function renderRoute() {
     sidebar && sideNavigation(route),
     el('main', { id: 'main-content', tabIndex: -1 }, content(route))),
   el('footer', { class: 'site-footer' },
-    el('a', { href: '#/' }, 'Youlify Build'),
+    el('a', { href: '#/' }, 'Youlify Prototype'),
     el('a', { href: '#/docs/writing-style' }, 'Writing Style')));
   const nextSidebar = root.querySelector('.side-nav');
   if (oldSidebar && nextSidebar) nextSidebar.scrollTop = sidebarScroll;

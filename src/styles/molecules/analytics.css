@@ -34,7 +34,12 @@
 .is-stacked .youlify-chart-bar-group { flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 0; }
 .is-stacked .youlify-chart-bar-group i { border-radius: 0; }
 .youlify-chart-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.youlify-chart-line polyline { fill: none; stroke: var(--youlify-color-gray-900); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.youlify-chart-line-path { display: block; width: 100%; height: 100%; }
+.youlify-chart-line polyline { fill: none; stroke: var(--youlify-chart-color); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.youlify-chart-dot-group { display: flex; justify-content: center; gap: var(--youlify-spacing-2); height: 100%; }
+.youlify-chart-dot-group > span { position: relative; width: 8px; }
+.youlify-chart-point { position: absolute; bottom: var(--youlify-chart-value); width: 8px; height: 8px; border-radius: 50%; background: var(--youlify-chart-color); transform: translate(-50%, 50%); }
+.youlify-chart-dot-group .youlify-chart-point { left: 50%; }
 .youlify-chart-benchmark {
   position: absolute; bottom: var(--youlify-chart-value); width: 100%; border-bottom: 1px dashed var(--youlify-color-gray-500);
   color: var(--youlify-color-gray-700); text-align: end; pointer-events: none; font: var(--youlify-type-label-extra-small-medium);

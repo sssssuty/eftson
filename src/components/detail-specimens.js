@@ -5,7 +5,7 @@ import { dropzone, metricCardSpecimen, referenceSizes, referenceStates, sidebar 
 import { cell, dataTable } from './ui/data-table.js';
 import { datePicker } from './ui/date-picker.js';
 import { actionDropdown, dropdownItem, dropdownItemList, select } from './ui/dropdown.js';
-import { popupWindow } from './ui/dialog.js';
+import { popupExample } from './popup-specimens.js';
 import { alertIcon, chip, inputTag, status, categoryTag } from './ui/feedback.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { icon } from './ui/icon.js';
@@ -253,13 +253,7 @@ const stateFactories = {
   'Log In': (state) => state === 'Submitted' ? el('p', null, 'Sample form validated.')
     : field('Sample email', paint(input({ type: 'email', value: state === 'Invalid' ? 'reviewer' : 'reviewer@example.invalid' }), state)),
   Pagination: (state) => pagination({ total: state === 'Disabled' ? 0 : 72, page: state === 'Current' ? 2 : 1 }),
-  'Popup Window': (state) => {
-    if (state !== 'Open') return button('Open review dialog');
-    const dialog = popupWindow('Review claim', 'Confirm the payment before continuing.', null,
-      [button('Cancel'), button('Confirm', { tone: 'solid' })]);
-    dialog.open = true;
-    return dialog;
-  },
+  'Popup Window': (state, mode) => popupExample(mode?.id, { state }),
   Slider: (state) => row(paint(input({ type: 'range', value: state === 'Dragging' ? 65 : 40 }), state),
     el('output', null, state === 'Dragging' ? '65%' : '40%')),
   'Date Picker': pickerState,

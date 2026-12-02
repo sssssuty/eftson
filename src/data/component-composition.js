@@ -1,4 +1,5 @@
 import { componentNavSections } from './componentNav.js';
+import { graphDefinitions } from './graphs.js';
 
 const text = ['Typography', 'Colors'];
 const spacedText = [...text, 'Spacing'];
@@ -9,6 +10,7 @@ const partOnly = (name) => ({ name, includeChildren: false });
 
 // List what the component itself uses. Descendant dependencies are resolved from the same catalog.
 const direct = {
+  ...Object.fromEntries(Object.keys(graphDefinitions).map((name) => [name, uses(surface, 'Card', 'Text Button')])),
   'Alert Icon': ['Colors', 'Icon', 'Typography'],
   'Breadcrumbs Item': text,
   'Text Button': iconSurface,
@@ -73,7 +75,9 @@ const direct = {
   Message: surface,
   Navigation: uses(spacedText, 'Navigation Tab'),
   Pagination: uses(iconSurface, 'Dropdown Menu', 'Short Text Input', 'Text Button', 'Icon Only Button'),
-  'Popup Window': uses([...surface, 'Shadow'], 'Alert Icon', 'Text Button'),
+  'Loading Popup': uses([...surface, 'Shadow'], 'Alert Icon'),
+  'Warning Popup': uses([...surface, 'Shadow'], 'Alert Icon', 'Text Button'),
+  'Input Popup': uses([...surface, 'Shadow'], 'Short Text Input', 'Text Button', 'Response'),
   'Quick Info': uses(iconSurface, 'Quick Info Header'),
   'Data Table': uses(surface, 'Table Header Cell', 'Table Content Cell', 'Filter Bar & Dropdown Menu', 'Pagination', 'Popup Window', 'Chip', 'Secondary Table'),
   'Secondary Table': uses(surface, 'Table Header Cell', partOnly('Table Content Cell'), 'Status'),

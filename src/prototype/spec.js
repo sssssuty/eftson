@@ -46,6 +46,21 @@ export const prototypeRegistry = {
     use: 'Name the page and its primary task. Use once, at the top.',
     props: { title: [text, 'Page title'], description: [longText, 'Optional supporting text', true] },
   },
+  popup: {
+    label: 'Popup window',
+    components: ['Popup Window'],
+    use: 'Show loading progress, confirm a decision, or collect input in a focused dialog.',
+    props: {
+      variant: [oneOf('loading', 'warning', 'input'), 'Loading, warning, or input'],
+      title: [text, 'Popup title'],
+      description: [longText, 'Supporting text', true],
+      fields: [(value) => Array.isArray(value) && value.length > 0 && value.length <= 8 && value.every((entry) =>
+        object(entry) && Object.keys(entry).length === 2 && text(entry.label) && ['text', 'number', 'date'].includes(entry.kind)),
+      'One to eight labeled text, number, or date fields', true],
+      confirmLabel: [text, 'Confirm button label', true],
+      cancelLabel: [text, 'Cancel button label', true],
+    },
+  },
   metrics: {
     label: 'Summary metrics',
     components: ['Card'],
@@ -213,7 +228,9 @@ export function validateSpec(raw) {
   const spec = raw.version === undefined && raw.template && raw.nodes === undefined ? convertLegacy(raw) : raw;
   checkKeys(spec, ['version', 'template', 'appearance', 'nodes', 'layout', 'componentUsage'], 'Prototype');
   if (spec.version !== 1) throw new Error('Use prototype version 1.');
-  if (spec.template !== 'atom-composition' && !templates.some(({ id }) => id === spec.template)) throw new Error('Choose a supported template.');
+  if (!['atom-composition', 'popup-window'].includes(spec.template) && !templates.some(({ id }) => id === spec.template)) {
+    throw new Error('Choose a supported template.');
+  }
   const usage = Object.hasOwn(spec, 'componentUsage') ? spec.componentUsage : 'catalog';
   if (!componentUsageOptions.some(({ value }) => value === usage)) throw new Error('Choose a supported component usage setting.');
   if (spec.template === 'atom-composition' && usage !== 'atoms') {
@@ -250,6 +267,11 @@ export function validateSpec(raw) {
       if (optional && !Object.hasOwn(node.props, name)) continue;
       if (!valid(node.props[name])) throw new Error(node.id + ' → ' + name + ': ' + description + '.');
     }
+    if (node.type === 'popup') {
+      const { variant, fields, confirmLabel, cancelLabel } = node.props;
+      if ((variant === 'input') !== Boolean(fields)) throw new Error('Use fields only on an input popup, and include at least one.');
+      if (variant === 'loading' && (confirmLabel || cancelLabel)) throw new Error('Loading popups cannot have action buttons.');
+    }
     if (node.type === 'denial-resolution' && node.props.claim) {
       const template = referenceTemplates.find(({ view }) => view === node.props.view);
       if (denialClaim(node.props.claim, template.id)?.id !== node.props.claim) {
@@ -264,6 +286,9 @@ export function validateSpec(raw) {
     throw new Error('Use one page header as the first component.');
   }
   if (spec.nodes.filter(({ type }) => type === 'queue').length > 1) throw new Error('Use up to one claims queue.');
+  if (spec.template === 'popup-window' && (spec.nodes.length !== 2 || spec.nodes[1].type !== 'popup')) {
+    throw new Error('Use one popup after the page header.');
+  }
   if (spec.nodes.filter(({ type }) => type === 'denial-resolution').length > 1) {
     throw new Error('Use one denial resolution workspace per prototype.');
   }

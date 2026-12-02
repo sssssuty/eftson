@@ -3,6 +3,8 @@ const fields = {
   description: 'Description',
   body: 'Message',
   placeholder: 'Placeholder',
+  confirmLabel: 'Confirm Button',
+  cancelLabel: 'Cancel Button',
 };
 
 function observations(text) {
@@ -28,6 +30,7 @@ export function reviewPrototypeCopy(spec) {
       typeof props[key] === 'string' ? [[label, props[key]]] : []);
     if (Array.isArray(props.items)) snippets.push(...props.items.map((item) => ['Checklist item', item]));
     if (Array.isArray(props.atoms)) snippets.push(...props.atoms.map(({ label }) => ['Atom label', label]));
+    if (Array.isArray(props.fields) && props.variant === 'input') snippets.push(...props.fields.map(({ label }) => ['Input Field', label]));
     return snippets.flatMap(([field, text]) => observations(text).map((guidance) => ({ field, text, guidance })));
   });
 }
