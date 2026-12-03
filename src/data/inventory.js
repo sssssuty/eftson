@@ -6,7 +6,7 @@ import { graphDefinitions } from './graphs.js';
 const interactive = new Set([
   ...Object.keys(graphDefinitions),
   'Breadcrumbs Item', 'Character Count', 'Checkbox', 'Dropdown Menu Item', 'Input Elements', 'Chips',
-  'Navigation Tab', 'Radio Selection Item', 'Breadcrumbs', 'Chip', 'Input Tag',
+  'Radio Selection Item', 'Breadcrumbs', 'Chip', 'Input Tag',
   'Input', 'Message Box', 'Filter Item', 'Slider', 'Underline Tab', 'Button Tab', 'Table Header Cell', 'Table Content Cell', 'Warning Banner', 'Toggle',
   'Tooltips', 'Radio Selection', 'Navigation Profile', 'Date Picker',
   'Dropdown Menu', 'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Navigation',

@@ -1,4 +1,6 @@
 import { buttonExample } from './button-specimens.js';
+import { navigationExample, navigationOptionExample } from './navigation-specimens.js';
+import { profileImage } from './ui/navigation.js';
 import { chipFamilyExample, chipFamilyState } from './chip-specimens.js';
 import { fileUploadExample, uploadWindowExample } from './file-upload-specimens.js';
 import { dropzone, metricCardSpecimen, referenceSizes, referenceStates, sidebar } from './reference-specimens.js';
@@ -222,8 +224,11 @@ const stateFactories = {
   'Button Tab Item': (state) => tabItemSpecimen('button', state),
   'Underline Tab': (state) => tabGroupSpecimen('underline', { selectedIndex: state === 'First selected' ? 0 : 2 }),
   'Button Tab': buttonTabState,
-  'Navigation Tab': (state) => row(paint(button('Claims', { tone: 'text', role: 'tab', 'aria-selected': state === 'Selected' }), state), button('Denials', { tone: 'text' })),
-  Navigation: (state) => row(paint(button('Claims', { tone: 'text', role: 'tab', 'aria-selected': state === 'Selected' }), state), button('Denials', { tone: 'text' })),
+  'Primary Navigation Option': (state) => navigationOptionExample('primary', state),
+  'Secondary Navigation Option': (state) => navigationOptionExample('secondary', state),
+  Navigation: (state) => navigationExample({
+    portal: state.startsWith('Internal Tool') ? 'internal' : 'rcm', collapsed: state.endsWith('Collapsed'),
+  }),
   'Input Tag': (state) => {
     const disabled = state === 'Disabled';
     return row(
@@ -244,7 +249,7 @@ const stateFactories = {
   'Form List Row & Section': (state) => formListSection('Claim details', formListRow(field('Payer',
     paint(input({ value: 'Aetna' }), state)))),
   'Form List': editableFormState,
-  'Navigation Profile': (state) => disclosures('Alex Rivera', row(el('span', { class: 'native-avatar' }), 'Billing review'), state),
+  'Navigation Profile': (state) => disclosures('Alex Rivera', row(profileImage(), 'Billing review'), state),
   'Quick Info': (state) => disclosures('What is expected payment?', 'The contracted amount for this service.', state),
   'Log In': (state) => state === 'Submitted' ? el('p', null, 'Sample form validated.')
     : field('Sample email', paint(input({ type: 'email', value: state === 'Invalid' ? 'reviewer' : 'reviewer@example.invalid' }), state)),

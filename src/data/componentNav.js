@@ -63,7 +63,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Chips' },
       { kind: 'item', name: 'Message Box' },
       { kind: 'item', name: 'Navigation Section Label' },
-      { kind: 'item', name: 'Navigation Tab' },
+      { kind: 'group', name: 'Navigation Option', children: ['Primary Navigation Option', 'Secondary Navigation Option'] },
       { kind: 'item', name: 'Profile Image' },
       { kind: 'item', name: 'Quick Info Header' },
       { kind: 'item', name: 'Response' },

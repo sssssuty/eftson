@@ -10,10 +10,12 @@
 .youlify-alert-copy strong { font: inherit; }
 .native-alert p { margin-top: var(--youlify-spacing-4); }
 .native-alert:is(.is-success, .is-error) {
+  width: fit-content;
+  max-width: 100%;
   min-height: 56px;
   padding: var(--youlify-spacing-12);
-  font: var(--youlify-type-label-small-medium);
 }
+.native-alert:is(.is-success, .is-error) .youlify-alert-copy { overflow-wrap: anywhere; }
 .native-alert.is-success { --youlify-alert-background: var(--youlify-color-green-light-2); }
 .native-alert.is-warning { --youlify-alert-background: var(--youlify-color-yellow-light-2); }
 .native-alert.is-error { --youlify-alert-background: var(--youlify-color-red-light-2); }

@@ -16,7 +16,6 @@ export const figmaSources = {
   "Input Elements": ["34:1217", 42],
   "Chips": ["3230:3116", 206],
   "Navigation Section Label": ["3992:8651", 1],
-  "Navigation Tab": ["3992:8030", 6],
   "Quick Info Header": ["3440:3283", 2],
   "Status": ["2053:3305", 12],
   "Tab Menu Item": ["72:2770", 18],

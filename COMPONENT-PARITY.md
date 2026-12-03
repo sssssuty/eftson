@@ -33,7 +33,7 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Input Elements | 文本输入使用共享 Input。 | Prefix、Suffix、Clear、单位和校验图标容器。 |
 | Chips | 圆角轮廓，高 46、44、40px。提供默认和橙色样式、选中、禁用与 16px 原始图标。 | 全量变体的图标显示、文案与使用场景。 |
 | Navigation Section Label | 已有文字示例。 | 标题样式、内边距、导航容器对齐。 |
-| Navigation Tab | 样例可切换。 | Figma 的图标占位、选中、压下和折叠样式。 |
+| Navigation Option | Primary 和 Secondary 各显示六种状态。 | 各产品页面的接入。 |
 | Quick Info Header | 标题和共享 Information 图标。 | 标题、说明和触发器的间距以及字号。 |
 | Status | 12 个变体使用原始图标、24×24 图标槽、Elza 14/20 与 8px 间距。理赔状态复用同组件。 | 各业务状态名称、图形与颜色的对应关系。 |
 | Underline Tabs Item | 36px 高，Label Medium Semibold。图标可选，示例使用 16px 图标。With Icon 与 No Icon 均展示默认和选中，选中时显示 2px 下划线。 | — |
@@ -80,7 +80,7 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Filter Bar & Dropdown Menu | 队列和目录已接共享下拉。 | Filter Bar 的横向排序、更多筛选、溢出和多选模式。 |
 | Form List | 32px 内边距、48px 区块间距。展示 Locked、Editing、View Only，模拟编辑与保存。原型表单复用编辑布局。 | 完整验证、锁定异常和各业务字段组合。 |
 | Message | 顶部展示单条消息，变体区展示发送和接收两种气泡，圆角为 8px。 | Figma 发送者、时间、状态、气泡宽度与附件。 |
-| Navigation | 桌面导航可切换页面，移动菜单用共享下拉。 | Figma 完整产品导航、折叠态和工具提示。 |
+| Navigation | RCM 和 Internal Tool 各有展开与折叠样例，复用 Navigation Option、Navigation Section Label 和 Profile Image。 | 各产品页面的接入。 |
 | Pagination | 40px 排布，每页选择器 70px、页码输入 60px，支持页数、跳页和前后翻页。 | 完整页码范围与边界反馈。 |
 | Popup Window | Warning 样式宽 600px、圆角 4px、内边距与区块间距 32px，和批量理赔操作共用。 | 其余弹窗的变体、业务字段和内容自适应。 |
 | Quick Info | 当前用可展开文本示例。 | Figma Claims 和 ServiceClaimNotes 的浮层、字段组和焦点。 |

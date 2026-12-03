@@ -1,4 +1,6 @@
 import { buttonExample } from './button-specimens.js';
+import { navigationExample, navigationOptionExample } from './navigation-specimens.js';
+import { profileImage } from './ui/navigation.js';
 import { chipFamilyExample } from './chip-specimens.js';
 import { fileUploadExample, uploadWindowExample } from './file-upload-specimens.js';
 import { referenceSpecimens } from './reference-specimens.js';
@@ -27,7 +29,6 @@ import { makeSpec } from '../prototype/spec.js';
 
 const row = (...children) => el('div', { class: 'native-row specimen-row' }, children);
 const stack = (...children) => el('div', { class: 'specimen-stack' }, children);
-const avatar = () => el('span', { class: 'native-avatar', role: 'img', 'aria-label': 'Profile image' });
 
 function reference(rows, headers) {
   return dataTable(headers, rows, { class: 'token-reference', wrap: true });
@@ -157,32 +158,6 @@ function inputElementExamples(mode, primary) {
     ].map(([kind, options, value]) => el('section', { class: 'input-element-variants' },
       el('h3', { class: 'youlify-type-label-large-semibold' }, kind),
       selectionInput(options, { label: 'Selection – ' + kind, value }))));
-}
-
-function tabExample(labels, style = '') {
-  const output = el('div', { class: 'tab-sample-panel', role: 'tabpanel', tabIndex: 0 });
-  const group = el('div', { class: 'grouped-controls ' + style, role: 'tablist', 'aria-label': 'Claim views' });
-  const tabs = labels.map((label, index) =>
-    button(label, { tone: 'text', role: 'tab', id: 'specimen-tab-' + index, 'aria-controls': 'specimen-tab-panel',
-      onClick: () => activate(index), onKeyDown: (event) => {
-        const moves = { ArrowLeft: (index + labels.length - 1) % labels.length, ArrowRight: (index + 1) % labels.length, Home: 0, End: labels.length - 1 };
-        if (!Object.hasOwn(moves, event.key)) return;
-        event.preventDefault();
-        activate(moves[event.key]);
-        tabs[moves[event.key]].focus();
-      } }));
-  function activate(index) {
-    tabs.forEach((control, position) => {
-      control.setAttribute('aria-selected', String(index === position));
-      control.tabIndex = index === position ? 0 : -1;
-    });
-    output.setAttribute('aria-labelledby', tabs[index].id);
-    output.textContent = labels[index] + ' for claim CLM-10482.';
-  }
-  output.id = 'specimen-tab-panel';
-  group.append(...tabs);
-  activate(0);
-  return stack(group, output);
 }
 
 export function chipExamples(size) {
@@ -372,7 +347,7 @@ export function specimen(record, { primary = false, mode } = {}) {
       alertIcon('pending', 'Pending'), alertIcon('success', 'Success'), alertIcon('loading', 'Loading'),
       alertIcon('timeout', 'Time Out'), alertIcon('info', 'Number', { number: 1 }), alertIcon('info', 'Information'),
       alertIcon('error', 'Alert on white', { white: true }), alertIcon('success', 'Success on white', { white: true }));
-    case 'Profile Image': return row(avatar(), el('span', null, 'Alex Rivera'));
+    case 'Profile Image': return row(profileImage(), el('span', null, 'Alex Rivera'));
     case 'Character Count': return characterCountExample();
     case 'Response': return response('Review saved.', 'success');
     case 'Breadcrumbs Item': return crumbs(true);
@@ -388,8 +363,9 @@ export function specimen(record, { primary = false, mode } = {}) {
       inputElementModes.map(({ id }) => inputFieldExample(id)));
     case 'Chips': return stack(...['large', 'medium', 'small'].map(chipExamples));
     case 'Navigation Section Label': return navigationSectionLabel('Revenue cycle');
-    case 'Navigation Tab': return tabExample(['Claims', 'Denials'], 'navigation-example');
-    case 'Navigation': return tabExample(['Overview', 'Claims', 'Denials'], 'navigation-example');
+    case 'Primary Navigation Option': return navigationOptionExample('primary');
+    case 'Secondary Navigation Option': return navigationOptionExample('secondary');
+    case 'Navigation': return navigationExample();
     case 'Quick Info Header': return quickInfoHeaderExample();
     case 'Status': return row(
       status('1/4', 'quarter'), status('1/2', 'half'), status('3/4', 'threeQuarters'), status('4/4', 'done'),
@@ -426,7 +402,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Progress Indicator': return progressExample(true);
     case 'Progress': return progressExample(false);
     case 'Form List Row & Section': return claimFormSection(input({ value: 'Payment below expected amount' }), select(['Blue Shield', 'Aetna', 'Medicare']));
-    case 'Navigation Profile': return disclosure('Alex Rivera', row(avatar(), 'Billing review'));
+    case 'Navigation Profile': return disclosure('Alex Rivera', row(profileImage(), 'Billing review'));
     case 'Conversation Text Blurb': return conversationTextBlurb('How many claims are awaiting review?');
     case 'Date Picker': return datePickerExample();
     case 'Page Header': return stack(Object.values(pageHeaderExamples).map((example) => example()));

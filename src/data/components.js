@@ -65,7 +65,7 @@ export const componentGroups = [
     items: [
       'Icon Symbol', 'Breadcrumbs Item', 'Button', 'Button Tab Item', 'Character Count', 'Checkbox',
       'Dropdown Menu Item', 'Divider', 'Inline Feedback', 'Input Elements', 'Chips', 'Message Box', 'Navigation Section Label',
-      'Navigation Tab', 'Profile Image', 'Quick Info Header', 'Response', 'Status', 'Input Tag', 'Category Tag', 'Underline Tabs Item',
+      'Primary Navigation Option', 'Secondary Navigation Option', 'Profile Image', 'Quick Info Header', 'Response', 'Status', 'Input Tag', 'Category Tag', 'Underline Tabs Item',
       'Table Header Cell', 'Table Content Cell',
       'Steps', 'Radio Selection Item', 'Shadow',
     ],
@@ -107,7 +107,6 @@ export const componentSlugs = {
   'Log In': 'log-in',
   'Navigation Profile': 'navigation-profile',
   'Navigation Section Label': 'navigation-section-label',
-  'Navigation Tab': 'navigation-tab',
   'Page Header': 'page-header',
   'Popup Window': 'popup-window',
   'Progress Indicator': 'progress-indicator',
@@ -122,6 +121,7 @@ export const componentSlugs = {
 
 /** Previous component URLs mapped to current catalog titles */
 export const slugRedirects = {
+  'navigation-tab': 'Primary Navigation Option',
   table: 'Data Table',
   'data-table': 'Data Table',
   'table-cell': 'Table Content Cell',
@@ -201,6 +201,8 @@ export const componentDescriptions = {
   'Toast': 'Feedback for successful and failed actions.',
   'Icon Symbol': 'Status glyph paired with system notifications.',
   'Profile Image': 'User or entity image with fallback initials.',
+  'Primary Navigation Option': 'Icon and label for a destination in the dark navigation rail.',
+  'Secondary Navigation Option': 'Text-only destination with neutral selection states.',
   Checkbox: 'Binary selection control.',
   'Character Count': 'Shows the number of characters entered and the field limit.',
   Response: 'An icon and a short message that give feedback next to an input.',
@@ -228,7 +230,7 @@ export const componentDescriptions = {
   'Message Box': 'A message composer with attachment and send actions.',
   'Log In': 'Sign-in form for a Youlify product prototype.',
   Message: 'Lightweight global feedback for conversational and system responses.',
-  Navigation: 'Primary navigation for moving across product areas.',
+  Navigation: 'Expanded and collapsed navigation rails for RCM and Internal Tool.',
   'Navigation Profile': 'Profile menu and account affordances in the app chrome.',
   'Page Header': 'Title, actions, and context for a product page.',
   Pagination: 'Split long data sets into pages.',
