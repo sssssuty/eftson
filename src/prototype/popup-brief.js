@@ -25,7 +25,8 @@ function suppliedCopy(text, inferTitle) {
   if (!match) return null;
   let body = text.slice(match.index + match[0].length).replace(/&(?:#x20|#32|nbsp);/gi, ' ').trim();
   const pair = /(?:^|\n)\s*(?:buttons?|actions?|CTAs?|按钮)\s*[:：]\s*([^/\n]+?)\s*\/\s*([^/\n]+)\s*$/i.exec(body)
-    || /(?:^|\s)(Back|Cancel|Go Back|Close|返回|取消|关闭)\s*\/\s*(Confirm|Continue|Submit|OK|Save|确认|继续|提交|保存)\s*$/i.exec(body);
+    || /(?:^|\s)(Back|Cancel|Go Back|Close|No|返回|取消|关闭)\s*\/\s*(Confirm|Continue|Submit|OK|Save|Yes|确认|继续|提交|保存)\s*$/i.exec(body)
+    || /(?:^|\n|[ \t]{2,})[ \t]*([\p{L}\p{N}&'’-]+(?: [\p{L}\p{N}&'’-]+){0,7})[ \t]*\/[ \t]*([\p{L}\p{N}&'’-]+(?: [\p{L}\p{N}&'’-]+){0,7})\s*$/u.exec(body);
   if (pair) body = body.slice(0, pair.index).trimEnd();
   const heading = /^\*\*(.+?)\*\*(?:\s|$)/s.exec(body)
     || (inferTitle && (/^([^\r\n]{1,180})\r?\n(?=\s*\S)/.exec(body)

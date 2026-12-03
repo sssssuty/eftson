@@ -66,16 +66,21 @@ test('a warning popup keeps the supplied claim copy and beats workflow keywords'
 test('a request to prototype a warning message uses its copy and CTA labels', () => {
   const title = 'This claim will be moved to the Claim Review Work Queue.';
   const description = 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.';
-  const briefs = [
+  const backConfirmBriefs = [
     'I need you to prototype a warning message with the text and cta:\n\n' + title + '\n' + description + '\n\nBack/Confirm',
     'build a prototype of a warning message with copy and CTA\n\n' + title + '\n' + description + '\n\nBack/Confirm',
     'build a prototype of a warning message with copy and CTA  ' + title + '  ' + description + '  Back/Confirm',
   ];
-  for (const brief of briefs) {
+  const cases = [
+    ...backConfirmBriefs.map((brief) => [brief, 'Back', 'Confirm']),
+    [backConfirmBriefs[2].replace('Back/Confirm', 'No/Confirm'), 'No', 'Confirm'],
+    [backConfirmBriefs[1].replace('Back/Confirm', 'Keep as Draft / Send for Review'), 'Keep as Draft', 'Send for Review'],
+  ];
+  for (const [brief, cancelLabel, confirmLabel] of cases) {
     const { spec, newScreen } = applyPlaygroundBrief(brief, makeSpec());
     assert.equal(newScreen, true);
     assert.equal(spec.template, 'popup-window');
-    assert.deepEqual(spec.nodes[1].props, { variant: 'warning', title, description, cancelLabel: 'Back', confirmLabel: 'Confirm' });
+    assert.deepEqual(spec.nodes[1].props, { variant: 'warning', title, description, cancelLabel, confirmLabel });
   }
   assert.ok(createPrototype('Build a claim work queue with a warning message for missing information.').nodes.some(({ type }) => type === 'queue'));
 });
