@@ -5,9 +5,9 @@
   gap: var(--youlify-spacing-12);
   margin-inline-end: 0;
   height: 40px;
-  padding: 0 var(--youlify-spacing-12);
+  padding: var(--youlify-spacing-0) var(--youlify-spacing-12);
   border: 0;
-  border-radius: 100px;
+  border-radius: var(--youlify-corner-pill);
   font: var(--youlify-type-label-medium-medium);
 }
 
@@ -57,7 +57,7 @@
 }
 .youlify-tag--muted-gray { color: var(--youlify-color-gray-500); background: var(--youlify-color-gray-100); }
 
-.youlify-tag.is-small { height: 24px; gap: var(--youlify-spacing-8); font: var(--youlify-type-label-small-medium); border-radius: 999px; }
+.youlify-tag.is-small { height: 24px; gap: var(--youlify-spacing-8); font: var(--youlify-type-label-small-medium); border-radius: var(--youlify-corner-pill); }
 .youlify-tag--lime { color: var(--youlify-color-lime-dark); background: var(--youlify-color-lime-light-2); }
 .youlify-tag--dark-blue { color: var(--youlify-color-gray-0); background: var(--youlify-color-primary-default); }
 .youlify-tag--dark-green { color: var(--youlify-color-gray-0); background: var(--youlify-color-green-dark); }
@@ -68,8 +68,9 @@
 .youlify-tag--dark-gray.is-small { height: 32px; }
 .youlify-input-tag {
   display: inline-flex; align-items: center; gap: var(--youlify-spacing-4);
-  height: 24px; padding: 0 var(--youlify-spacing-8); border: 0; border-radius: var(--youlify-corner-2);
+  height: 24px; padding: var(--youlify-spacing-0) var(--youlify-spacing-8); border: 0; border-radius: var(--youlify-corner-2);
   color: var(--youlify-color-gray-900); background: var(--youlify-color-gray-100);
   font: var(--youlify-type-label-medium-medium);
 }
+.youlify-input-tag-label { translate: 0 1px; }
 .youlify-input-tag[data-disabled] { color: var(--youlify-color-gray-600); }

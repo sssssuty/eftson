@@ -6,7 +6,7 @@ import { icon } from '../components/ui/icon.js';
 import { checkboxLabel, toggle } from '../components/ui/selection.js';
 import { displayFormText, pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
-import { claimComparison, documentPreview, fileDropzone, resolutionSection } from '../components/ui/workspace.js';
+import { claimComparison, fileDropzone, resolutionSection } from '../components/ui/workspace.js';
 import { button, downloadFile, el, field } from '../lib/dom.js';
 import { money } from './fixtures.js';
 
@@ -76,9 +76,13 @@ function letterText(claim) {
   ];
 }
 
-export const claimDocumentExample = () => documentPreview('Medical records appeal letter', letterText({
+function appealLetterContent(claim) {
+  return el('div', { class: 'specimen-stack' }, letterText(claim).map((text) => el('p', null, text)));
+}
+
+export const appealLetterExample = () => appealLetterContent({
   id: 'ENC-10482', payer: 'Medicare', patient: 'Sample Patient A', date: '2025-02-01',
-}));
+});
 
 function packetDocument(name, type, locked = false) {
   return { name, type, include: true, locked, file: null };
@@ -186,8 +190,6 @@ function correctedComparison(claim) {
   }));
   return claimComparison(recommendations, versions);
 }
-
-export const comparisonExample = () => correctedComparison({ id: 'ENC-10482', charge: 620 });
 
 function submissionActions(state, claim, feedback) {
   const practice = button([icon('Checkmark'), 'Approve submission'], { tone: 'neutral', disabled: Boolean(state.submitted),
@@ -335,12 +337,11 @@ export function denialWorkflow(view, claim, state) {
     { title: 'Claim', content: facts([['Charge', money.format(claim.charge)], ['Denied charge', money.format(claim.denied)]]) },
     { title: 'Notes', content: el('p', null, 'This workflow uses synthetic claim data.') },
   ], { label: 'Denial context' });
-  const letterContent = () => documentPreview('Medical records appeal letter', letterText(claim));
   const packetView = el('div', null);
   state.refreshPacket = () => packetView.replaceChildren(packetList(state, claim));
   const content = letter ? [
     tabs([
-      { title: 'Appeal letter', content: letterContent() },
+      { title: 'Appeal letter', content: appealLetterContent(claim) },
       { title: 'Medical records', content: packetView, onShow: state.refreshPacket },
     ], { label: 'Appeal packet' }),
     actions(button([icon('Download'), 'Download appeal draft'], { onClick: () => downloadFile(letterText(claim).join('\n\n'), 'text/plain', 'sample-appeal-' + claim.id + '.txt') })),

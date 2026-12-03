@@ -1,4 +1,5 @@
 import { button, el } from '../../lib/dom.js';
+import { alertIcon } from './feedback.js';
 import { icon } from './icon.js';
 import { select } from './dropdown.js';
 
@@ -51,8 +52,9 @@ export function informationCard(title, entries) {
 }
 
 export function steps(labels, { current = 0, label } = {}) {
-  return el('ol', { class: 'sample-steps', 'aria-label': label }, labels.map((name, index) =>
-    el('li', { 'aria-current': index === current ? 'step' : null }, name)));
+  return el('ol', { class: 'sample-steps', role: 'list', 'aria-label': label }, labels.map((name, index) =>
+    el('li', { class: 'youlify-step', 'aria-current': index === current ? 'step' : null },
+      alertIcon(index === current ? 'step-active' : 'step-inactive', undefined, { number: index + 1 }), name)));
 }
 
 export function warningBanner(message, trailing) {
@@ -60,12 +62,8 @@ export function warningBanner(message, trailing) {
     el('div', { class: 'youlify-warning-content' }, icon('Warning'), el('p', null, message)), trailing);
 }
 
-let tooltipId = 0;
-export function tooltip(label, description) {
-  const id = 'youlify-tooltip-' + ++tooltipId;
-  return el('span', { class: 'youlify-tooltip' },
-    button(label, { 'aria-describedby': id }),
-    el('span', { role: 'tooltip', id, class: 'youlify-tooltip-text' }, description));
+export function tooltip(description, { direction = 'up-left' } = {}) {
+  return el('span', { class: 'youlify-tooltip-text', 'data-pointer': direction }, description);
 }
 
 export function pagination({ total, onChange, page = 1, sizes = [10, 25, 50] }) {

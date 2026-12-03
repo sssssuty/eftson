@@ -1,6 +1,6 @@
 .youlify-checkbox, .youlify-radio {
   appearance: none; flex: 0 0 auto; display: inline-grid; place-items: center;
-  width: 20px; height: 20px; padding: 0; margin: 0; vertical-align: middle;
+  width: 20px; height: 20px; padding: var(--youlify-spacing-0); margin: 0; vertical-align: middle;
   color: var(--youlify-color-gray-0); background: var(--youlify-color-gray-0);
   border: 1px solid var(--youlify-color-gray-200); border-radius: var(--youlify-corner-4);
 }
@@ -18,9 +18,9 @@
 .youlify-checkbox:indeterminate { --youlify-checkbox-glyph: -432px -142.5px; }
 .youlify-radio {
   --youlify-radio-indicator-color: var(--youlify-color-gray-300);
-  width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent;
+  width: 24px; height: 24px; border: 0; border-radius: var(--youlify-corner-round); background: transparent;
 }
-.youlify-radio::before, .youlify-radio::after { grid-area: 1 / 1; border-radius: 50%; }
+.youlify-radio::before, .youlify-radio::after { grid-area: 1 / 1; border-radius: var(--youlify-corner-round); }
 .youlify-radio::after {
   box-sizing: border-box; width: 20px; height: 20px;
   border: 1px solid var(--youlify-radio-indicator-color); content: '';

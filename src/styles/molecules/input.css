@@ -1,6 +1,6 @@
 /* InputOuterContainer 2231:2999, Input 71:1495. */
 .native-control {
-  min-width: 0; min-height: 40px; padding: 0 var(--youlify-spacing-12);
+  min-width: 0; min-height: 40px; padding: var(--youlify-spacing-0) var(--youlify-spacing-12);
   color: var(--youlify-color-gray-900); background: var(--youlify-color-gray-0);
   border: 1px solid var(--youlify-color-gray-100); border-radius: var(--youlify-corner-4);
   font: var(--youlify-type-label-medium-medium);
@@ -59,17 +59,17 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
   padding: var(--youlify-spacing-8); gap: var(--youlify-spacing-8);
 }
 .youlify-input-tags { display: contents; }
-.youlify-multi-input .youlify-dropdown-trigger { padding: 0; border: 0; min-height: 24px; background: transparent; }
+.youlify-multi-input .youlify-dropdown-trigger { padding: var(--youlify-spacing-0); border: 0; min-height: 24px; background: transparent; }
 .youlify-multi-input .youlify-dropdown > .youlify-dropdown-trigger[aria-expanded='true'] { background: transparent; }
 .youlify-textarea-input { width: min(320px, 100%); min-height: 88px; display: grid; padding: var(--youlify-spacing-12) var(--youlify-spacing-16); }
-.youlify-input-textarea { min-width: 0; min-height: 0; width: 100%; resize: none; padding: 0; border: 0; background: transparent; color: inherit; outline: none; font: var(--youlify-type-label-medium-medium); }
+.youlify-input-textarea { min-width: 0; min-height: 0; width: 100%; resize: none; padding: var(--youlify-spacing-0); border: 0; background: transparent; color: inherit; outline: none; font: var(--youlify-type-label-medium-medium); }
 .youlify-textarea-input:not(.youlify-compose > .youlify-textarea-input) { height: 88px; }
 .youlify-compose { width: min(320px, 100%); }
 .youlify-compose .youlify-textarea-input { gap: var(--youlify-spacing-8); }
 .youlify-compose .youlify-input-textarea { height: 26px; }
 .youlify-compose-actions { display: flex; align-items: center; gap: var(--youlify-spacing-8); }
 .youlify-compose-actions > .youlify-compose-send {
-  width: 28px; height: 28px; min-height: 28px; min-width: 28px; padding: 0; border-radius: var(--youlify-corner-2);
+  width: 28px; height: 28px; min-height: 28px; min-width: 28px; padding: var(--youlify-spacing-0); border-radius: var(--youlify-corner-2);
   margin-inline-start: auto; color: var(--youlify-color-gray-0); background: var(--youlify-color-gray-900); border-color: var(--youlify-color-gray-900);
 }
 .youlify-attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

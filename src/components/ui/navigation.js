@@ -21,35 +21,74 @@ export function navigationOption(label, { variant = 'primary', glyph, current = 
     : el('span', attributes, content);
 }
 
-export function navigation(groups, { account, workspace, profile, utilities = [], collapsed = false, stroke = true, label }) {
-  const toggle = button(icon('layout-panel-left'), {
-    class: 'is-icon-only youlify-navigation-toggle', tone: 'text', size: 'sm',
-    onClick: () => setCollapsed(!rail.classList.contains('is-collapsed')),
+export function navigationHeaderAction(label, glyph, onClick) {
+  return button(icon(glyph), {
+    class: 'is-icon-only youlify-navigation-header-action', tone: 'text', size: 'sm',
+    'aria-label': label, inert: !onClick, onClick,
   });
-  const header = el('header', { class: 'youlify-navigation-header' },
-    el('span', { class: 'youlify-product-sidebar-brand', role: 'img', 'aria-label': 'Youlify' }), toggle);
-  const context = el('div', { class: 'youlify-navigation-context' },
-    [account, workspace].filter(Boolean).map((name) =>
-      el('div', { class: 'youlify-navigation-account' },
+}
+
+export function navigationToggle(onClick) {
+  return navigationHeaderAction('Collapse navigation', 'layout-panel-left', onClick);
+}
+
+export function syncNavigationToggle(toggle, collapsed) {
+  toggle.setAttribute('aria-expanded', String(!collapsed));
+  toggle.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
+}
+
+export function navigationHeader({ account, workspace, toggle, workspaceAction, settingsAction } = {}) {
+  const context = [
+    [account, settingsAction],
+    [workspace, null],
+  ].filter(([name]) => name).map(([name, action]) =>
+    el('div', { class: 'youlify-navigation-context-row' },
+      el('div', { class: 'youlify-navigation-account', title: name },
         el('span', { class: 'youlify-navigation-account-icon', 'aria-hidden': true }),
-        el('span', { class: 'youlify-navigation-account-name' }, name), icon('chevronRight'))));
-  const sections = groups.map(({ title, items }) => el('details', { class: 'youlify-navigation-group', open: true },
+        el('span', { class: 'youlify-navigation-account-name' }, name), icon('chevronRight')),
+      action && el('span', { class: 'youlify-navigation-context-action' }, action)));
+  return el('header', { class: 'youlify-navigation-header' },
+    el('div', { class: 'youlify-navigation-header-bar' },
+      el('span', { class: 'youlify-navigation-brand', role: 'img', 'aria-label': 'Youlify' }),
+      workspaceAction && el('span', { class: 'youlify-navigation-header-extra' }, workspaceAction), toggle),
+    context.length > 0 && el('div', { class: 'youlify-navigation-context' }, context));
+}
+
+export function navigationSection({ title, items, open = true }) {
+  return el('details', { class: 'youlify-navigation-group', open },
     el('summary', null, navigationSectionLabel(title), icon('Minus'), icon('Add')),
-    el('ul', null, items.map(({ label, ...options }) => el('li', null, navigationOption(label, options))))));
-  const footer = el('footer', { class: 'youlify-navigation-footer' },
-    el('ul', { class: 'youlify-navigation-utilities' }, utilities.map(({ label, ...options }) =>
+    el('ul', null, items.map(({ label, ...options }) => el('li', null, navigationOption(label, options)))));
+}
+
+export function navigationFooter({ profile, utilities = [], shortcut } = {}) {
+  return el('footer', { class: 'youlify-navigation-footer' },
+    utilities.length > 0 && el('ul', { class: 'youlify-navigation-utilities' }, utilities.map(({ label, ...options }) =>
       el('li', null, navigationOption(label, options)))),
-    el('div', { class: 'youlify-navigation-profile' }, profileImage(), el('span', null, profile)));
+    (shortcut || profile) && el('div', { class: 'youlify-navigation-footer-account' },
+      shortcut && navigationOption(shortcut.label, shortcut),
+      profile && el('div', { class: 'youlify-navigation-profile', title: profile }, profileImage(), el('span', null, profile))));
+}
+
+export function navigation(groups, {
+  account, workspace, profile, utilities = [], shortcut, collapsed = false, stroke = true, label, rcmHeader = false,
+}) {
+  const toggle = navigationToggle(() => setCollapsed(!rail.classList.contains('is-collapsed')));
+  const header = navigationHeader({
+    account, workspace, toggle,
+    workspaceAction: rcmHeader && navigationHeaderAction('Manage organizations', 'Entity Setting'),
+    settingsAction: rcmHeader && navigationHeaderAction('Organization settings', 'Setting'),
+  });
+  const sections = groups.map(navigationSection);
+  const footer = (utilities.length > 0 || profile || shortcut) && navigationFooter({ profile, utilities, shortcut });
   const rail = el('nav', { class: 'youlify-navigation' + (stroke ? ' has-stroke' : ''), 'aria-label': label },
-    header, context, el('div', { class: 'youlify-navigation-sections' }, sections), footer);
+    header, el('div', { class: 'youlify-navigation-sections' }, sections), footer);
   let expandedSections = sections.map(({ open }) => open);
 
   function setCollapsed(value) {
     if (value) expandedSections = sections.map(({ open }) => open);
     sections.forEach((section, index) => { section.open = value || expandedSections[index]; });
     rail.classList.toggle('is-collapsed', value);
-    toggle.setAttribute('aria-expanded', String(!value));
-    toggle.setAttribute('aria-label', value ? 'Expand navigation' : 'Collapse navigation');
+    syncNavigationToggle(toggle, value);
   }
 
   setCollapsed(collapsed);

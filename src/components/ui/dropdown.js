@@ -16,34 +16,12 @@ export function dropdownItem(label, { selected, disabled = false, onClick, href,
   el('span', { class: 'youlify-dropdown-item-label' }, glyph && icon(glyph), label), marked && icon('check'));
 }
 
-export function dropdownItemList(entries, { label, multiple = false, compact = false } = {}) {
-  const list = el('div', {
-    class: 'dropdown-item-specimen', role: 'listbox', 'aria-label': label,
-    'aria-multiselectable': multiple ? true : null,
-  });
-  const rows = entries.filter((entry) => !entry.disabled).map(({ content, selected, glyph }) => dropdownItem(content, {
-    selected, compact, glyph, marked: !multiple, checkboxMarker: multiple,
-    onClick: ({ currentTarget }) => {
-      const checked = currentTarget.getAttribute('aria-selected') === 'true';
-      if (multiple) currentTarget.setAttribute('aria-selected', String(!checked));
-      else rows.forEach((row) => row.setAttribute('aria-selected', String(row === currentTarget)));
-    },
-  }));
-  const first = rows.find((row) => row.getAttribute('aria-selected') === 'true') || rows[0];
-  if (first) first.tabIndex = 0;
-  list.addEventListener('focusin', ({ target }) => {
-    if (rows.includes(target)) rows.forEach((row) => { row.tabIndex = row === target ? 0 : -1; });
-  });
-  list.addEventListener('keydown', (event) => {
-    const index = rows.indexOf(event.target);
-    const next = { ArrowDown: (index + 1) % rows.length, ArrowUp: (index + rows.length - 1) % rows.length,
-      Home: 0, End: rows.length - 1 };
-    if (index < 0 || !Object.hasOwn(next, event.key)) return;
-    event.preventDefault();
-    rows[next[event.key]].focus();
-  });
-  list.append(...rows);
-  return list;
+export function dropdownMenu(rows, { specimen = false, ...attributes } = {}) {
+  return el('div', {
+    ...attributes,
+    class: 'youlify-dropdown-menu' + (specimen ? ' is-specimen' : ''),
+    inert: specimen,
+  }, rows);
 }
 
 export function positionDropdown(menu, anchor) {
@@ -163,10 +141,10 @@ export function multiSelect(options, { anchor, label, onToggle }) {
       visibility.position();
     },
   }));
-  const menu = el('div', {
-    id, class: 'youlify-dropdown-menu', role: 'listbox', 'aria-label': label,
+  const menu = dropdownMenu(rows, {
+    id, role: 'listbox', 'aria-label': label,
     'aria-multiselectable': true, hidden: true, popover: 'manual',
-  }, rows);
+  });
   const visibility = popup(trigger, menu, () => rows, anchor);
   return {
     element: el('div', { class: 'youlify-dropdown' }, trigger, menu),
@@ -204,7 +182,7 @@ export function select(options, attributes = {}) {
     class: 'youlify-dropdown-native',
     'aria-hidden': true,
   }, entries.map((entry) => el('option', { value: entry.value, disabled: entry.disabled }, entry.label)));
-  const menu = el('div', { id, role: 'listbox', class: 'youlify-dropdown-menu', hidden: true, popover: 'manual',
+  const menu = dropdownMenu([], { id, role: 'listbox', hidden: true, popover: 'manual',
     'aria-label': rest['aria-label'] || 'Options',
   });
   const errorId = id + '-error';
@@ -219,7 +197,7 @@ export function select(options, attributes = {}) {
 
   const rowNodes = entries.map((entry) => dropdownItem(entry.render?.() ?? entry.label, {
     disabled: entry.disabled,
-    compact: true,
+    compact: variant !== 'input-element',
     onClick: () => {
       visibility.close(true);
       changeValue(entry.value);
@@ -317,7 +295,7 @@ export function actionDropdown(label, actions, { class: extra = '' } = {}) {
       action.onSelect?.();
     },
   }));
-  const menu = el('div', { id, role: 'menu', class: 'youlify-dropdown-menu', hidden: true, popover: 'manual', 'aria-label': label }, rows);
+  const menu = dropdownMenu(rows, { id, role: 'menu', hidden: true, popover: 'manual', 'aria-label': label });
   const visibility = popup(trigger, menu, () => rows.filter((item) => !item.disabled && item.getAttribute('aria-disabled') !== 'true'));
   return el('div', { class: 'youlify-dropdown' + (extra ? ' ' + extra : '') }, trigger, menu);
 }

@@ -1,5 +1,6 @@
 import { tableContentVariants, tableHeaderVariants } from '../data/table-cell-variants.js';
 import { button, el, input } from '../lib/dom.js';
+import { componentHref } from '../lib/routing.js';
 import { cell, dataTable, secondaryTable } from './ui/data-table.js';
 import { status, categoryTag } from './ui/feedback.js';
 import { icon } from './ui/icon.js';
@@ -58,7 +59,7 @@ function contentSample([id, width, kind, usage]) {
 
 function variantCard(id, width, name, state, sample) {
   return el('div', { class: 'youlify-cell-variant', 'data-figma-node': id },
-    el('div', { class: 'youlify-cell-variant-label' }, el('strong', null, name), el('span', null, state + ' · ' + width + ' px')),
+    el('div', { class: 'youlify-cell-variant-label' }, el('strong', null, name === 'Progress' ? el('a', { class: 'youlify-cell-variant-link', href: componentHref('Progress') }, name) : name), el('span', null, state + ' · ' + width + ' px')),
     sample);
 }
 

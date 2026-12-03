@@ -56,18 +56,9 @@
   height: 6px;
   overflow: hidden;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--youlify-corner-pill);
   background: var(--youlify-color-gray-100);
 }
 .youlify-upload-file-progress::-webkit-progress-bar { background: var(--youlify-color-gray-100); }
-.youlify-upload-file-progress::-webkit-progress-value { background: var(--youlify-upload-color); border-radius: 999px; }
-.youlify-upload-file-progress::-moz-progress-bar { background: var(--youlify-upload-color); border-radius: 999px; }
-.youlify-upload-window-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--youlify-spacing-8); }
-
-@media (max-width: 520px) {
-  .youlify-upload-file { grid-template-columns: auto minmax(0, 1fr); }
-  .youlify-upload-file-actions, .youlify-upload-file-progress { grid-column: 2; }
-  .youlify-upload-file-actions { justify-content: flex-start; }
-  .youlify-upload-file:not(:has(> .youlify-upload-file-icon)) { grid-template-columns: minmax(0, 1fr); }
-  .youlify-upload-file:not(:has(> .youlify-upload-file-icon)) > .youlify-upload-file-actions { grid-column: 1; }
-}
+.youlify-upload-file-progress::-webkit-progress-value { background: var(--youlify-upload-color); border-radius: var(--youlify-corner-pill); }
+.youlify-upload-file-progress::-moz-progress-bar { background: var(--youlify-upload-color); border-radius: var(--youlify-corner-pill); }

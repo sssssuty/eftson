@@ -34,7 +34,6 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Chips | 圆角轮廓，高 46、44、40px。提供默认和橙色样式、选中、禁用与 16px 原始图标。 | 全量变体的图标显示、文案与使用场景。 |
 | Navigation Section Label | 已有文字示例。 | 标题样式、内边距、导航容器对齐。 |
 | Navigation Option | Primary 和 Secondary 各显示六种状态。 | 各产品页面的接入。 |
-| Quick Info Header | 标题和共享 Information 图标。 | 标题、说明和触发器的间距以及字号。 |
 | Status | 12 个变体使用原始图标、24×24 图标槽、Elza 14/20 与 8px 间距。理赔状态复用同组件。 | 各业务状态名称、图形与颜色的对应关系。 |
 | Underline Tabs Item | 36px 高，Label Medium Semibold。图标可选，示例使用 16px 图标。With Icon 与 No Icon 均展示默认和选中，选中时显示 2px 下划线。 | — |
 | Button Tab Item | 48 × 32px 图标按钮，包含默认、选中、禁用、选中且禁用四个状态。 | — |
@@ -42,7 +41,6 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Table Content Cell | 22 个内容变体，包括展开底色、未读左条 4px，以及输入、按钮、状态、标签、进度和开关。内容高 60px，横向内边距通常为 12px。 | 内容极长、缩窄和高对比模式的视觉细节。 |
 | Category Tag | 按 SVG 展示标准 40px 和小号 24px 的配色，保留 SVG 中深灰小号的 32px 变体。Composition 使用小号 Category Tag。 | — |
 | Input Tag | 24px 高、2px 圆角、Label Medium Medium。展示默认、悬停、按下和禁用，以及有无 Clear 图标。 | — |
-| Steps | 有顺序与当前步骤语义。 | 编号容器、连线、状态和纵向布局。 |
 | Radio Selection Item | 控件区域 24px，指示圆直径 20px，标签间隔 12px。选中使用品牌蓝，选中且禁用使用 Gray-500，两者的白色圆心均为 6px。 | 焦点样式。 |
 | Shadow | Regular 下拉引用 Figma Shadow/Small，现用 0 4px 10px 和 10% `#11265F`。 | 卡片、弹窗、浮层各自使用的阴影。 |
 
@@ -52,18 +50,19 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | --- | --- | --- |
 | Alert | 顶部展示 Success，变体区覆盖 Info、Success、Warning、Error，使用对应状态底色。Success 和 Error 的最小高度 44px，文字与 32px 白底图标间隔 10px。 | 更长文案、定位和业务场景。 |
 | Breadcrumbs | 使用已有 Item 和 Slash 样式。 | 12px 项间距的真实页面调用、截断和层级展开。 |
-| Card | Information Card 使用 24px 内边距和 24px 分组间距，共用 Display Form Text。 | 其余卡片变体、列布局和头尾槽位。 |
+| Card | Information Card 使用 24px 内边距和 24px 分组间距，共用 Display Form Text。 | Information Card 包含可展开的 Resolution Section 变体。 |
 | Chip | 复用 Chips，包含默认和橙色版本，支持切换选中态。当前目录节点对应空白 Chip tktk 页。 | 产品需要的其他组合。 |
 | Display Form Text | 只读字段的标签 14/20、值 16/22，间距 8px。 | 其余尺寸、横向布局、空值和说明。 |
 | Input | Regular 高 40px、4px 圆角、Elza 14/20、Gray-100 边框，焦点为深蓝边框加 3px 浅蓝环。 | Segmented、Multi Tag、Message Box 等组合变体。 |
 | Filter Item | 共用 40px Single Field。图标 16px、间距 8px、内边距 12px。菜单打开为 Blue-200，已填值为 Blue-100 并带 Clear。 | 200px 双字段和错误样例。 |
 | Slider | 原生范围控件和数值反馈。 | 轨道、游标、高度、范围和焦点样式。 |
 | Warning Banner | 独立布局，最小高度 52px、16px 内边距与图标间距、32px 内容与操作间距。 | 其他类型、动作组合和多行换行。 |
-| Text Paragraph | 正文样例复用 Label Medium Medium（14/20）。 | 长文案的换行与段间距。 |
 | Footer | 产品样例使用 40px 边距、12/16 联系文案和 10/12 版权文字。 | 窄宽度下的产品排版。 |
 | Toggle | 98×40 轨道和 32×32 游标；开启用 Blue-200。共享原生开关语义。 | 禁用、加载和带外部标签的业务状态。 |
-| Tooltips | Gray-800、16px 内边距、4px 圆角和 10×6px 指针。悬停和聚焦可见。 | 其余方向变体和边缘避让。 |
+| Tooltips | Gray-800、16px 内边距、4px 圆角和 10×6px 指针。直接展示六个尖角方向。 | —。 |
+| Progress | 表格的 Progress 单元格复用 117×6px 线形进度条。 | — |
 | Progress Indicator | 直径 180px 和 64px 的环形示例，表格共用 117×6px 线形进度条。 | 精确弧端、动态阶段、百分比和颜色组合。 |
+| Steps | 纵向排列，编号复用 Icon Symbol 的 Step Active 和 Step Inactive 变体。 | — |
 | Radio Selection | 已共用 Radio，提供选项组。 | 字体、行高、行容器和说明文字。 |
 | Form List Row & Section | 分组标题 18/24、分组和多字段间距 16px。普通多字段宽 220px，单字段可展至 692px。 | 带附加操作的行、提示、必填和错误的组合。 |
 | Navigation Profile | 有缩写 Avatar 和可展开内容。 | Figma Profile 排版、展开菜单和账号状态。 |
@@ -83,14 +82,11 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Navigation | RCM 和 Internal Tool 各有展开与折叠样例，复用 Navigation Option、Navigation Section Label 和 Profile Image。 | 各产品页面的接入。 |
 | Pagination | 40px 排布，每页选择器 70px、页码输入 60px，支持页数、跳页和前后翻页。 | 完整页码范围与边界反馈。 |
 | Popup Window | Warning 样式宽 600px、圆角 4px、内边距与区块间距 32px，和批量理赔操作共用。 | 其余弹窗的变体、业务字段和内容自适应。 |
-| Quick Info | 当前用可展开文本示例。 | Figma Claims 和 ServiceClaimNotes 的浮层、字段组和焦点。 |
 | Underline Tab | 标签项之间间隔 24px。支持点击和键盘切换内容面板。 | — |
 | Button Tab | 双项示例为 108 × 40px，内边距和项间距均为 4px，仅用于同一数据的两种可视化。整组禁用时保留当前选中样式。 | — |
-| Data Table | 理赔队列复用 Table Header Cell 和 Table Content Cell。表头 52px、内容行 60px、复选框列 44px。支持排序、筛选、行选择、批量操作和逐行展开服务明细。 | — |
+| Primary Table | 理赔队列复用 Table Header Cell 和 Table Content Cell。表头 60px、内容行 60px、复选框列 44px。支持排序、筛选、行选择、批量操作和逐行展开服务明细。 | — |
 | Secondary Table | 展开行内的明细表，复用表头与内容单元格。 | Figma 11 列二级表的完整内容、动作与窄屏视觉。 |
-| Upload File Window | 支持选择或拖放本地文件，校验格式和大小，并在通过校验后启用 Attach File。 | 实际上传服务及业务接入。 |
 | Upload File | 展示 Attached、Uploading、Complete、Failed 和 Disabled，支持样本文件下载及移除。 | 状态与实际上传服务的联动。 |
-| Progress | 有完成比例样例。 | Figma Progress Bar 和 Popup Window 的组合及异常状态。 |
 
 ## Graphs
 
@@ -98,7 +94,6 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 
 | 条目 | 当前实现和核对范围 | 待核对 |
 | --- | --- | --- |
-| Data Visualization Axis | 当前图表按样本值绘制。 | Figma 的刻度、线宽、网格、单位和范围设定。 |
 
 ## 响应式验收
 

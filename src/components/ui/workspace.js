@@ -3,36 +3,6 @@ import { dataTable } from './data-table.js';
 import { icon } from './icon.js';
 import { response } from './input-feedback.js';
 
-export function productSidebar(groups, { condensed = false, label = 'Product navigation' } = {}) {
-  const rail = el('nav', { class: 'youlify-product-sidebar', 'aria-label': label });
-  const canCondense = groups.every(({ items }) => items.every(({ glyph }) => glyph));
-  const toggle = canCondense && button(icon('layout-panel-left'), {
-    tone: 'text', size: 'sm', 'aria-label': 'Expand navigation', 'aria-expanded': false,
-    onClick: () => setCondensed(!rail.classList.contains('is-condensed')),
-  });
-  function setCondensed(value) {
-    rail.classList.toggle('is-condensed', value);
-    toggle.setAttribute('aria-expanded', String(!value));
-    toggle.setAttribute('aria-label', value ? 'Expand navigation' : 'Collapse navigation');
-  }
-  rail.append(el('div', { class: 'youlify-product-sidebar-head' },
-    el('span', { class: 'youlify-product-sidebar-brand', 'aria-label': 'Youlify', role: 'img' }), toggle));
-  for (const { title, items } of groups) {
-    const section = el('div', { class: 'youlify-product-sidebar-group' }, el('p', null, title));
-    const list = el('ul', null, items.map(({ label, glyph, href, current, onClick }) => {
-      const control = button([glyph && icon(glyph), el('span', null, label)], {
-        tone: 'text', size: 'sm', href, onClick, 'aria-label': label,
-        'aria-current': current ? 'page' : null, title: label,
-      });
-      return el('li', null, control);
-    }));
-    section.append(list);
-    rail.append(section);
-  }
-  if (canCondense) setCondensed(condensed);
-  return rail;
-}
-
 export function resolutionSection(title, content, { open = false, tone = 'default' } = {}) {
   return el('details', { class: 'youlify-resolution-section is-' + tone, open },
     el('summary', null, el('span', null, title), icon('chevronRight')),
@@ -99,11 +69,6 @@ export function fileDropzone(label, { file = null, onChange, required = false, d
     show(file?.name, 'success');
     return true;
   } };
-}
-
-export function documentPreview(title, content) {
-  return el('article', { class: 'youlify-document-preview', 'aria-label': title },
-    el('h3', null, title), content.map((text) => el('p', null, text)));
 }
 
 export function claimComparison(recommendations, versions) {

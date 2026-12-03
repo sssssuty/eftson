@@ -1,28 +1,29 @@
+import { cardExample } from './card-specimens.js';
 import { buttonExample } from './button-specimens.js';
-import { navigationExample, navigationOptionExample } from './navigation-specimens.js';
+import { navigationExample, navigationMoleculeExample, navigationOptionExample } from './navigation-specimens.js';
 import { profileImage } from './ui/navigation.js';
 import { chipFamilyExample } from './chip-specimens.js';
-import { fileUploadExample, uploadWindowExample } from './file-upload-specimens.js';
+import { fileUploadExample } from './file-upload-specimens.js';
 import { referenceSpecimens } from './reference-specimens.js';
-import { breadcrumbs, displayFormText, informationCard, navigationSectionLabel, pagination, productFooter, steps, tooltip, warningBanner } from './ui/surfaces.js';
+import { breadcrumbs, displayFormText, navigationSectionLabel, pagination, productFooter, steps, tooltip, warningBanner } from './ui/surfaces.js';
 import { pageHeaderExamples } from './page-header-specimens.js';
 import { dataTable } from './ui/data-table.js';
 import { tableCellSpecimens, secondaryTableSpecimen } from './table-specimens.js';
 import { progressIndicator, progressMeter } from './ui/progress.js';
 import { popupExample } from './popup-specimens.js';
-import { checkboxLabel, radioLabel, toggle } from './ui/selection.js';
+import { checkbox, checkboxLabel, radioLabel, toggle } from './ui/selection.js';
 import { tabGroupSpecimen, tabItemSpecimen } from './tab-specimens.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { datePicker } from './ui/date-picker.js';
 import { conversationTextBlurb } from './ui/conversation.js';
 import { alertIcon, alertBox, chip, status, categoryTag, inputTag } from './ui/feedback.js';
-import { actionDropdown, dropdownItemList, select } from './ui/dropdown.js';
+import { dropdownItem, dropdownMenu, select } from './ui/dropdown.js';
 import { icon, iconNames } from './ui/icon.js';
 import { multiSelectionInput, selectionInput, shortTextInput, selectionStatusOption, selectionTagOption, textAreaInput } from './ui/input-elements.js';
 import { characterCount, countCharacters, inlineFeedback, response } from './ui/input-feedback.js';
-import { button, el, field, input } from '../lib/dom.js';
+import { button, el, field, input, inputLabel } from '../lib/dom.js';
 import { COLOR_GROUPS, CORNER_TOKENS, DIVIDER_TOKENS, ICON_TOKENS, SHADOW_TOKENS, SPACING_TOKENS, TYPE_STYLES } from '../data/foundations.js';
-import { inputElementModes } from '../data/componentNav.js';
+import { inputControlModes } from '../data/componentNav.js';
 import { claimFixtures } from '../prototype/fixtures.js';
 import { renderPrototype } from '../prototype/render.js';
 import { makeSpec } from '../prototype/spec.js';
@@ -81,12 +82,13 @@ function foundation(name) {
 
 }
 
-export function checkboxExamples(size) {
-  return row(checkboxLabel('Unselected', { size }),
-      checkboxLabel('Selected', { size, checked: true }),
-      checkboxLabel('Indeterminate', { size, indeterminate: true }),
-      checkboxLabel('Disabled', { size, disabled: true }),
-      checkboxLabel('Selected and disabled', { size, disabled: true, checked: true }));
+export function checkboxExamples(size, withText = true) {
+  const example = (label, attributes) => withText
+    ? checkboxLabel(label, { size, ...attributes })
+    : checkbox({ size, 'aria-label': label, ...attributes });
+  return row(example('Unselected'), example('Selected', { checked: true }),
+    example('Indeterminate', { indeterminate: true }), example('Disabled', { disabled: true }),
+    example('Selected and disabled', { disabled: true, checked: true }));
 }
 
 function checkExample() {
@@ -100,11 +102,25 @@ function radioExample(name) {
       radioLabel(label, { name: 'review-team', checked: index === 0, disabled: index === 3 })));
 }
 
-function characterCountExample() {
-  const count = characterCount(0, 40, { id: 'youlify-character-count-example' });
-  const control = input({ placeholder: 'Please enter', 'aria-describedby': count.counter.id,
-    onInput: ({ target }) => count.setCount(countCharacters(target.value)) });
-  return stack(field('Review note', control), count.counter);
+function interactiveFeedbackExample() {
+  const limit = 40;
+  const count = characterCount(0, limit, { id: 'inline-feedback-count' });
+  const message = el('div', { id: 'inline-feedback-message', role: 'status' }, 'Enter up to 40 characters.');
+  const control = shortTextInput();
+  control.setAttribute('aria-describedby', message.id + ' ' + count.counter.id);
+  control.addEventListener('input', () => {
+    const length = countCharacters(control.value);
+    const overLimit = length > limit;
+    count.setCount(length);
+    control.setAttribute('aria-invalid', String(overLimit));
+    control.dataset.inputState = overLimit ? 'error' : 'default';
+    if (overLimit && !message.querySelector('.is-error')) {
+      message.replaceChildren(response('Use 40 characters or fewer.', 'error'));
+    } else if (!overLimit && message.firstElementChild) {
+      message.textContent = 'Enter up to 40 characters.';
+    }
+  });
+  return stack(field('Review Note', control), inlineFeedback(message, count.counter));
 }
 
 const inputDemoTags = ['Worker’s Comp', 'Medicare', 'Commercial', 'Appeals', 'Primary', 'Secondary', 'In network', 'Follow-up', 'Review'];
@@ -148,7 +164,8 @@ export function inlineFeedbackExample(state = 'Empty') {
 function inputElementExamples(mode, primary) {
   const type = mode?.id || 'selection';
   const name = mode?.name || 'Selection';
-  if (primary) return field(name, inputElementExample(type, 'default', name));
+  if (type === 'input-label') return inputLabel('Review Note');
+  if (primary) return inputElementExample(type, 'default', name);
   if (type !== 'selection') return inputElementExample(type, 'filled', name);
   return el('div', { class: 'input-element-grid' },
     ...[
@@ -172,30 +189,21 @@ function disclosure(label, content) {
 export function dropdownItemExamples({ mode, primary, compact, glyph }) {
   const multiple = mode?.id === 'multi-select';
   const groups = [
-    ['Text', ['Billing review', 'Appeals team', 'Payer follow-up']],
-    ['Status', [status('In review', 'quarter'), status('In progress', 'half'), status('Complete', 'done')]],
-    ['Tag', [categoryTag('Worker’s Comp', 'pink'), categoryTag('Medicare', 'yellow'), categoryTag('Commercial', 'teal'), categoryTag('Appeals', 'purple')]],
+    ['Text', 'Billing review'],
+    ['Status', status('In review', 'quarter')],
+    ['Tag', categoryTag('Worker’s Comp', 'pink')],
   ];
-  function menu([label, options]) {
-    return dropdownItemList(options.map((content, index) => ({
-      content, selected: index === 1 || (multiple && index === 0), glyph: label === 'Text' ? glyph : null,
-    })), { label: label + ' options', multiple, compact });
-  }
-  if (primary) return menu(groups[0]);
-  return el('div', { class: 'dropdown-item-examples' }, groups.map((group) => el('div', null,
-    el('h3', { class: 'youlify-type-label-large-semibold' }, group[0]), menu(group))));
+  const item = (content, iconName) => dropdownItem(content, {
+    selected: true, checkboxMarker: multiple, marked: !multiple, compact, glyph: iconName,
+  });
+  if (primary) return el('div', { class: 'dropdown-item-preview', inert: true }, item(groups[0][1], glyph));
+  return el('div', { class: 'dropdown-item-examples', inert: true }, groups.map(([label, content]) =>
+    el('div', null, el('h3', { class: 'youlify-type-label-medium-semibold' }, label), item(content))));
 }
 
 export function dropdownExample(glyph) {
-  const message = el('p', { role: 'status', class: 'specimen-feedback' });
-  const actions = ['View details', 'Assign claim', 'Create appeal draft'].map((label) => ({
-    label, glyph, onSelect: () => { message.textContent = label + ' selected.'; },
-  }));
-  return stack(row(actionDropdown('Claim actions', actions)), message);
-}
-
-export function quickInfoHeaderExample(withIcon = true) {
-  return row(el('strong', null, 'Expected payment'), withIcon && icon('information'));
+  return dropdownMenu(['View details', 'Assign claim', 'Create appeal draft'].map((label) =>
+    dropdownItem(label, { role: 'menuitem', glyph, compact: true })), { specimen: true });
 }
 
 export function filterExample(withSearch, withIcon = true) {
@@ -265,15 +273,36 @@ function formListExample(primary) {
   return primary ? stack(form, message) : readOnly();
 }
 
+export function sliderExample(state) {
+  const output = el('output');
+  const control = el('input', {
+    class: 'youlify-slider', type: 'range', min: 0, max: 100, value: state === 'Dragging' ? 65 : 40,
+    'data-preview-state': state?.toLowerCase(),
+    'aria-label': state ? 'Review threshold' : null,
+    onInput: sync,
+  });
+  function sync() {
+    control.style.setProperty('--youlify-slider-progress', control.valueAsNumber / 100);
+    output.value = control.value + '%';
+  }
+  sync();
+  if (state) return row(control, output);
+  const labeled = field('Review threshold', control);
+  output.htmlFor = control.id;
+  return stack(labeled, output);
+}
+
 function progressExample(compact) {
   if (compact) return row(progressIndicator(15, { size: 'small' }), progressIndicator(15));
   return stack([24, 68, 100].map((value) => row(progressMeter(value, { label: 'Review progress' }))));
 }
 
-function dismissibleWarning() {
+export function dismissibleWarning(state) {
+  const dismissed = state === 'Dismissed';
   const notice = warningBanner('Confirm payer eligibility before submitting this claim.');
-  const close = button('Dismiss', { tone: 'text', size: 'sm', onClick: () => { notice.hidden = true; restore.hidden = false; restore.focus(); } });
-  const restore = button('Show warning', { hidden: true, onClick: () => { notice.hidden = false; restore.hidden = true; close.focus(); } });
+  notice.hidden = dismissed;
+  const close = button('Dismiss', { tone: 'link', size: 'sm', onClick: () => { notice.hidden = true; restore.hidden = false; restore.focus(); } });
+  const restore = button('Show warning', { hidden: !dismissed, onClick: () => { notice.hidden = false; restore.hidden = true; close.focus(); } });
   notice.append(close);
   return stack(notice, row(restore));
 }
@@ -282,10 +311,6 @@ function tableExample() {
   const spec = makeSpec('clearinghouse');
   spec.nodes.shift();
   return renderPrototype(spec);
-}
-
-function detailsExample(label) {
-  return disclosure(label, 'The selected payer determines the next review step for the claim.');
 }
 
 function datePickerExample() {
@@ -328,7 +353,7 @@ const primaryExamples = {
   Message: () => el('p', { class: 'message-bubble' }, 'Show claims awaiting review.'),
   'Table Header Cell': () => dataTable(['Claim ID', 'Payer', 'Expected payment'], []),
   'Table Content Cell': () => dataTable([], [['CLM-10482', 'Aetna', '$240.00']]),
-  'Data Table': tableExample,
+  'Primary Table': tableExample,
   Toggle: () => toggle('Show closed claims'),
   'Progress Indicator': () => progressIndicator(15),
   Progress: () => row(progressMeter(68, { label: 'Review progress' })),
@@ -346,9 +371,9 @@ export function specimen(record, { primary = false, mode } = {}) {
       alertIcon('warning', 'Warning'), alertIcon('delete', 'Delete'), alertIcon('error', 'Alert'),
       alertIcon('pending', 'Pending'), alertIcon('success', 'Success'), alertIcon('loading', 'Loading'),
       alertIcon('timeout', 'Time Out'), alertIcon('info', 'Number', { number: 1 }), alertIcon('info', 'Information'),
-      alertIcon('error', 'Alert on white', { white: true }), alertIcon('success', 'Success on white', { white: true }));
-    case 'Profile Image': return row(profileImage(), el('span', null, 'Alex Rivera'));
-    case 'Character Count': return characterCountExample();
+      alertIcon('error', 'Alert on white', { white: true }), alertIcon('success', 'Success on white', { white: true }),
+      alertIcon('step-active', 'Step Active', { number: 1 }), alertIcon('step-inactive', 'Step Inactive', { number: 1 }));
+    case 'Profile Image': return profileImage();
     case 'Response': return response('Review saved.', 'success');
     case 'Breadcrumbs Item': return crumbs(true);
     case 'Breadcrumbs': return crumbs(false);
@@ -358,15 +383,17 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Dropdown Menu': return dropdownExample();
     case 'Input Elements': return inputElementExamples(mode, primary);
     case 'Message Box': return field('Review message', textAreaInput({ composer: true, feedback: true }), 'Keep the message to 40 characters.');
-    case 'Inline Feedback': return inlineFeedbackExample();
+    case 'Inline Feedback': return interactiveFeedbackExample();
     case 'Input': return el('div', { class: 'input-element-grid input-field-grid' },
-      inputElementModes.map(({ id }) => inputFieldExample(id)));
+      inputControlModes.map(({ id }) => inputFieldExample(id)));
     case 'Chips': return stack(...['large', 'medium', 'small'].map(chipExamples));
     case 'Navigation Section Label': return navigationSectionLabel('Revenue cycle');
     case 'Primary Navigation Option': return navigationOptionExample('primary');
     case 'Secondary Navigation Option': return navigationOptionExample('secondary');
+    case 'Navigation Header': return navigationMoleculeExample('header');
+    case 'Navigation Section': return navigationMoleculeExample('section');
+    case 'Navigation Footer': return navigationMoleculeExample('footer');
     case 'Navigation': return navigationExample();
-    case 'Quick Info Header': return quickInfoHeaderExample();
     case 'Status': return row(
       status('1/4', 'quarter'), status('1/2', 'half'), status('3/4', 'threeQuarters'), status('4/4', 'done'),
       status('AI', 'ai'), status('Denied', 'denied'), status('Draft', 'draft'), status('Archived', 'archived'),
@@ -377,28 +404,30 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Button Tab': return tabGroupSpecimen('button');
     case 'Input Tag': return primaryExamples['Input Tag']();
     case 'Category Tag': return primaryExamples['Category Tag']();
-    case 'Steps': return steps(['Review', 'Prepare', 'Confirm']);
+    case 'Steps': return steps(['Add Payment Batch Info', 'Add EOB Details'], { current: 1 });
     case 'Radio Selection Item': return radioExample('Assign to');
     case 'Radio Selection': return radioExample('Review team');
     case 'Toast': return stack(notificationPopupExample('Success'), notificationPopupExample('Failed'));
-    case 'Card': return informationCard('Claim information', [['Claim ID', 'CLM-10482'], ['Payer', 'Blue Shield'], ['Shortfall', '$95.00']]);
+    case 'Card': return cardExample(mode?.id);
     case 'Display Form Text': return el('dl', null, displayFormText('Payer', 'Blue Shield'));
     case 'Filter Item': return filterExample(false);
     case 'Filter Bar & Dropdown Menu': return filterExample(true);
-    case 'Slider': {
-      const value = el('output', null, '40%');
-      return stack(field('Review threshold', el('input', { type: 'range', min: 0, max: 100, value: 40,
-        onInput: ({ target }) => { value.textContent = target.value + '%'; } })), value);
-    }
+    case 'Slider': return sliderExample();
     case 'Table Header Cell': return tableCellSpecimens('Header');
     case 'Table Content Cell': return tableCellSpecimens('Body');
     case 'Secondary Table': return secondaryTableSpecimen();
-    case 'Data Table': return tableExample();
+    case 'Primary Table': return tableExample();
     case 'Warning Banner': return dismissibleWarning();
-    case 'Text Paragraph': return el('p', { class: 'youlify-type-label-medium-medium' }, 'The payer reimbursed less than expected. Review the remittance and determine whether to appeal.');
     case 'Footer': return productFooter(['Questions? Email us at ', el('a', { href: 'mailto:onboarding@youlify.com' }, 'onboarding@youlify.com')], 'Copyright © 2024-2025 Youlify. All rights reserved.');
     case 'Toggle': return row(toggle('Show closed claims'), toggle('Show unread claims', { checked: true }), toggle('Locked setting', { disabled: true }));
-    case 'Tooltips': return tooltip('Expected payment', 'The contracted amount for this service.');
+    case 'Tooltips': {
+      const message = 'Contracted payment amount';
+      if (primary) return tooltip(message);
+      return el('div', { class: 'tooltip-variants' },
+        ['Bottom Left', 'Bottom Right', 'Left Up', 'Right Up', 'Up Left', 'Up Right'].map((direction) =>
+          el('div', null, el('h3', null, direction),
+            tooltip(message, { direction: direction.toLowerCase().replace(' ', '-') }))));
+    }
     case 'Progress Indicator': return progressExample(true);
     case 'Progress': return progressExample(false);
     case 'Form List Row & Section': return claimFormSection(input({ value: 'Payment below expected amount' }), select(['Blue Shield', 'Aetna', 'Medicare']));
@@ -411,14 +440,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Message': return stack(el('p', { class: 'message-bubble' }, 'Show claims awaiting review.'), el('p', { class: 'message-bubble reply' }, '4 sample claims are awaiting review.'));
     case 'Pagination': return pagination({ total: 72 });
     case 'Popup Window': return popupExample(mode?.id, { primary });
-    case 'Quick Info': return detailsExample('What is expected payment?');
     case 'Upload File': return fileUploadExample();
-    case 'Upload File Window': return uploadWindowExample();
-    case 'Data Visualization Axis': {
-      const spec = makeSpec('underpayments');
-      spec.nodes = spec.nodes.filter((item) => item.type === 'chart');
-      return renderPrototype(spec);
-    }
     default: throw new Error('Missing specimen for ' + record.name);
   }
 }
@@ -428,5 +450,6 @@ export function hasVariantExamples(name, mode) {
   if (name === 'Popup Window') return mode?.id === 'input';
   if (name === 'Input Elements') return !mode || mode.id === 'selection';
   if (name === 'Input Tag') return false;
+  if (name === 'Tooltips') return true;
   return Object.hasOwn(primaryExamples, name) || ['Form List', 'Dropdown Menu Item', 'Chip'].includes(name);
 }

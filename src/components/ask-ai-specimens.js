@@ -80,6 +80,7 @@ export function askAIConversationExamples() {
 function componentLink(name) {
   const href = {
     'Icon Only Button': componentHref('Button', 'icon-only-button'),
+    'Metric Card': componentHref('Card', 'metric-card'),
     'Text Button': componentHref('Button', 'text-button'),
     'Short Text Input': componentHref('Input Elements', 'short-text-input'),
     'Text Area': componentHref('Input Elements', 'text-area'),
@@ -91,13 +92,13 @@ export function askAIConversationComponents() {
   const rows = [
     ['Conversation Header', ['Page Header', 'Text Button', 'Icon Only Button'],
       'Show the title and offer back and rename actions.'],
-    ['Conversation Navigation', ['Product Sidebar', 'Short Text Input', 'Text Button'],
+    ['Conversation Navigation', ['Navigation', 'Short Text Input', 'Text Button'],
       'When a product supports saved conversations or scheduled tasks, show them in a separate collapsible panel with search and New Conversation.'],
     ['User Prompt', ['Conversation Text Blurb'],
       'Place the exact prompt on the right. Limit the blurb to 600 px.'],
-    ['Reply Copy', ['Text Paragraph', 'Divider', 'Category Tag'],
+    ['Reply Copy', ['Typography', 'Divider', 'Category Tag'],
       'Use headings, paragraphs, and lists to structure the answer. Use linked tags for inline encounter references.'],
-    ['Tables and Files', ['Data Table', 'Table Header Cell', 'Table Content Cell', 'Upload File'],
+    ['Tables and Files', ['Primary Table', 'Table Header Cell', 'Table Content Cell', 'Upload File'],
       'Use tables for costs or related claim rows. Put row actions in an action column and downloadable files below the data.'],
     ['Graphs', ['Bar and Line Chart', 'Horizontal Bar Chart', 'Pie Chart', 'Tooltips'],
       'Show a legend, labels, values, and any related-claims action. A separate graph tray can collect charts from the thread.'],

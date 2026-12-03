@@ -3,11 +3,11 @@
   appearance: none; inline-size: var(--youlify-progress-meter-width); block-size: 6px;
   flex-shrink: 0;
   background: var(--youlify-color-gray-200); color: var(--youlify-color-gray-900);
-  border: 0; border-radius: 999px; overflow: hidden;
+  border: 0; border-radius: var(--youlify-corner-pill); overflow: hidden;
 }
 .youlify-progress-meter::-webkit-progress-bar { background: var(--youlify-color-gray-200); }
-.youlify-progress-meter::-webkit-progress-value { background: var(--youlify-color-gray-900); border-radius: 999px; }
-.youlify-progress-meter::-moz-progress-bar { background: var(--youlify-color-gray-900); border-radius: 999px; }
+.youlify-progress-meter::-webkit-progress-value { background: var(--youlify-color-gray-900); border-radius: var(--youlify-corner-pill); }
+.youlify-progress-meter::-moz-progress-bar { background: var(--youlify-color-gray-900); border-radius: var(--youlify-corner-pill); }
 .youlify-progress-value { font: var(--youlify-type-label-medium-medium); }
 .youlify-progress-ring {
   --youlify-progress-ring-size: 180px;
@@ -16,10 +16,10 @@
   --youlify-progress-ring-arc-width: 12px;
   width: var(--youlify-progress-ring-size); height: var(--youlify-progress-ring-size); display: inline-flex;
   flex-direction: column; align-items: center; justify-content: center; position: relative;
-  color: var(--youlify-color-gray-0); border-radius: 50%; background: var(--youlify-color-primary-default);
+  color: var(--youlify-color-gray-0); border-radius: var(--youlify-corner-round); background: var(--youlify-color-primary-default);
 }
 .youlify-progress-ring::before, .youlify-progress-ring::after {
-  content: ''; position: absolute; border-radius: 50%; inset: var(--youlify-progress-ring-inset); pointer-events: none;
+  content: ''; position: absolute; border-radius: var(--youlify-corner-round); inset: var(--youlify-progress-ring-inset); pointer-events: none;
 }
 .youlify-progress-ring::before {
   inset: calc(var(--youlify-progress-ring-inset) + (var(--youlify-progress-ring-arc-width) - var(--youlify-progress-ring-track-width)) / 2);

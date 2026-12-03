@@ -41,21 +41,30 @@
 
 .youlify-navigation {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--youlify-spacing-16);
   width: min(260px, 100%);
-  padding: var(--youlify-spacing-24) 0 var(--youlify-spacing-16);
+  padding-block-end: var(--youlify-spacing-16);
   color: var(--youlify-color-gray-0);
 }
-.youlify-navigation-header {
+.youlify-navigation-header-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--youlify-spacing-8) var(--youlify-spacing-24);
+  gap: var(--youlify-spacing-12);
+  min-height: calc(var(--youlify-spacing-72) + var(--youlify-spacing-12));
+  padding: var(--youlify-spacing-16) var(--youlify-spacing-16) var(--youlify-spacing-0) var(--youlify-spacing-24);
 }
-.youlify-navigation .youlify-navigation-toggle { color: inherit; }
-.youlify-navigation .youlify-navigation-toggle:is(:hover, :active) { background: var(--youlify-color-gray-800); }
-.youlify-navigation-context, .youlify-navigation-footer { display: grid; gap: var(--youlify-spacing-8); }
+.youlify-navigation-header .youlify-navigation-header-action { color: inherit; }
+.youlify-navigation-header .youlify-navigation-header-action:is(:hover, :active) { background: var(--youlify-color-gray-800); }
+.youlify-navigation-context, .youlify-navigation-footer { display: grid; grid-template-columns: minmax(0, 1fr); }
+.youlify-navigation-context-row { display: flex; align-items: center; }
+.youlify-navigation-context-row + .youlify-navigation-context-row { margin-block-start: var(--youlify-spacing-8); }
+.youlify-navigation.has-stroke .youlify-navigation-context-row + .youlify-navigation-context-row {
+  padding-block-start: var(--youlify-spacing-8);
+  border-block-start: 1px solid var(--youlify-color-gray-800);
+}
+.youlify-navigation-context-action { margin-inline-end: var(--youlify-spacing-16); }
 .youlify-navigation-account, .youlify-navigation-profile {
   display: flex;
   align-items: center;
@@ -66,6 +75,8 @@
   border-radius: var(--youlify-corner-4);
   font: var(--youlify-type-label-medium-medium);
 }
+.youlify-navigation-account { flex: 1; min-width: 0; }
+.youlify-navigation-account-name { min-width: 0; overflow-wrap: anywhere; }
 .youlify-navigation-account-icon {
   width: 24px;
   height: 24px;
@@ -83,12 +94,21 @@
   list-style: none;
 }
 .youlify-navigation-group > summary::-webkit-details-marker { display: none; }
-.youlify-navigation-group > summary > .youlify-navigation-section-label { color: inherit; }
+.youlify-navigation-group > summary { color: var(--youlify-color-gray-500); }
 .youlify-navigation-group[open] [data-youlify-icon='Add'],
 .youlify-navigation-group:not([open]) [data-youlify-icon='Minus'] { display: none; }
-.youlify-navigation.has-stroke :is(.youlify-navigation-group, .youlify-navigation-footer) { border-top: 1px solid var(--youlify-color-gray-800); }
-.youlify-navigation ul { margin: 0; padding: 0; list-style: none; }
-.youlify-navigation-utilities { display: flex; justify-content: space-between; }
+.youlify-navigation.has-stroke :is(.youlify-navigation-group, .youlify-navigation-utilities, .youlify-navigation-footer-account) {
+  border-block-start: 1px solid var(--youlify-color-gray-800);
+}
+.youlify-navigation ul { margin: 0; padding: var(--youlify-spacing-0); list-style: none; }
+.youlify-navigation .youlify-navigation-utilities {
+  display: flex; justify-content: space-between;
+  margin-inline: var(--youlify-spacing-24);
+  padding-block: var(--youlify-spacing-8);
+}
+.youlify-navigation-footer-account {
+  display: grid; gap: var(--youlify-spacing-12); padding: var(--youlify-spacing-8) var(--youlify-spacing-24) var(--youlify-spacing-16);
+}
 .youlify-navigation-utilities .youlify-navigation-option-label { display: none; }
 .youlify-navigation-utilities .youlify-navigation-option { justify-content: center; }
 .youlify-navigation-group .youlify-navigation-option.is-secondary {
@@ -97,13 +117,22 @@
   padding-inline-start: calc(var(--youlify-spacing-32) + var(--youlify-spacing-16));
   color: var(--youlify-color-gray-100);
 }
-.youlify-navigation-profile { margin-inline: var(--youlify-spacing-24); padding-inline: var(--youlify-spacing-12); }
+.youlify-navigation-profile { padding-inline: var(--youlify-spacing-12); }
+.youlify-navigation.navigation-molecule-specimen { padding-block-end: 0; }
+.youlify-navigation-brand {
+  display: inline-block; flex: 1 1 auto; min-width: 0; height: 24px;
+  background: url('/brand/youlify-logo-light.png') left center / contain no-repeat;
+}
 .youlify-navigation.is-collapsed { width: min(96px, 100%); }
-.youlify-navigation.is-collapsed :is(.youlify-navigation-header, .youlify-navigation-account, .youlify-navigation-profile) { justify-content: center; }
-.youlify-navigation.is-collapsed :is(.youlify-product-sidebar-brand, .youlify-navigation-account-name,
+.youlify-navigation.is-collapsed :is(.youlify-navigation-header-bar, .youlify-navigation-account, .youlify-navigation-profile) { justify-content: center; }
+.youlify-navigation.is-collapsed .youlify-navigation-header-bar { padding-inline: var(--youlify-spacing-8); }
+.youlify-navigation.is-collapsed .youlify-navigation-account { padding-inline: var(--youlify-spacing-12); }
+.youlify-navigation.is-collapsed :is(.youlify-navigation-brand, .youlify-navigation-header-extra,
+  .youlify-navigation-context-action, .youlify-navigation-account-name,
   .youlify-navigation-account > .youlify-icon, .youlify-navigation-profile > span:not(.native-avatar),
-  .youlify-navigation-group .youlify-navigation-option-label, .youlify-navigation-group li:has(.is-secondary),
+  .youlify-navigation-footer-account .youlify-navigation-option-label, .youlify-navigation-group .youlify-navigation-option-label, .youlify-navigation-group li:has(.is-secondary),
   .youlify-navigation-group > summary) { display: none; }
 .youlify-navigation.is-collapsed .youlify-navigation-utilities { flex-direction: column; }
+.youlify-navigation.is-collapsed .youlify-navigation-footer-account .youlify-navigation-option { padding-inline: 0; }
 .youlify-navigation.is-collapsed .youlify-navigation-option { justify-content: center; }
 .youlify-navigation.is-collapsed .youlify-navigation-sections { padding-inline: var(--youlify-spacing-12); }

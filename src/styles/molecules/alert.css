@@ -1,7 +1,7 @@
 /* Toast 7278:7362 / 7278:7364. */
 .native-alert {
-  display: flex; align-items: center; gap: 10px;
-  min-height: 44px; padding: var(--youlify-spacing-8) var(--youlify-spacing-12);
+  display: flex; align-items: center; gap: var(--youlify-spacing-8);
+  padding: var(--youlify-spacing-8) var(--youlify-spacing-12);
   color: var(--youlify-color-gray-900); background: var(--youlify-alert-background, var(--youlify-color-blue-100));
   border-radius: var(--youlify-corner-4);
   font: var(--youlify-type-label-medium-medium);
@@ -9,18 +9,25 @@
 .youlify-alert-copy { min-width: 0; }
 .youlify-alert-copy strong { font: inherit; }
 .native-alert p { margin-top: var(--youlify-spacing-4); }
+.native-alert:not(.is-success, .is-error) { min-height: 44px; }
 .native-alert:is(.is-success, .is-error) {
   width: fit-content;
   max-width: 100%;
-  min-height: 56px;
   padding: var(--youlify-spacing-12);
 }
 .native-alert:is(.is-success, .is-error) .youlify-alert-copy { overflow-wrap: anywhere; }
 .native-alert.is-success { --youlify-alert-background: var(--youlify-color-green-light-2); }
 .native-alert.is-warning { --youlify-alert-background: var(--youlify-color-yellow-light-2); }
 .native-alert.is-error { --youlify-alert-background: var(--youlify-color-red-light-2); }
+.youlify-icon-symbol {
+  display: inline-grid; place-items: center; flex: none;
+  padding: var(--youlify-spacing-4); border-radius: var(--youlify-corner-round);
+  min-width: calc(16px + 2 * var(--youlify-spacing-4));
+  min-height: calc(16px + 2 * var(--youlify-spacing-4));
+  font: var(--youlify-type-label-small-semibold);
+}
+.youlify-icon-symbol > strong { font: inherit; }
 .youlify-alert-icon {
-  display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%;
   color: var(--youlify-alert-icon-color, var(--youlify-color-primary-default));
   background: var(--youlify-alert-icon-background, var(--youlify-color-blue-100));
 }
@@ -39,5 +46,10 @@
 @media (prefers-reduced-motion: reduce) {
   .youlify-alert-icon.is-loading > [data-youlify-icon='Hourglass'] { animation: none; }
 }
+.youlify-alert-icon:is(.is-step-active, .is-step-inactive) {
+  --youlify-alert-icon-color: var(--youlify-color-gray-0);
+  --youlify-alert-icon-background: var(--youlify-color-gray-500);
+}
+.youlify-alert-icon.is-step-active { --youlify-alert-icon-background: var(--youlify-color-gray-900); }
 .youlify-alert-icon.is-white { background: var(--youlify-color-gray-0); }
 .native-alert > button { margin-inline-start: auto; flex: 0 0 auto; }

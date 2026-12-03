@@ -16,7 +16,6 @@ export const figmaSources = {
   "Input Elements": ["34:1217", 42],
   "Chips": ["3230:3116", 206],
   "Navigation Section Label": ["3992:8651", 1],
-  "Quick Info Header": ["3440:3283", 2],
   "Status": ["2053:3305", 12],
   "Tab Menu Item": ["72:2770", 18],
   "Tag": ["5770:6491", 38],
@@ -33,7 +32,6 @@ export const figmaSources = {
   "Tabs": ["3430:2966", 7],
   "Data Table Cell": ["69:2099", 38],
   "Warning Banner": ["31:1365", 18],
-  "Text Paragraph": ["2029:786", 2],
   "Footer": ["3459:3725", 1],
   "Toggle": ["5928:5064", 4],
   "Tooltips": ["3459:3730", 18],
@@ -51,11 +49,8 @@ export const figmaSources = {
   "Navigation": ["75:982", 16],
   "Pagination": ["3282:814", 1],
   "Popup Window": ["2474:4013", 5],
-  "Quick Info": ["3430:2967", 3],
-  "Data Table": ["3230:5782", 0],
-  "Upload File Window": ["2500:2646", 11],
+  "Primary Table": ["3230:5782", 0],
   "Progress": ["5512:1466", 3],
-  "Data Visualization Axis": ["7266:8362", 0],
 };
 
 export const figmaFileUrl = "https://www.figma.com/design/jZ0HJLMQ4sgrRr6wobo9Na/Youlify-Design-System-New";

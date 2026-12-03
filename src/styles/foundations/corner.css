@@ -1,10 +1,16 @@
 /* Foundation: Corner Radius */
 :root {
+  --youlify-corner-0: 0px;
   --youlify-corner-2: 2px;
   --youlify-corner-4: 4px;
   --youlify-corner-8: 8px;
+  --youlify-corner-pill: 999px;
+  --youlify-corner-round: 50%;
 }
 
+.youlify-corner-0 { border-radius: var(--youlify-corner-0); }
 .youlify-corner-2 { border-radius: var(--youlify-corner-2); }
 .youlify-corner-4 { border-radius: var(--youlify-corner-4); }
 .youlify-corner-8 { border-radius: var(--youlify-corner-8); }
+.youlify-corner-pill { border-radius: var(--youlify-corner-pill); }
+.youlify-corner-round { border-radius: var(--youlify-corner-round); }

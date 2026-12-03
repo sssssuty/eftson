@@ -197,9 +197,10 @@ export const SPACING_TOKENS = [
 ];
 
 export const cornerDescription =
-  'Corner Radius controls how much rectangular corners round. Corner-2 is for medium and small buttons only, Corner-8 is for conversation and message blurbs only, and Corner-4 is the default for everything else.';
+  'Use Corner-4 for standard rectangular surfaces, Corner-2 for medium and small buttons, and Corner-8 for conversation and message blurbs. Use Corner-0 for square corners, Corner-Pill for rounded ends, and Corner-Round for circular elements.';
 
 export const CORNER_TOKENS = [
+  { token: 'Corner-0', size: '0px', className: 'youlify-corner-0', cssVar: '--youlify-corner-0', use: 'Square corners' },
   {
     token: 'Corner-2',
     size: '2px',
@@ -221,6 +222,8 @@ export const CORNER_TOKENS = [
     cssVar: '--youlify-corner-8',
     use: 'Conversation and message blurbs only',
   },
+  { token: 'Corner-Pill', size: '999px', className: 'youlify-corner-pill', cssVar: '--youlify-corner-pill', use: 'Rounded ends' },
+  { token: 'Corner-Round', size: '50%', className: 'youlify-corner-round', cssVar: '--youlify-corner-round', use: 'Circular elements' },
 ];
 
 export const SHADOW_TOKENS = [

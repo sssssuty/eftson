@@ -26,6 +26,10 @@ export function button(label, { tone = 'outline', size = 'md', class: extra = ''
   }, label);
 }
 
+export function inputLabel(label, attributes) {
+  return el('label', { class: 'youlify-input-label', ...attributes }, label);
+}
+
 let nextFieldId = 0;
 
 export function field(label, control, hint) {
@@ -33,7 +37,7 @@ export function field(label, control, hint) {
   if (!target.id) target.id = 'youlify-field-' + ++nextFieldId;
   const hintId = target.id + '-hint';
   if (hint) target.setAttribute('aria-describedby', [hintId, target.getAttribute('aria-describedby')].filter(Boolean).join(' '));
-  return el('div', { class: 'native-field' }, el('label', { htmlFor: target.id }, label),
+  return el('div', { class: 'native-field' }, inputLabel(label, { htmlFor: target.id }),
     control, hint && el('small', { id: hintId }, hint));
 }
 

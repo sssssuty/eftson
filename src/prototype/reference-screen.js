@@ -1,4 +1,4 @@
-import { productSidebar } from '../components/ui/workspace.js';
+import { navigation } from '../components/ui/navigation.js';
 import { pageHeader } from '../components/ui/surfaces.js';
 import { referenceTemplates } from '../data/templates.js';
 import { el } from '../lib/dom.js';
@@ -27,12 +27,12 @@ const workspaceGroups = [
   ]],
 ];
 
-export function workspaceNavigation(current, options) {
-  return productSidebar(workspaceGroups.map(([title, items]) => ({ title,
+export function workspaceNavigation(current, { collapsed = false } = {}) {
+  return navigation(workspaceGroups.map(([title, items]) => ({ title,
     items: items.map(([id, label, glyph]) => ({
       href: '#/playground?template=' + id, label, glyph, current: id === current,
     })),
-  })), options);
+  })), { collapsed, label: 'Product navigation' });
 }
 
 function nodeState(node, runtime) {
@@ -69,6 +69,6 @@ export function renderReferenceNode(node, runtime) {
 export function referenceWorkspace(spec, layout) {
   const review = spec.nodes.some(({ type }) => type === 'denial-resolution');
   return el('div', { class: 'template-workspace' },
-    workspaceNavigation(spec.template, { condensed: review }),
+    workspaceNavigation(spec.template, { collapsed: review }),
     el('div', { class: 'template-workspace-main' }, layout));
 }

@@ -5,9 +5,7 @@
   font: var(--youlify-type-label-medium-medium);
 }
 .youlify-status-icon {
-  width: 24px; height: 24px;
-  flex: 0 0 24px; display: inline-grid; place-items: center;
-  border-radius: 50%; background: var(--youlify-status-icon-background, var(--youlify-color-gray-100));
+  background: var(--youlify-status-icon-background, var(--youlify-color-gray-100));
 }
 .native-status:is(.is-quarter, .is-draft) { --youlify-status-icon-color: var(--youlify-color-blue-400); --youlify-status-icon-background: var(--youlify-color-blue-50); }
 .native-status.is-half { --youlify-status-icon-color: var(--youlify-color-purple-dark); --youlify-status-icon-background: var(--youlify-color-purple-light); }

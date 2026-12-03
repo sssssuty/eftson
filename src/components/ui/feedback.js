@@ -50,13 +50,18 @@ export function inputTag(label, { onRemove, disabled } = {}) {
     'data-disabled': disabled || null,
     'aria-label': onRemove ? 'Remove ' + label : null,
     onClick: onRemove,
-  }, label, trailing);
+  }, el('span', { class: 'youlify-input-tag-label' }, label), trailing);
 }
 
 export function alertIcon(tone = 'info', label, { white = false, number } = {}) {
-  const glyph = alertGlyphs[tone] || alertGlyphs.info;
+  return iconSymbol(alertGlyphs[tone] || alertGlyphs.info, {
+    className: 'youlify-alert-icon is-' + tone + (white ? ' is-white' : ''), label, number,
+  });
+}
+
+function iconSymbol(glyph, { className, label, number } = {}) {
   return el('span', {
-    class: 'youlify-alert-icon is-' + tone + (white ? ' is-white' : ''),
+    class: 'youlify-icon-symbol ' + className,
     role: label ? 'img' : null,
     'aria-label': label,
     'aria-hidden': label ? null : true,
@@ -72,10 +77,10 @@ export function alertBox(title, detail, tone = 'info') {
       : [el('strong', null, title), detail && el('p', null, detail)]));
 }
 
-export function status(label, tone = 'neutral', { withIcon = true } = {}) {
+export function status(label, tone = 'neutral', { withIcon = true, glyph } = {}) {
   const variant = Object.hasOwn(statusAliases, tone) ? statusAliases[tone] : tone;
-  const glyph = Object.hasOwn(statusGlyphs, variant) ? statusGlyphs[variant] : statusGlyphs.text;
+  const symbol = glyph ?? (Object.hasOwn(statusGlyphs, variant) ? statusGlyphs[variant] : statusGlyphs.text);
   return el('span', { class: 'native-status is-' + variant },
-    withIcon && el('span', { class: 'youlify-status-icon' }, icon(glyph)),
+    withIcon && iconSymbol(symbol, { className: 'youlify-status-icon' }),
     label);
 }

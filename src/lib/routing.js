@@ -1,10 +1,11 @@
 import { allComponents, componentSlugs, slugRedirects } from '../data/components.js';
-import { buttonModes, chipModes, dropdownItemModes, inputElementModes, popupModes } from '../data/componentNav.js';
+import { buttonModes, cardModes, chipModes, dropdownItemModes, inputElementModes, popupModes } from '../data/componentNav.js';
 import { docs, legacyDocRoutes } from '../data/design.js';
 import { patterns } from '../data/patterns.js';
 
 const componentModes = new Map([
   ['Chip', chipModes],
+  ['Card', cardModes],
   ['Button', buttonModes],
   ['Input Elements', inputElementModes],
   ['Popup Window', popupModes],
@@ -46,8 +47,12 @@ export function parseRoute(hash = window.location.hash) {
     }
     const modes = componentModes.get(title);
     if (modes) {
-      const mode = modes.find(({ id }) => id === (params.get('mode') || (title === 'Popup Window' && 'warning'))) || modes[0];
-      return { section: 'components', type: 'component', title, params, mode };
+      const requestedMode = params.get('mode') || (slug === 'metric-card' ? 'metric-card' : title === 'Popup Window' ? 'warning' : null);
+      const mode = modes.find(({ id }) => id === requestedMode) || modes[0];
+      const resolutionVariant = title === 'Card' && mode.id === 'information-card'
+        && (slug === 'resolution-section' || params.get('variant') === 'resolution-section');
+      return { section: 'components', type: 'component', title, params,
+        mode: resolutionVariant ? { ...mode, variant: 'resolution-section' } : mode };
     }
     if (title) return { section: 'components', type: 'component', title, params };
   }

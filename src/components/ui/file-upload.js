@@ -1,7 +1,5 @@
 import { button, downloadBlob, el } from '../../lib/dom.js';
-import { dialog } from './dialog.js';
 import { icon } from './icon.js';
-import { fileDropzone } from './workspace.js';
 
 const outcomes = {
   uploading: ['Uploading', 'Spinner'],
@@ -36,21 +34,4 @@ export function uploadFile(file, { state = 'attached', loaded = 0, onRemove, wit
       })),
     outcome && el('progress', { class: 'youlify-upload-file-progress', value: bytes, max: file.size || 1,
       'aria-label': 'Upload progress for ' + file.name }));
-}
-
-export function uploadFileWindow({ sampleFile, onAttach, withIcon = true } = {}) {
-  let file;
-  const attach = button('Attach file', { tone: 'solid', disabled: true, onClick: () => {
-    if (!file) return;
-    modal.close();
-    onAttach?.(file);
-  } });
-  const picker = fileDropzone('File', { sampleFile, withIcon, onChange: (next) => {
-    file = next;
-    attach.disabled = !file;
-  } });
-  const modal = dialog('Upload file', el('div', { class: 'dialog-body' }, picker.element,
-    el('footer', { class: 'youlify-upload-window-actions' },
-      button('Cancel', { onClick: () => modal.close() }), attach)), 'youlify-upload-file-window');
-  return modal;
 }

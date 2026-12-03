@@ -75,7 +75,7 @@ export const prototypeRegistry = {
   },
   chart: {
     label: 'Analytics chart',
-    components: ['Data Visualization Axis'],
+    components: ['Line Graph'],
     use: 'Compare payers or show a trend. A selected value identifies the next detail or follow-up.',
     props: {
       title: [text, 'Chart title'],
@@ -85,7 +85,7 @@ export const prototypeRegistry = {
   },
   queue: {
     label: 'Claims queue',
-    components: ['Data Table', 'Table Header Cell', 'Table Content Cell', 'Secondary Table', 'Input', 'Dropdown Menu', 'Checkbox', 'Status', 'Button', 'Popup Window'],
+    components: ['Primary Table', 'Table Header Cell', 'Table Content Cell', 'Secondary Table', 'Input', 'Dropdown Menu', 'Checkbox', 'Status', 'Button', 'Popup Window'],
     use: 'Compare and act on repeated claim records. Use the detail panel for record context and confirm bulk changes.',
     props: {
       title: [text, 'Table title'],
@@ -133,22 +133,22 @@ export const prototypeRegistry = {
   },
   'analytics-report': {
     label: 'Revenue cycle report',
-    components: ['Product Sidebar', 'Page Header', 'Metric Card', 'Analytics Chart', 'Heatmap', 'Ranked Breakdown', 'Card',
+    components: ['Navigation', 'Page Header', 'Card', 'Analytics Chart', 'Heatmap', 'Ranked Breakdown',
       'Button', 'Dropdown Menu', 'Input', 'Date Picker', 'Popup Window'],
     use: 'Review sample payment or denial metrics with filters and charts.',
     props: { view: [oneOf(...reportViews), 'Choose a supported payment or denial report view'] },
   },
   'denial-queue': {
     label: 'Denial management queue',
-    components: ['Product Sidebar', 'Page Header', 'Data Table', 'Table Header Cell', 'Table Content Cell', 'Input', 'Dropdown Menu',
+    components: ['Navigation', 'Page Header', 'Primary Table', 'Table Header Cell', 'Table Content Cell', 'Input', 'Dropdown Menu',
       'Checkbox', 'Status', 'Button', 'Pagination', 'Popup Window'],
     use: 'Filter and assign denied claims and open the corresponding resolution workflow.',
     props: {},
   },
   'denial-resolution': {
     label: 'Denial resolution workspace',
-    components: ['Product Sidebar', 'Page Header', 'Breadcrumbs', 'Resolution Section', 'Claim Comparison', 'Document Preview', 'File Dropzone',
-      'Response', 'Data Table', 'Display Form Text', 'Button Tab', 'Underline Tab', 'Button', 'Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
+    components: ['Navigation', 'Page Header', 'Breadcrumbs', 'Card', 'File Dropzone',
+      'Response', 'Primary Table', 'Display Form Text', 'Button Tab', 'Underline Tab', 'Button', 'Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
       'Chips', 'Toast', 'Popup Window'],
     use: 'Review or update one denied encounter using a corrected claim, a medical-records appeal, or a pending documentation workflow.',
     props: {

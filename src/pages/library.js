@@ -7,8 +7,8 @@ import { pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
 import { anatomyRows, bestPractices } from '../data/components.js';
 import { compositionTags } from '../data/component-composition.js';
-import { chipFamilyDetails, componentDetails, dateButtonDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
-import { COLOR_GROUPS, TYPE_STYLES } from '../data/foundations.js';
+import { cardFamilyDetails, chipFamilyDetails, componentDetails, dateButtonDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
+import { COLOR_GROUPS, CORNER_TOKENS, SPACING_TOKENS, TYPE_STYLES } from '../data/foundations.js';
 import { inventory } from '../data/inventory.js';
 import { hasVariantExamples, specimen } from '../components/specimens.js';
 import { button, el, input } from '../lib/dom.js';
@@ -91,6 +91,17 @@ function typographyValue(css) {
   return token ? token.style : [family, css.fontSize + ' / ' + css.lineHeight, 'weight ' + css.fontWeight].join(' · ');
 }
 
+function measurementValue(property, value, style) {
+  const tokens = /corner radius/i.test(property) ? CORNER_TOKENS
+    : /\b(?:padding|gap|inset)\b/i.test(property) ? SPACING_TOKENS : null;
+  if (!tokens) return value;
+
+  const tokenBySize = new Map(tokens.map(({ token, size, cssVar }) =>
+    [(style?.getPropertyValue(cssVar).trim() || size).replace(/\s+/g, ''), token]));
+  return value.replace(/\d+(?:\.\d+)?(?:\s*px|%)/g,
+    (length) => tokenBySize.get(length.replace(/\s+/g, '')) ?? length);
+}
+
 function measurementRows(name, target) {
   if (name === 'Popup Window') return [
     ['Background color', 'Gray-0'], ['Border', 'None'], ['Text color', 'Gray-900'],
@@ -98,7 +109,7 @@ function measurementRows(name, target) {
     ['Section gap', '32 px'], ['Corner radius', '4 px'],
     ['Title Typography', 'Label Large Semibold'],
     ...(target.querySelector('header p') ? [['Description Typography', 'Label Medium Medium']] : []),
-    ...(target.querySelector('.youlify-alert-icon') ? [['Icon Symbol', '32 × 32 px']] : []),
+    ...(target.querySelector('.youlify-alert-icon') ? [['Icon Symbol', '24 × 24 px']] : []),
   ];
   const css = getComputedStyle(target);
   const isIconOnlyButton = target.matches('.youlify-btn.is-icon-only');
@@ -124,15 +135,13 @@ function measurementRows(name, target) {
     }
     else shadows.push(shadow.replace(/rgba?\([^)]*\)/g, colorValue));
   }
-  const radius = /^(\d+(?:\.\d+)?)px$/.exec(css.borderRadius);
-  const pill = radius && height && width && Number(radius[1]) > Math.min(width, height) / 2;
   const rows = [
     ['Background color', colorValue(css.backgroundColor)], ['Border', borders.join(' / ') || 'None'],
     ['Padding (top / right / bottom / left)', [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft].join(' / ')],
   ];
   if (!isTabGroup) rows.splice(2, 0, [isIconOnlyTab ? 'Icon color' : 'Text color', colorValue(textStyle.color)]);
   if (height) rows.push([name === 'Page Header' ? 'Height in this preview' : 'Height', Math.round(height) + ' px']);
-  rows.push(['Corner radius', pill ? 'Pill' : css.borderRadius]);
+  rows.push(['Corner radius', css.borderRadius]);
   if (isIconOnlyButton || isIconOnlyTab) {
     const glyph = target.querySelector('.youlify-icon');
     rows.push(['Width', Math.round(width) + ' px'], ['Icon size', getComputedStyle(glyph).width]);
@@ -145,9 +154,14 @@ function measurementRows(name, target) {
     rows.push(['Icon size', getComputedStyle(target.querySelector('.youlify-icon')).width]);
   }
   if (isTabGroup) rows.push(['Item gap', css.columnGap]);
+  if (name === 'Icon Symbol') {
+    rows.push(['Icon disc size', Math.round(width) + ' × ' + Math.round(height) + ' px']);
+    const glyph = target.querySelector('.youlify-icon');
+    if (glyph) rows.push(['Glyph size', getComputedStyle(glyph).width]);
+  }
   if (target.matches('.native-alert')) {
     const disc = target.querySelector('.youlify-alert-icon').getBoundingClientRect();
-    rows.push(['Minimum height', css.minHeight], ['Content gap', css.columnGap],
+    rows.push(['Content gap', css.columnGap],
       ['Icon disc size', Math.round(disc.width) + ' × ' + Math.round(disc.height) + ' px']);
   }
   if (target.matches('.youlify-upload-file')) {
@@ -209,7 +223,12 @@ function measuredPreview(title, preview, selector, { details = [], heading, exac
     const buttonStyles = [...preview.querySelectorAll('.button-style-examples > div')];
     if (buttonStyles.length) {
       const names = buttonStyles.map((style) => style.querySelector('h3').textContent);
-      const values = buttonStyles.map((style) => new Map(measurementRows(title, style.querySelector(selector))));
+      const values = buttonStyles.map((style) => {
+        const target = style.querySelector(selector);
+        const css = getComputedStyle(target);
+        return new Map(measurementRows(title, target).map(([property, value]) =>
+          [property, measurementValue(property, value, css)]));
+      });
       const properties = [...new Set(values.flatMap((style) => [...style.keys()]))];
       output.replaceChildren(...[headingNode, dataTable(['Property', ...names],
         properties.map((name) => [name, ...values.map((style) => style.get(name) ?? '—')]), { wrap: true })].filter(Boolean));
@@ -219,13 +238,16 @@ function measuredPreview(title, preview, selector, { details = [], heading, exac
     const visible = target && target.getClientRects().length && getComputedStyle(target).visibility !== 'hidden';
     const rows = new Map(visible ? measurementRows(title, target) : []);
     for (const [property, value] of details) if (!rows.has(property)) rows.set(property, value);
-    const table = rows.size && dataTable(['Property', 'Value'], [...rows], { wrap: true });
+    const style = visible ? getComputedStyle(target) : null;
+    const table = rows.size && dataTable(['Property', 'Value'], [...rows].map(([property, value]) =>
+      [property, measurementValue(property, value, style)]), { wrap: true });
     output.replaceChildren(...(table ? [headingNode, table].filter(Boolean) : []));
   }) };
 }
 
 function stateSection(title, states, palette, mode, selector, details) {
   const entries = Object.entries(states);
+  if (!entries.length) return {};
   const snapshots = entries.length > 1 ? entries.map(([name]) => {
     const sample = statePreview(title, name, mode);
     return sample && el('div', { class: 'specimen-frame status-preview', inert: true }, sample);
@@ -245,8 +267,10 @@ function stateSection(title, states, palette, mode, selector, details) {
 }
 
 function compositionSection(title, mode) {
-  const { atoms, foundations } = compositionTags(title, mode?.id);
-  const rows = [['Foundations', foundations], ['Atoms', atoms]].map(([label, dependencies]) => [
+  const { atoms, foundations, molecules } = compositionTags(title, mode?.id);
+  const categories = [['Foundations', foundations], ['Atoms', atoms]];
+  if (title === 'Navigation') categories.push(['Molecules', molecules]);
+  const rows = categories.map(([label, dependencies]) => [
     label,
     dependencies.length
       ? el('ul', { class: 'component-composition-tags', role: 'list' }, dependencies.map(({ name, page, mode: dependencyMode }) =>
@@ -278,7 +302,7 @@ export function componentPage(title, routeMode, platformId) {
   const practices = !iconOnly && !isDateButton && bestPractices[title];
   const [selector, usage, states, sizes] = isDateButton ? dateButtonDetails : iconOnly ? iconOnlyButtonDetails
     : title === 'Input Elements' ? inputElementDetails[mode?.id || 'selection']
-    : (title === 'Chip' && chipFamilyDetails[mode?.id]) || componentDetails[title];
+    : (title === 'Card' && cardFamilyDetails[mode?.id]) || (title === 'Chip' && chipFamilyDetails[mode?.id]) || componentDetails[title];
   const anatomy = !iconOnly && !isDateButton && anatomyRows[title];
   const isFoundation = record.group === 'Foundations';
   const example = el('div', { class: 'specimen-frame' }, specimen(record, { primary: !isFoundation, mode }));
@@ -315,7 +339,7 @@ export function componentPage(title, routeMode, platformId) {
     });
     return { title: item.title, glyph: null, onShow: table.refresh, content: el('div', { class: 'detail-tab-content' }, preview,
       table.output) };
-  }), { label: 'Component variants' }));
+  }), { label: 'Component variants', selectedIndex: mode?.variant === 'resolution-section' ? 1 : undefined }));
   const variantSection = (sizeTabs || variants) && el('section', { class: 'reading-section' },
     el('h2', null, 'Variant Examples'), sizeTabs, variants);
   const measurementSection = measurements && el('section', { class: 'reading-section' },
@@ -341,6 +365,8 @@ export function componentPage(title, routeMode, platformId) {
     el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, title === 'Popup Window' ? mode?.description || usage : usage),
       platform && el('p', null, 'Use ' + platform.primary + ' with white text for the default Primary button on ' + platform.name
         + '. Both palettes use Blue-600 for Primary hover and pressed, Gray-0 with a Gray-100 border for Secondary default, and underlined Gray-900 text for Tertiary.'),
+      title === 'Input Elements' && el('p', null, 'Used in ', el('a', { href: componentHref('Input'), class: 'youlify-btn is-link' }, 'Input'), '.'),
+      title === 'Icon Symbol' && el('p', null, 'Step Active and Step Inactive are used in ', el('a', { href: componentHref('Steps'), class: 'youlify-btn is-link' }, 'Steps'), '.'),
       isDateButton && el('p', null, 'Used in ', el('a', { href: componentHref('Date Picker'), class: 'youlify-btn is-link' }, 'Date Picker'), '.'),
       dropdownItemMode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
       dropdownItemMode && el('p', null, 'Show only available options.'),

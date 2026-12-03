@@ -9,7 +9,7 @@ import { graphNames } from './graphs.js';
  */
 export const dropdownItemModes = [
   { id: 'single-select', name: 'Single Select', pageTitle: 'Single Select Dropdown Menu Item' },
-  { id: 'multi-select', name: 'Multi-Select', pageTitle: 'Multi-select Dropdown Menu Item' },
+  { id: 'multi-select', name: 'Multi-Select', pageTitle: 'Multi-Select Dropdown Menu Item' },
 ];
 
 export const buttonModes = [
@@ -18,11 +18,22 @@ export const buttonModes = [
   { id: 'date-button', name: 'Date Button', description: 'Select a calendar day in a Date Picker.' },
 ];
 
-export const inputElementModes = [
+export const inputControlModes = [
   { id: 'selection', name: 'Selection', description: 'Choose one text, tag, or status value.' },
   { id: 'tag-selection', name: 'Tag Selection', description: 'Select and remove multiple tags in one field.' },
   { id: 'short-text-input', name: 'Short Text Input', description: 'Enter a single line of free text.' },
   { id: 'text-area', name: 'Text Area', description: 'Enter multiple lines of free text in a fixed-height field.' },
+];
+export const inputElementModes = [
+  ...inputControlModes,
+  { id: 'input-label', name: 'Input Label', description: 'Identify the value an input collects.' },
+];
+
+export const cardModes = [
+  { id: 'information-card', name: 'Information Card', description: 'Group related read-only fields in one surface.' },
+  { id: 'onboarding-progress-card', name: 'Onboarding Progress Card', description: 'Show the status and time estimate for an onboarding task.' },
+  { id: 'metric-card', name: 'Metric Card', description: 'Show a prominent total, rate, or amount with optional context.' },
+  { id: 'payment-card', name: 'Payment Card', description: 'Show a balance and its payment action.' },
 ];
 
 export const chipModes = [
@@ -54,7 +65,6 @@ export const componentNavSections = [
       { kind: 'item', name: 'Icon Symbol' },
       { kind: 'item', name: 'Breadcrumbs Item' },
       { kind: 'item', name: 'Button', variants: buttonModes },
-      { kind: 'item', name: 'Character Count' },
       { kind: 'item', name: 'Checkbox' },
       { kind: 'item', name: 'Dropdown Menu Item', variants: dropdownItemModes },
       { kind: 'item', name: 'Divider' },
@@ -65,14 +75,13 @@ export const componentNavSections = [
       { kind: 'item', name: 'Navigation Section Label' },
       { kind: 'group', name: 'Navigation Option', children: ['Primary Navigation Option', 'Secondary Navigation Option'] },
       { kind: 'item', name: 'Profile Image' },
-      { kind: 'item', name: 'Quick Info Header' },
       { kind: 'item', name: 'Response' },
       { kind: 'item', name: 'Status' },
       { kind: 'group', name: 'Tab Item', children: ['Underline Tabs Item', 'Button Tab Item'] },
       { kind: 'group', name: 'Table Cell', children: ['Table Header Cell', 'Table Content Cell'] },
       { kind: 'group', name: 'Tag', children: ['Input Tag', 'Category Tag'] },
-      { kind: 'item', name: 'Steps' },
       { kind: 'item', name: 'Radio Selection Item' },
+      { kind: 'item', name: 'Toggle' },
       { kind: 'item', name: 'Shadow' },
     ],
   },
@@ -80,21 +89,23 @@ export const componentNavSections = [
     title: 'Molecules',
     items: [
       { kind: 'item', name: 'Breadcrumbs' },
-      { kind: 'item', name: 'Card' },
+      { kind: 'item', name: 'Card', variants: cardModes },
       { kind: 'item', name: 'Chip', variants: chipModes },
       { kind: 'item', name: 'Display Form Text' },
       { kind: 'item', name: 'Input' },
+      { kind: 'item', name: 'Dropdown Menu' },
       { kind: 'item', name: 'Filter Item' },
       { kind: 'item', name: 'Slider' },
       { kind: 'item', name: 'Toast' },
       { kind: 'item', name: 'Warning Banner' },
-      { kind: 'item', name: 'Text Paragraph' },
       { kind: 'item', name: 'Footer' },
-      { kind: 'item', name: 'Toggle' },
       { kind: 'item', name: 'Tooltips' },
+      { kind: 'item', name: 'Progress' },
       { kind: 'item', name: 'Progress Indicator' },
+      { kind: 'item', name: 'Steps' },
       { kind: 'item', name: 'Radio Selection' },
       { kind: 'item', name: 'Form List Row & Section' },
+      { kind: 'group', name: 'Navigation Molecules', children: ['Navigation Header', 'Navigation Section', 'Navigation Footer'] },
       { kind: 'item', name: 'Navigation Profile' },
     ],
   },
@@ -104,7 +115,6 @@ export const componentNavSections = [
       { kind: 'item', name: 'Conversation Text Blurb' },
       { kind: 'item', name: 'Date Picker' },
       { kind: 'item', name: 'Page Header' },
-      { kind: 'item', name: 'Dropdown Menu' },
       { kind: 'item', name: 'Log In' },
       { kind: 'item', name: 'Filter Bar & Dropdown Menu' },
       { kind: 'item', name: 'Form List' },
@@ -112,13 +122,9 @@ export const componentNavSections = [
       { kind: 'item', name: 'Navigation' },
       { kind: 'item', name: 'Pagination' },
       { kind: 'item', name: 'Popup Window', variants: popupModes },
-      { kind: 'item', name: 'Quick Info' },
       { kind: 'group', name: 'Tabs', children: ['Underline Tab', 'Button Tab'] },
-      { kind: 'item', name: 'Data Table' },
-      { kind: 'item', name: 'Secondary Table' },
-      { kind: 'item', name: 'Upload File Window' },
+      { kind: 'group', name: 'Table', children: ['Primary Table', 'Secondary Table'] },
       { kind: 'item', name: 'Upload File' },
-      { kind: 'item', name: 'Progress' },
       ...Object.keys(referenceComponents).filter((name) => !graphNames.includes(name)).sort().map((name) => ({ kind: 'item', name })),
     ],
   },

@@ -85,10 +85,12 @@ test('a request to prototype a warning message uses its copy and CTA labels', ()
   assert.ok(createPrototype('Build a claim work queue with a warning message for missing information.').nodes.some(({ type }) => type === 'queue'));
 });
 
-test('every catalog entry has a measurement target, usage, and states', () => {
+test('every catalog entry has a measurement target and usage', () => {
   assert.deepEqual(Object.keys(componentDetails).sort(), inventory.map(({ name }) => name).sort());
   for (const [name, [selector, usage, states]] of Object.entries(componentDetails)) {
-    assert.ok(selector && usage && Object.keys(states).length, name);
+    assert.ok(selector && usage, name);
+    if (['Tooltips', 'Dropdown Menu'].includes(name)) assert.deepEqual(states, {});
+    else assert.ok(Object.keys(states).length, name);
   }
 });
 
@@ -134,7 +136,7 @@ test('sidebar suggests catalog names and filters selected names or dependencies'
   assert.deepEqual(componentNameSuggestions('Typography'), []);
   const contains = items('Text Button', 'includes').map(({ name }) => name);
   assert.ok(contains.includes('Page Header'));
-  assert.ok(contains.includes('Data Table'));
+  assert.ok(items('Text Button', 'includes').find(({ name }) => name === 'Table').children.includes('Primary Table'));
   assert.ok(!contains.includes('Upload File'));
   assert.ok(!contains.includes('Button'));
   const checkbox = items('Checkbox', 'includes').find(({ name }) => name === 'Dropdown Menu Item');
@@ -153,6 +155,11 @@ test('templates, patterns, and component routes resolve after the migration', ()
   }
   for (const record of inventory) assert.equal(parseRoute(componentHref(record.name)).title, record.name);
   assert.equal(parseRoute('#/components/conversational-ai').title, 'Conversation Text Blurb');
+  assert.equal(parseRoute('#/components/data-table').title, 'Primary Table');
+  assert.equal(parseRoute('#/components/resolution-section').mode.variant, 'resolution-section');
+  for (const slug of ['quick-info', 'data-visualization-axis', 'claim-comparison', 'document-preview', 'product-sidebar', 'upload-file-window', 'upload-download']) {
+    assert.equal(parseRoute('#/components/' + slug).section, 'missing');
+  }
   assert.equal(parseRoute('#/components/alert-icon').title, 'Icon Symbol');
   assert.equal(parseRoute('#/components/corner').title, 'Corner Radius');
   assert.equal(parseRoute('#/components/system-notification-popup').title, 'Toast');
@@ -160,7 +167,7 @@ test('templates, patterns, and component routes resolve after the migration', ()
   assert.equal(parseRoute('#/components/button?mode=text-button').mode.name, 'Text Button');
   assert.equal(parseRoute('#/components/button?mode=icon-only-button').mode.name, 'Icon Only Button');
   assert.equal(parseRoute('#/components/input-elements').mode.name, 'Selection');
-  assert.equal(parseRoute('#/components/upload-download').title, 'Upload File Window');
+  assert.equal(parseRoute('#/components/metric-card').mode.id, 'metric-card');
   for (const [id, name] of [['tag-selection', 'Tag Selection'], ['short-text-input', 'Short Text Input'], ['text-area', 'Text Area']]) {
     assert.equal(parseRoute('#/components/input-elements?mode=' + id).mode.name, name);
   }

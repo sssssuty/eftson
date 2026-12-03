@@ -15,7 +15,7 @@
   justify-content: flex-start;
   height: 20px;
   margin: 0;
-  padding: 0;
+  padding: var(--youlify-spacing-0);
   border: 0;
   background: transparent;
   color: var(--youlify-color-gray-500);

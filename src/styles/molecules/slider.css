@@ -1,0 +1,55 @@
+@media (forced-colors: none) {
+  .youlify-slider {
+    --youlify-slider-track-height: 8px;
+    --youlify-slider-thumb-size: 14px;
+    --youlify-slider-stop: calc(var(--youlify-slider-thumb-size) / 2 + (100% - var(--youlify-slider-thumb-size)) * var(--youlify-slider-progress));
+    --youlify-slider-track: linear-gradient(to right,
+      var(--youlify-color-accent) var(--youlify-slider-stop),
+      var(--youlify-color-gray-0) var(--youlify-slider-stop));
+    appearance: none;
+    min-width: 0;
+    height: var(--youlify-slider-thumb-size);
+    margin: 0;
+    padding: var(--youlify-spacing-0);
+    border: 0;
+    background: transparent;
+  }
+  .youlify-slider:dir(rtl) {
+    --youlify-slider-track: linear-gradient(to left,
+      var(--youlify-color-accent) var(--youlify-slider-stop),
+      var(--youlify-color-gray-0) var(--youlify-slider-stop));
+  }
+  .youlify-slider::-webkit-slider-runnable-track {
+    height: var(--youlify-slider-track-height);
+    border: 0;
+    border-radius: var(--youlify-corner-4);
+    background: var(--youlify-slider-track);
+  }
+  .youlify-slider::-moz-range-track {
+    height: var(--youlify-slider-track-height);
+    border: 0;
+    border-radius: var(--youlify-corner-4);
+    background: var(--youlify-slider-track);
+  }
+  .youlify-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--youlify-slider-thumb-size);
+    height: var(--youlify-slider-thumb-size);
+    margin-top: calc((var(--youlify-slider-track-height) - var(--youlify-slider-thumb-size)) / 2);
+    border: 0;
+    border-radius: var(--youlify-corner-round);
+    background: var(--youlify-color-accent);
+  }
+  .youlify-slider::-moz-range-thumb {
+    width: var(--youlify-slider-thumb-size);
+    height: var(--youlify-slider-thumb-size);
+    border: 0;
+    border-radius: var(--youlify-corner-round);
+    background: var(--youlify-color-accent);
+  }
+}
+
+.youlify-slider[data-preview-state='focus'] {
+  outline: 2px solid var(--youlify-color-accent);
+  outline-offset: 3px;
+}

@@ -55,4 +55,4 @@ export const graphDefinitions = {
   },
 };
 
-export const graphNames = [...Object.keys(graphDefinitions), 'Heatmap', 'Ranked Breakdown', 'Data Visualization Axis', 'Analytics Chart'];
+export const graphNames = [...Object.keys(graphDefinitions), 'Heatmap', 'Ranked Breakdown', 'Analytics Chart'];
