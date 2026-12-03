@@ -62,30 +62,41 @@
 
 .youlify-btn.is-block { width: 100%; }
 
-/* Primary solid — Root tokens / Primary / default */
+/* Platform preview dialogs are mounted on the body, outside the prototype. */
+:root,
+:where([data-button-platform], body:has(:is(.playground-artifact, .review-page) > .prototype-ui[data-button-platform]) > .youlify-popup-window) {
+  --youlify-button-platform-primary: var(--youlify-color-primary-default);
+  --youlify-button-platform-text: white;
+  --youlify-button-platform-interaction: var(--youlify-color-blue-600);
+  --youlify-button-platform-disabled-link: underline;
+}
+
+:root,
+:where([data-button-platform='rcm'], body:has(:is(.playground-artifact, .review-page) > .prototype-ui[data-button-platform='rcm']) > .youlify-popup-window) {
+  --youlify-button-platform-primary: var(--youlify-color-gray-900);
+}
+
 .youlify-btn.is-solid {
-  color: var(--youlify-button-solid-text-color, var(--youlify-color-gray-0));
-  background: var(--youlify-color-primary-default);
+  color: var(--youlify-button-platform-text, var(--youlify-button-solid-text-color, var(--youlify-color-gray-0)));
+  background: var(--youlify-button-platform-primary, var(--youlify-color-primary-default));
 }
 
 .youlify-btn.is-solid.is-hover,
 .youlify-btn.is-solid:hover:not(:disabled) {
-  background: var(--youlify-button-solid-hover-background, var(--youlify-color-blue-600));
-  color: var(--youlify-button-solid-text-color, var(--youlify-color-gray-0));
+  background: var(--youlify-button-platform-interaction, var(--youlify-button-solid-hover-background, var(--youlify-color-blue-600)));
 }
 
 .youlify-btn.is-solid.is-pressed,
 .youlify-btn.is-solid:active:not(:disabled) {
-  background: var(--youlify-button-solid-pressed-background, var(--youlify-color-blue-600));
-  color: var(--youlify-button-solid-text-color, var(--youlify-color-gray-0));
+  background: var(--youlify-button-platform-interaction, var(--youlify-button-solid-pressed-background, var(--youlify-color-blue-600)));
 }
 
 .youlify-btn.is-neutral {
-  background: var(--youlify-color-gray-900);
-  color: var(--youlify-color-gray-0);
+  background: var(--youlify-button-platform-primary, var(--youlify-color-gray-900));
+  color: var(--youlify-button-platform-text, var(--youlify-color-gray-0));
 }
-.youlify-btn.is-neutral:hover:not(:disabled) { background: var(--youlify-color-gray-800); }
-.youlify-btn.is-neutral:active:not(:disabled) { background: var(--youlify-color-gray-700); }
+.youlify-btn.is-neutral:hover:not(:disabled) { background: var(--youlify-button-platform-interaction, var(--youlify-color-gray-800)); }
+.youlify-btn.is-neutral:active:not(:disabled) { background: var(--youlify-button-platform-interaction, var(--youlify-color-gray-700)); }
 
 .youlify-btn.is-soft {
   color: var(--youlify-color-gray-900);
@@ -210,3 +221,4 @@
 .youlify-btn.is-icon-only:is(.is-hover, :hover):not(:disabled) { border-radius: 50%; background: var(--youlify-color-blue-50); text-decoration: none; }
 .youlify-btn.is-icon-only:is(.is-pressed, :active):not(:disabled) { border-radius: 50%; background: var(--youlify-color-blue-100); }
 .youlify-btn.is-text:disabled, .youlify-btn.is-link:disabled { background: transparent !important; }
+.youlify-btn.is-link:disabled { text-decoration: var(--youlify-button-platform-disabled-link, none); }

@@ -5,10 +5,10 @@ import { graphDefinitions } from './graphs.js';
 
 const interactive = new Set([
   ...Object.keys(graphDefinitions),
-  'Breadcrumbs Item', 'Button', 'Character Count', 'Checkbox', 'Dropdown Menu Item', 'Input Elements', 'Chips',
+  'Breadcrumbs Item', 'Character Count', 'Checkbox', 'Dropdown Menu Item', 'Input Elements', 'Chips',
   'Navigation Tab', 'Radio Selection Item', 'Breadcrumbs', 'Chip', 'Input Tag',
   'Input', 'Message Box', 'Filter Item', 'Slider', 'Underline Tab', 'Button Tab', 'Table Header Cell', 'Table Content Cell', 'Warning Banner', 'Toggle',
-  'Tooltips', 'Radio Selection', 'Navigation Profile', 'Conversational AI', 'Date Picker',
+  'Tooltips', 'Radio Selection', 'Navigation Profile', 'Date Picker',
   'Dropdown Menu', 'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Navigation',
   'Product Sidebar', 'Analytics Chart', 'Heatmap', 'Resolution Section', 'File Dropzone',
   'Pagination', 'Popup Window', 'Quick Info', 'Data Table', 'Upload File Window', 'Upload File',
@@ -19,9 +19,8 @@ const registered = {
   'Data Table': 'queue',
   'Filter Bar & Dropdown Menu': 'queue',
   'Popup Window': 'popup',
-  'System Notification Popup': 'note',
+  'Toast': 'note',
   'Warning Banner': 'note',
-  'Conversational AI': 'chat',
   'Data Visualization Axis': 'chart',
   'Analytics Chart': 'analytics-report',
   'Resolution Section': 'denial-resolution',

@@ -16,7 +16,7 @@ export const foundationNames = [
   'Colors',
   'Icon',
   'Spacing',
-  'Corner',
+  'Corner Radius',
 ];
 
 export const isFoundation = (name) => foundationNames.includes(name);
@@ -41,7 +41,7 @@ export const foundationExamples = {
     { title: 'Button density', molecule: 'Button' },
     { title: 'Page Header', molecule: 'Page Header' },
   ],
-  Corner: [
+  'Corner Radius': [
     { title: 'Button radii', molecule: 'Button' },
     { title: 'Message blurbs', molecule: 'Message' },
   ],
@@ -63,7 +63,7 @@ export const componentGroups = [
   {
     title: 'Atoms',
     items: [
-      'Alert Icon', 'Breadcrumbs Item', 'Button', 'Button Tab Item', 'Character Count', 'Checkbox',
+      'Icon Symbol', 'Breadcrumbs Item', 'Button', 'Button Tab Item', 'Character Count', 'Checkbox',
       'Dropdown Menu Item', 'Divider', 'Inline Feedback', 'Input Elements', 'Chips', 'Message Box', 'Navigation Section Label',
       'Navigation Tab', 'Profile Image', 'Quick Info Header', 'Response', 'Status', 'Input Tag', 'Category Tag', 'Underline Tabs Item',
       'Table Header Cell', 'Table Content Cell',
@@ -74,7 +74,7 @@ export const componentGroups = [
     title: 'Molecules',
     items: [
       'Breadcrumbs', 'Card', 'Chip', 'Display Form Text', 'Input',
-      'Filter Item', 'Slider', 'System Notification Popup', 'Warning Banner',
+      'Filter Item', 'Slider', 'Toast', 'Warning Banner',
       'Text Paragraph', 'Footer', 'Toggle', 'Tooltips', 'Progress Indicator',
       'Radio Selection', 'Form List Row & Section', 'Navigation Profile',
     ],
@@ -82,7 +82,7 @@ export const componentGroups = [
   {
     title: 'Components',
     items: [
-      'Button Tab', 'Conversational AI', 'Date Picker', 'Page Header', 'Dropdown Menu', 'Log In',
+      'Button Tab', 'Conversation Text Blurb', 'Date Picker', 'Page Header', 'Dropdown Menu', 'Log In',
       'Filter Bar & Dropdown Menu', 'Form List', 'Message', 'Navigation', 'Pagination',
       'Popup Window', 'Quick Info', 'Data Table', 'Secondary Table', 'Upload File Window', 'Upload File', 'Progress',
       'Underline Tab',
@@ -117,9 +117,7 @@ export const componentSlugs = {
   'Radio Selection': 'radio-selection',
   'Text Paragraph': 'text-paragraph',
   'Warning Banner': 'warning-banner',
-  'Alert Icon': 'alert-icon',
   'Input Elements': 'input-elements',
-  'Conversational AI': 'conversational-ai',
 };
 
 /** Previous component URLs mapped to current catalog titles */
@@ -136,10 +134,11 @@ export const slugRedirects = {
   'table-header': 'Table Header Cell',
   'table-header-cell': 'Table Header Cell',
   'table-row': 'Data Table',
-  'conversational-ai': 'Conversational AI',
+  'conversational-ai': 'Conversation Text Blurb',
   font: 'Typography',
   colour: 'Colors',
-  radius: 'Corner',
+  corner: 'Corner Radius',
+  radius: 'Corner Radius',
   dropdown: 'Dropdown Menu',
   'dropdown-menu': 'Dropdown Menu',
   'dropdown-menu-checkbox-item': 'Dropdown Menu Item',
@@ -152,7 +151,9 @@ export const slugRedirects = {
   switch: 'Toggle',
   tooltip: 'Tooltips',
   tooltips: 'Tooltips',
-  alert: 'System Notification Popup',
+  'alert-icon': 'Icon Symbol',
+  'system-notification-popup': 'Toast',
+  alert: 'Toast',
   modal: 'Popup Window',
   tag: 'Category Tag',
   chip: 'Chip',
@@ -182,7 +183,7 @@ export const componentDescriptions = {
   Typography: 'Elza type styles for hierarchy, labels, and body copy.',
   Colors: 'Root tokens are linked to the brand color palette.',
   Spacing: "Spacing refers to the amount of empty or 'white space' between and around interface elements to create visual structure, improve readability, and enhance user interaction.",
-  Corner: 'Corner refers to border radius of rectangular shaped elements. Use Corner-2 for medium and small buttons, Corner-8 for Conversational AI / Message blurbs, and Corner-4 for everything else.',
+  'Corner Radius': 'Corner Radius controls how much rectangular corners round. Use Corner-2 for medium and small buttons, Corner-8 for conversation and message blurbs, and Corner-4 for everything else.',
   Shadow: 'Drop shadow tokens for elevated surfaces. Small uses blur 10, Y 4, and #11265F at 10% opacity.',
   Divider: '1px hairline separators. Use Primary, Secondary, Tertiary, or Blue from the Divider foundation scale.',
   'Breadcrumbs Item': 'A single trail label in default or active state, separated by a slash in the parent Breadcrumbs.',
@@ -197,8 +198,8 @@ export const componentDescriptions = {
   'Category Tag': 'A color-coded label for category metadata.',
   'Table Content Cell': 'Values, statuses, actions, and controls inside a table row.',
   'Secondary Table': 'Nested table for line items associated with a parent record.',
-  'System Notification Popup': 'Feedback for successful and failed actions.',
-  'Alert Icon': 'Status glyph paired with system notifications.',
+  'Toast': 'Feedback for successful and failed actions.',
+  'Icon Symbol': 'Status glyph paired with system notifications.',
   'Profile Image': 'User or entity image with fallback initials.',
   Checkbox: 'Binary selection control.',
   'Character Count': 'Shows the number of characters entered and the field limit.',
@@ -206,7 +207,7 @@ export const componentDescriptions = {
   Status: 'Compact status indicator for tables and headers.',
   Tag: 'Static categorical label.',
   Steps: 'Ordered step marker for multi-step flows.',
-  'Conversational AI': 'Chat surface composed of Message molecules.',
+  'Conversation Text Blurb': 'A right-aligned text bubble for a user’s prompt or follow-up.',
   'Data Visualization Axis': 'Axis labels and scale treatments for charts and analytics.',
   'Bar Chart': 'Compare discrete values across categories with vertical bars.',
   'Pie Chart': 'Show proportional parts of a whole.',
@@ -429,15 +430,15 @@ export const bestPractices = {
       'Stack multiple dividers to create visual weight.',
     ],
   },
-  Corner: {
+  'Corner Radius': {
     do: [
       'Use Corner-2 (2px) for medium and small buttons only.',
       'Use Corner-4 (4px) for every other molecule surface by default.',
-      'Use Corner-8 (8px) for Conversational AI / Message blurbs only.',
+      'Use Corner-8 (8px) for conversation and message blurbs only.',
     ],
     dont: [
       'Apply Corner-2 to large buttons or non-button controls.',
-      'Use Corner-8 outside Conversational AI / Message blurbs.',
+      'Use Corner-8 outside conversation and message blurbs.',
       'Introduce Corner-16 or other radii outside the foundation scale.',
     ],
   },
@@ -489,16 +490,13 @@ export const bestPractices = {
       'Hide critical feedback behind nested menus.',
     ],
   },
-  'Conversational AI': {
+  'Conversation Text Blurb': {
     do: [
-      'Use Corner-8 on chat / Message blurbs.',
-      'Keep assistant and user blurbs visually distinct with color, not radius changes.',
-      'Keep prompts short and actionable.',
+      'Align the user’s blurb to the right of the conversation column.',
+      'Let longer prompts wrap within the 600 px maximum width.',
     ],
     dont: [
-      'Apply Corner-8 to inputs, buttons, or cards in the same view.',
-      'Use Corner-2 on message blurbs.',
-      'Invent alternate chat radii.',
+      'Place tables, charts, or agent replies inside a user blurb.',
     ],
   },
 };

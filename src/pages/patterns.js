@@ -1,6 +1,7 @@
 import { select } from '../components/ui/dropdown.js';
+import { askAIConversationComponents, askAIConversationExamples } from '../components/ask-ai-specimens.js';
 import { breadcrumbs } from '../components/ui/surfaces.js';
-import { patterns } from '../data/patterns.js';
+import { askAIConversation, patterns } from '../data/patterns.js';
 import { button, el } from '../lib/dom.js';
 import { makePatternSpec } from '../prototype/patterns.js';
 import { renderPrototype } from '../prototype/render.js';
@@ -25,9 +26,15 @@ export function patternLibrary() {
 }
 
 export function patternPage(pattern) {
+  const conversation = pattern.id === askAIConversation.id;
   return el('article', { class: 'resource-page pattern-page' },
     breadcrumbs([{ label: 'Patterns', href: '#/patterns' }, { label: pattern.group, current: false }]),
     pageHeading(pattern.name, pattern.use),
     button('Open in Playground', { tone: 'solid', href: '#/playground?pattern=' + pattern.id }),
-    el('div', { class: 'pattern-stage' }, renderPrototype(makePatternSpec(pattern.id))));
+    conversation ? [
+      el('section', { class: 'reading-section' }, el('h2', null, 'Conversation Examples'), askAIConversationExamples()),
+      el('section', { class: 'reading-section' }, el('h2', null, 'Layout and Components'),
+        el('p', null, 'Center the conversation in a column up to 800 px wide. Keep the agent’s reply in the open column and align the user’s blurb to the right. At narrow widths, let both shrink to fit and let wide tables scroll inside the reply.'),
+        askAIConversationComponents()),
+    ] : el('div', { class: 'pattern-stage' }, renderPrototype(makePatternSpec(pattern.id))));
 }

@@ -1,3 +1,12 @@
+export const askAIConversation = {
+  id: 'ask-ai-conversation',
+  name: 'Ask AI Conversation',
+  group: 'Conversational AI',
+  template: 'denial-insights',
+  use: 'Show the user’s prompt and compose an agent reply with the text, data, and actions needed to answer it.',
+  examplePrompt: 'Show me the denial trend and summarize the latest reporting period.',
+};
+
 export const patterns = [
   { id: 'analytics-dashboard', name: 'Analytics dashboard', group: 'Analytics', template: 'denial-insights', use: 'Start with summary metrics and a trend when a manager needs to see changes before opening records.' },
   { id: 'payer-drilldown', name: 'Chart-to-table drilldown', group: 'Analytics', template: 'underpayments', use: 'Let a chart selection narrow a related record list. Keep the applied filter visible and reversible.' },
@@ -14,4 +23,5 @@ export const patterns = [
   { id: 'review-form', name: 'Claim review form', group: 'Data entry', template: 'clearinghouse', use: 'Collect an assignee and review note when a case is small enough for a single form.' },
   { id: 'appeal-wizard', name: 'Multi-step appeal draft', group: 'Data entry', template: 'underpayments', use: 'Separate claim context, the appeal reason, and final review when a workflow needs several decisions.' },
   { id: 'denial-follow-up', name: 'Contextual follow-up', group: 'Conversational AI', template: 'denial-insights', use: 'Carry the selected period into a sample follow-up when reviewers want to inspect a point in the trend.' },
+  askAIConversation,
 ];

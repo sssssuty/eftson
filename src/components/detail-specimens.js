@@ -4,6 +4,7 @@ import { fileUploadExample, uploadWindowExample } from './file-upload-specimens.
 import { dropzone, metricCardSpecimen, referenceSizes, referenceStates, sidebar } from './reference-specimens.js';
 import { cell, dataTable } from './ui/data-table.js';
 import { datePicker } from './ui/date-picker.js';
+import { conversationTextBlurb } from './ui/conversation.js';
 import { actionDropdown, dropdownItem, dropdownItemList, select } from './ui/dropdown.js';
 import { popupExample } from './popup-specimens.js';
 import { alertIcon, chip, inputTag, status, categoryTag } from './ui/feedback.js';
@@ -24,7 +25,7 @@ import { makeSpec } from '../prototype/spec.js';
 
 const row = (...items) => el('div', { class: 'native-row specimen-row' }, items);
 const iconVariantFactories = {
-  Button: (withIcon) => buttonExample({ withIcon }),
+  Button: (withIcon, mode) => buttonExample({ withIcon, mode }),
   'Dropdown Menu Item': (withIcon, mode) => dropdownItemExamples({ mode, primary: true, glyph: withIcon ? 'Diamond' : null }),
   Chips: (withIcon) => chip('All payers', { withIcon }),
   Chip: (withIcon) => chip('Needs review', { withIcon }),
@@ -46,7 +47,7 @@ const iconVariantFactories = {
 };
 
 export function iconVariantPreviews(name, mode) {
-  if (name === 'Button' && mode?.id === 'icon-only-button') return null;
+  if (name === 'Button' && mode && mode.id !== 'text-button') return null;
   if (name === 'Chip' && mode?.id && mode.id !== 'functional-chip') return null;
   const preview = Object.hasOwn(iconVariantFactories, name) && iconVariantFactories[name];
   if (!preview) return null;
@@ -178,16 +179,11 @@ function pickerState(state) {
   return calendar;
 }
 
-function analyticsState(state, chat = false) {
-  const spec = makeSpec(chat ? 'denial-insights' : 'underpayments');
-  spec.nodes = spec.nodes.filter(({ type }) => type === 'chart' || (chat && type === 'chat'));
+function analyticsState(state) {
+  const spec = makeSpec('underpayments');
+  spec.nodes = spec.nodes.filter(({ type }) => type === 'chart');
   const preview = renderPrototype(spec);
-  if (state === 'Selected' || state === 'Response') preview.querySelector('.chart-point').click();
-  if (state === 'Response') {
-    const prompt = preview.querySelector('form input');
-    prompt.value = 'What was the denial volume?';
-    prompt.form.dispatchEvent(new Event('submit', { cancelable: true }));
-  }
+  if (state === 'Selected') preview.querySelector('.chart-point').click();
   return preview;
 }
 
@@ -212,11 +208,11 @@ const stateFactories = {
     : paint(breadcrumbs([{ label: 'Claims', href: state === 'Current' ? undefined : '#/templates' }], { preview: true }), state),
   Breadcrumbs: (state) => paint(breadcrumbs(state === 'Current' ? [{ label: 'Underpaid claims' }] :
     [{ label: 'Claims', href: '#/templates' }, { label: 'Underpaid claims' }], { preview: true }), state),
-  'Alert Icon': (state) => {
+  'Icon Symbol': (state) => {
     const tones = { Informational: 'info', 'White surface': 'success', Numbered: 'info' };
     return alertIcon(tones[state] || state.toLowerCase(), state, { white: state === 'White surface', number: state === 'Numbered' ? 1 : undefined });
   },
-  'System Notification Popup': notificationPopupExample,
+  'Toast': notificationPopupExample,
   Status: (state) => {
     const tones = { Default: ['text'], '1/4 and Draft': ['quarter', 'draft'], '1/2': ['half'], '3/4': ['threeQuarters'],
       '4/4': ['done'], Denied: ['denied'], Archived: ['archived'], AI: ['ai'], 'Teal, Lime, Pink': ['teal', 'lime', 'pink'] };
@@ -263,7 +259,9 @@ const stateFactories = {
   }, 'Contact us'), el('small', null, 'Youlify')), state),
   'Upload File': (state) => fileUploadExample(state),
   'Upload File Window': (state) => uploadWindowExample(state),
-  'Conversational AI': (state) => analyticsState(state, true),
+  'Conversation Text Blurb': (state) => conversationTextBlurb(state === 'Multi-Line'
+    ? 'Show me how denial volume changed over the last six months. Break it down by claim state and highlight the month with the most claims missing information.'
+    : 'How many claims are awaiting review?'),
   'Data Visualization Axis': (state) => analyticsState(state),
 };
 

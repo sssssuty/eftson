@@ -1,4 +1,5 @@
 import { el } from '../../lib/dom.js';
+import { dateButton } from './date-button.js';
 import { icon } from './icon.js';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -56,8 +57,15 @@ export function datePicker({ date, mode = 'day', range = false, selected = Boole
     function option(value, label, content) {
       const key = offset + '-date-' + value;
       const endpoint = value === start.slice(0, value.length) || value === end;
-      const choice = button(label, key, content, () => choose(value, key), endpoint);
-      if (range && end && value >= start && value <= end) choice.dataset.range = value === start ? 'start' : value === end ? 'end' : 'middle';
+      const onClick = () => choose(value, key);
+      const rangePosition = range && end && value >= start && value <= end
+        ? value === start ? 'start' : value === end ? 'end' : 'middle'
+        : null;
+      if (mode === 'day') return dateButton(content, {
+        label, selected: endpoint, rangePosition, 'data-key': key, onClick,
+      });
+      const choice = button(label, key, content, onClick, endpoint);
+      if (rangePosition) choice.dataset.range = rangePosition;
       return choice;
     }
 

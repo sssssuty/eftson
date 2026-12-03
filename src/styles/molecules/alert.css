@@ -1,4 +1,4 @@
-/* System Notification Popup 7278:7362 / 7278:7364. */
+/* Toast 7278:7362 / 7278:7364. */
 .native-alert {
   display: flex; align-items: center; gap: 10px;
   min-height: 44px; padding: var(--youlify-spacing-8) var(--youlify-spacing-12);

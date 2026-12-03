@@ -197,7 +197,7 @@ export const SPACING_TOKENS = [
 ];
 
 export const cornerDescription =
-  'Corner refers to border radius of rectangular shaped elements. Corner-2 is for medium and small buttons only, Corner-8 is for Conversational AI Message blurbs only, and Corner-4 is the default for everything else.';
+  'Corner Radius controls how much rectangular corners round. Corner-2 is for medium and small buttons only, Corner-8 is for conversation and message blurbs only, and Corner-4 is the default for everything else.';
 
 export const CORNER_TOKENS = [
   {
@@ -219,7 +219,7 @@ export const CORNER_TOKENS = [
     size: '8px',
     className: 'youlify-corner-8',
     cssVar: '--youlify-corner-8',
-    use: 'Conversational AI Message blurbs only',
+    use: 'Conversation and message blurbs only',
   },
 ];
 

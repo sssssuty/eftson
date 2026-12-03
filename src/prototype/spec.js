@@ -10,6 +10,12 @@ export const componentUsageOptions = [
   { value: 'atoms', label: 'Have flexibility go beyond existing components, but strictly uses Youlify Design System Atoms' },
 ];
 
+export const prototypePlatformOptions = [
+  { value: 'rcm', label: 'RCM' },
+  { value: 'onboarding', label: 'Onboarding' },
+  { value: 'patient', label: 'Patient Platform' },
+];
+
 export function withComponentUsage(spec, usage) {
   const next = { ...spec };
   if (usage === 'catalog') delete next.componentUsage;
@@ -93,7 +99,7 @@ export const prototypeRegistry = {
   },
   note: {
     label: 'Inline notice',
-    components: ['System Notification Popup'],
+    components: ['Toast'],
     use: 'Explain an exception or an important constraint near the work it affects.',
     props: {
       title: [text, 'Notice title'],
@@ -103,7 +109,7 @@ export const prototypeRegistry = {
   },
   chat: {
     label: 'Conversational example',
-    components: ['Conversational AI', 'Card', 'Input', 'Button'],
+    components: ['Conversation Text Blurb', 'Card', 'Input', 'Button'],
     use: 'Explore a selected denial period with a simulated follow-up.',
     props: { title: [text, 'Panel title'], placeholder: [text, 'Input hint'] },
   },
@@ -121,7 +127,7 @@ export const prototypeRegistry = {
   },
   wizard: {
     label: 'Appeal draft steps',
-    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Input', 'System Notification Popup', 'Button'],
+    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Input', 'Toast', 'Button'],
     use: 'Separate claim context, reason entry, and confirmation for a longer appeal flow.',
     props: { title: [text, 'Flow title'], claim: [claim, 'A sample claim ID'] },
   },
@@ -143,7 +149,7 @@ export const prototypeRegistry = {
     label: 'Denial resolution workspace',
     components: ['Product Sidebar', 'Page Header', 'Breadcrumbs', 'Resolution Section', 'Claim Comparison', 'Document Preview', 'File Dropzone',
       'Response', 'Data Table', 'Display Form Text', 'Button Tab', 'Underline Tab', 'Button', 'Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
-      'Chips', 'System Notification Popup', 'Popup Window'],
+      'Chips', 'Toast', 'Popup Window'],
     use: 'Review or update one denied encounter using a corrected claim, a medical-records appeal, or a pending documentation workflow.',
     props: {
       view: [oneOf(...denialViews), 'Choose a supported denial resolution view'],
@@ -182,9 +188,9 @@ const initialNodes = {
 
 export const defaultAppearance = { primary: '#2D40CB', radius: 4, compact: false };
 
-export function makeSpec(templateId = 'underpayments', { claim } = {}) {
+export function makeSpec(templateId = 'underpayments', { claim, platform } = {}) {
   const template = templates.find(({ id }) => id === templateId) || templates[1];
-  const spec = { version: 1, template: template.id, appearance: { ...defaultAppearance } };
+  const spec = { version: 1, template: template.id, appearance: { ...defaultAppearance }, ...(platform && { platform }) };
   if (!template.view) return { ...spec, nodes: structuredClone(initialNodes[template.id]) };
   const type = referenceNodeType(template);
   const encounter = type === 'denial-resolution' ? denialClaim(claim, template.id) : null;
@@ -226,13 +232,16 @@ function convertLegacy(spec) {
 export function validateSpec(raw) {
   if (!object(raw)) throw new Error('The prototype must be a JSON object.');
   const spec = raw.version === undefined && raw.template && raw.nodes === undefined ? convertLegacy(raw) : raw;
-  checkKeys(spec, ['version', 'template', 'appearance', 'nodes', 'layout', 'componentUsage'], 'Prototype');
+  checkKeys(spec, ['version', 'template', 'appearance', 'nodes', 'layout', 'componentUsage', 'platform'], 'Prototype');
   if (spec.version !== 1) throw new Error('Use prototype version 1.');
   if (!['atom-composition', 'popup-window'].includes(spec.template) && !templates.some(({ id }) => id === spec.template)) {
     throw new Error('Choose a supported template.');
   }
   const usage = Object.hasOwn(spec, 'componentUsage') ? spec.componentUsage : 'catalog';
   if (!componentUsageOptions.some(({ value }) => value === usage)) throw new Error('Choose a supported component usage setting.');
+  if (Object.hasOwn(spec, 'platform') && !prototypePlatformOptions.some(({ value }) => value === spec.platform)) {
+    throw new Error('Choose RCM, Onboarding, or Patient Platform.');
+  }
   if (spec.template === 'atom-composition' && usage !== 'atoms') {
     throw new Error('Choose the flexible Component Usage option to use this atom composition.');
   }

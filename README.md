@@ -2,7 +2,7 @@
 
 Youlify's internal workspace for reviewing the component library and testing interactive revenue cycle prototypes with sample data.
 
-Open **Youlify Build.html** in a modern browser. Components contains the inventory and native examples. Templates includes payment and denial reporting, claim queues, and resolution workflows, plus the three original examples. In Playground, describe a screen and its purpose to build a preview from the Youlify Components catalog. You can resume the last prototype in the same browser when local storage is available.
+Open **Youlify Build.html** in a modern browser. Components contains the inventory and native examples. Templates includes payment and denial reporting, claim queues, and resolution workflows, plus the three original examples. In Playground, describe a screen and its purpose to build a preview from the Youlify Components catalog. The active preview is available for the current Playground visit.
 
 The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use `npm run dev` to open source files locally and `npm run build` to refresh the self-contained HTML after a change. Both scripts use Node's built-in modules.
 
@@ -12,7 +12,7 @@ The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use 
 | Docs | Getting started, design guidelines, writing examples, a downloadable agent guide, and the prototype specification |
 | Patterns | Fifteen workflow examples spanning analytics, records, review, data entry, and conversational follow-up |
 | Templates | Fourteen examples covering payment analysis, denial reporting, claims queues, resolution workflows, and conversational follow-up |
-| Playground | Brief-based creation for supported workflows, local edits, copy review, undo and redo, preview sizes, validated JSON, and interactive review HTML export |
+| Playground | Brief-based creation for supported workflows, local edits, copy review, preview sizes, validated JSON, and interactive review HTML export |
 
 The component registry is in `src/prototype/spec.js`. The local Playground builder maps supported revenue-cycle briefs and named templates to catalog-backed prototypes with sample data. The composer accepts one brief at a time. After building a prototype from a brief, use **Download prototype** in the preview to save review HTML or the JSON configuration.
 

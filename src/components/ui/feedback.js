@@ -1,7 +1,7 @@
 import { el } from '../../lib/dom.js';
 import { icon } from './icon.js';
 
-// Icon slots and color variants from Status 2053:3305 and Alert Icon 3775:2481.
+// Icon slots and color variants from Status 2053:3305 and Icon Symbol 3775:2481.
 const alertGlyphs = {
   info: 'Info', success: 'ThumbsUp', warning: 'Warning', error: 'Error', delete: 'Trash',
   pending: 'Pending', loading: 'Hourglass', timeout: 'Time Out',

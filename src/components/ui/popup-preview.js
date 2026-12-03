@@ -3,7 +3,7 @@ import { popupWindow, showDialog } from './dialog.js';
 import { icon } from './icon.js';
 import { response } from './input-feedback.js';
 
-function popupPanel(props, { inline, onConfirm } = {}) {
+export function popupPanel(props, { inline, onConfirm } = {}) {
   const fields = props.fields?.map(({ label, kind, value, feedback }) => {
     const control = input({
       type: kind, value: value ?? '', required: true,
@@ -13,10 +13,10 @@ function popupPanel(props, { inline, onConfirm } = {}) {
   });
   const content = props.content?.() || (fields?.length && el('div', { class: 'youlify-popup-fields is-input-popup' }, fields));
   const actions = props.variant !== 'loading' && [
-    button(props.cancelLabel || 'Cancel', { onClick: () => panel.close() }),
+    button(props.cancelLabel || 'Cancel', { onClick: inline ? undefined : () => panel.close() }),
     button([icon('check'), props.confirmLabel || 'Confirm'], {
       tone: 'solid',
-      onClick: () => {
+      onClick: inline ? undefined : () => {
         const invalid = panel.querySelector('input:invalid');
         if (invalid) {
           invalid.reportValidity();
@@ -39,7 +39,10 @@ export function popupSnapshot(props) {
   return panel;
 }
 
-export function popupPreview(props, { showExample = true } = {}) {
+export function popupPreview(props, { showExample = true, action } = {}) {
+  const snapshot = showExample && popupSnapshot(props);
+  if (action) return el('div', { class: 'popup-preview-control' }, snapshot, action);
+
   const feedback = el('p', { role: 'status', hidden: true });
   function announce(message) {
     feedback.textContent = message;
@@ -59,5 +62,5 @@ export function popupPreview(props, { showExample = true } = {}) {
       modal.addEventListener('close', () => clearTimeout(timer), { once: true });
     }
   } });
-  return el('div', { class: 'popup-preview-control' }, showExample && popupSnapshot(props), open, feedback);
+  return el('div', { class: 'popup-preview-control' }, snapshot, open, feedback);
 }

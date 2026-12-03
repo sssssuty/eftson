@@ -1,5 +1,5 @@
 import { workflowCopy } from '../data/writing-style.js';
-import { patterns } from '../data/patterns.js';
+import { askAIConversation, patterns } from '../data/patterns.js';
 import { makeSpec, validateSpec } from './spec.js';
 
 function block(id, type, props) {
@@ -46,6 +46,7 @@ export function makePatternSpec(id) {
     'review-form': [record, form],
     'appeal-wizard': [block('appeal-review', 'wizard', { title: 'Prepare an appeal draft', claim: claimId })],
     'denial-follow-up': [chart, chat],
+    [askAIConversation.id]: [chart, metrics],
   };
 
   if (id === 'period-comparison') chart.props.style = 'line';

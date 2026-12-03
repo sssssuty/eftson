@@ -3,7 +3,7 @@ import { graphDefinitions } from './graphs.js';
 
 const text = ['Typography', 'Colors'];
 const spacedText = [...text, 'Spacing'];
-const surface = [...spacedText, 'Corner'];
+const surface = [...spacedText, 'Corner Radius'];
 const iconSurface = [...surface, 'Icon'];
 const uses = (foundations, ...parts) => [...foundations, ...parts];
 const partOnly = (name) => ({ name, includeChildren: false });
@@ -11,11 +11,12 @@ const partOnly = (name) => ({ name, includeChildren: false });
 // List what the component itself uses. Descendant dependencies are resolved from the same catalog.
 const direct = {
   ...Object.fromEntries(Object.keys(graphDefinitions).map((name) => [name, uses(surface, 'Card', 'Text Button')])),
-  'Alert Icon': ['Colors', 'Icon', 'Typography'],
+  'Icon Symbol': ['Colors', 'Icon', 'Typography'],
   'Breadcrumbs Item': text,
   'Text Button': iconSurface,
-  'Icon Only Button': ['Colors', 'Corner', 'Icon'],
-  'Button Tab Item': ['Colors', 'Corner', 'Icon', 'Spacing'],
+  'Date Button': surface,
+  'Icon Only Button': ['Colors', 'Corner Radius', 'Icon'],
+  'Button Tab Item': ['Colors', 'Corner Radius', 'Icon', 'Spacing'],
   'Character Count': text,
   Checkbox: iconSurface,
   'Single Select': uses(iconSurface, 'Status', 'Category Tag'),
@@ -30,7 +31,7 @@ const direct = {
   'Message Box': uses(iconSurface, 'Text Area', 'Icon Only Button', 'Inline Feedback'),
   'Navigation Section Label': text,
   'Navigation Tab': spacedText,
-  'Profile Image': ['Colors', 'Corner'],
+  'Profile Image': ['Colors', 'Corner Radius'],
   'Quick Info Header': [...spacedText, 'Icon'],
   Response: [...spacedText, 'Icon'],
   Status: iconSurface,
@@ -45,12 +46,12 @@ const direct = {
   Card: uses(surface, 'Display Form Text'),
   'Functional Chip': iconSurface,
   'Tag Chips': iconSurface,
-  'Color Chips': ['Colors', 'Corner', 'Icon'],
+  'Color Chips': ['Colors', 'Corner Radius', 'Icon'],
   'Display Form Text': spacedText,
   Input: uses(spacedText, 'Selection', 'Tag Selection', 'Short Text Input', 'Text Area'),
   'Filter Item': uses(iconSurface, 'Dropdown Menu', 'Text Button', 'Icon Only Button'),
   Slider: spacedText,
-  'System Notification Popup': uses(surface, 'Alert Icon'),
+  'Toast': uses(surface, 'Icon Symbol'),
   'Table Header Cell': uses(iconSurface, 'Checkbox'),
   'Table Content Cell': uses(iconSurface, 'Checkbox', 'Text Button', 'Short Text Input', 'Status', 'Category Tag', 'Toggle', 'Progress'),
   'Warning Banner': uses(iconSurface, 'Text Button'),
@@ -63,8 +64,8 @@ const direct = {
   'Form List Row & Section': uses(spacedText, 'Short Text Input', 'Dropdown Menu'),
   'Navigation Profile': uses(iconSurface, 'Profile Image'),
 
-  'Conversational AI': uses(surface, partOnly('Card'), 'Data Visualization Axis', 'Short Text Input', 'Text Button'),
-  'Date Picker': [...iconSurface, 'Shadow'],
+  'Conversation Text Blurb': surface,
+  'Date Picker': uses([...iconSurface, 'Shadow'], 'Date Button'),
   'Page Header': uses(iconSurface, 'Breadcrumbs', 'Display Form Text', 'Status', 'Category Tag', 'Underline Tab', 'Text Button', 'Icon Only Button'),
   'Underline Tab': uses(spacedText, 'Underline Tabs Item'),
   'Button Tab': uses(surface, 'Button Tab Item'),
@@ -75,8 +76,8 @@ const direct = {
   Message: surface,
   Navigation: uses(spacedText, 'Navigation Tab'),
   Pagination: uses(iconSurface, 'Dropdown Menu', 'Short Text Input', 'Text Button', 'Icon Only Button'),
-  'Loading Popup': uses([...surface, 'Shadow'], 'Alert Icon'),
-  'Warning Popup': uses([...surface, 'Shadow'], 'Alert Icon', 'Text Button'),
+  'Loading Popup': uses([...surface, 'Shadow'], 'Icon Symbol'),
+  'Warning Popup': uses([...surface, 'Shadow'], 'Icon Symbol', 'Text Button'),
   'Input Popup': uses([...surface, 'Shadow'], 'Short Text Input', 'Text Button', 'Response'),
   'Quick Info': uses(iconSurface, 'Quick Info Header'),
   'Data Table': uses(surface, 'Table Header Cell', 'Table Content Cell', 'Filter Bar & Dropdown Menu', 'Pagination', 'Popup Window', 'Chip', 'Secondary Table'),

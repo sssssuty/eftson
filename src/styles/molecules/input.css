@@ -22,6 +22,10 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
 .youlify-selection-input, .youlify-short-text-input { width: min(200px, 100%); }
 .youlify-short-text-input { height: 40px; padding-block-start: var(--youlify-spacing-2); }
 .youlify-short-text-input:focus { outline: none; }
+.youlify-autocomplete { position: relative; min-width: 0; }
+.youlify-autocomplete .youlify-short-text-input { width: 100%; }
+.youlify-autocomplete:has(.youlify-autocomplete-clear:not([hidden])) .youlify-short-text-input { padding-inline-end: var(--youlify-spacing-40); }
+.youlify-autocomplete-clear { position: absolute; inset-block-start: 50%; inset-inline-end: var(--youlify-spacing-4); translate: 0 -50%; }
 .youlify-selection-input [data-input-element] { border-color: var(--youlify-color-gray-100); }
 [data-input-element]:is(:hover, [data-input-state='hover'], [data-input-state='focus']) { border-color: var(--youlify-color-gray-400); }
 .youlify-multi-input:is(:hover, :focus-within, [data-input-state='hover'], [data-input-state='focus']) { border-color: var(--youlify-color-gray-900); }
@@ -59,13 +63,15 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
 .youlify-multi-input .youlify-dropdown > .youlify-dropdown-trigger[aria-expanded='true'] { background: transparent; }
 .youlify-textarea-input { width: min(320px, 100%); min-height: 88px; display: grid; padding: var(--youlify-spacing-12) var(--youlify-spacing-16); }
 .youlify-input-textarea { min-width: 0; min-height: 0; width: 100%; resize: none; padding: 0; border: 0; background: transparent; color: inherit; outline: none; font: var(--youlify-type-label-medium-medium); }
-.youlify-textarea-input:not(.youlify-compose > .youlify-textarea-input, .playground-composer) { height: 88px; }
+.youlify-textarea-input:not(.youlify-compose > .youlify-textarea-input) { height: 88px; }
 .youlify-compose { width: min(320px, 100%); }
 .youlify-compose .youlify-textarea-input { gap: var(--youlify-spacing-8); }
 .youlify-compose .youlify-input-textarea { height: 26px; }
 .youlify-compose-actions { display: flex; align-items: center; gap: var(--youlify-spacing-8); }
-.youlify-compose-actions > .youlify-btn { width: 28px; height: 28px; min-height: 28px; min-width: 28px; padding: 0; border-radius: var(--youlify-corner-2); }
-.youlify-compose-actions > .youlify-compose-send { margin-inline-start: auto; color: var(--youlify-color-gray-0); background: var(--youlify-color-gray-900); border-color: var(--youlify-color-gray-900); }
+.youlify-compose-actions > .youlify-compose-send {
+  width: 28px; height: 28px; min-height: 28px; min-width: 28px; padding: 0; border-radius: var(--youlify-corner-2);
+  margin-inline-start: auto; color: var(--youlify-color-gray-0); background: var(--youlify-color-gray-900); border-color: var(--youlify-color-gray-900);
+}
 .youlify-attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .youlify-input-feedback {
   display: flex; justify-content: space-between; align-items: center; gap: var(--youlify-spacing-8);

@@ -15,6 +15,7 @@ export const dropdownItemModes = [
 export const buttonModes = [
   { id: 'text-button', name: 'Text Button', description: 'Label an action with text and an optional leading or trailing icon.' },
   { id: 'icon-only-button', name: 'Icon Only Button', description: 'Show a familiar action with an icon and give the button an accessible name.' },
+  { id: 'date-button', name: 'Date Button', description: 'Select a calendar day in a Date Picker.' },
 ];
 
 export const inputElementModes = [
@@ -44,13 +45,13 @@ export const componentNavSections = [
       { kind: 'item', name: 'Colors' },
       { kind: 'item', name: 'Icon' },
       { kind: 'item', name: 'Spacing' },
-      { kind: 'item', name: 'Corner' },
+      { kind: 'item', name: 'Corner Radius' },
     ],
   },
   {
     title: 'Atoms',
     items: [
-      { kind: 'item', name: 'Alert Icon' },
+      { kind: 'item', name: 'Icon Symbol' },
       { kind: 'item', name: 'Breadcrumbs Item' },
       { kind: 'item', name: 'Button', variants: buttonModes },
       { kind: 'item', name: 'Character Count' },
@@ -85,7 +86,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Input' },
       { kind: 'item', name: 'Filter Item' },
       { kind: 'item', name: 'Slider' },
-      { kind: 'item', name: 'System Notification Popup' },
+      { kind: 'item', name: 'Toast' },
       { kind: 'item', name: 'Warning Banner' },
       { kind: 'item', name: 'Text Paragraph' },
       { kind: 'item', name: 'Footer' },
@@ -100,7 +101,7 @@ export const componentNavSections = [
   {
     title: 'Components',
     items: [
-      { kind: 'item', name: 'Conversational AI' },
+      { kind: 'item', name: 'Conversation Text Blurb' },
       { kind: 'item', name: 'Date Picker' },
       { kind: 'item', name: 'Page Header' },
       { kind: 'item', name: 'Dropdown Menu' },

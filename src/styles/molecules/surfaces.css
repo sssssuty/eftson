@@ -100,8 +100,8 @@
 .native-dialog.youlify-popup-window.is-side { position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: 100dvh; width: min(448px, 100%); align-content: start; }
 .youlify-popup-window > header { display: grid; gap: var(--youlify-spacing-12); padding: 0; border: 0; }
 .youlify-popup-window > header .youlify-alert-icon { margin-block-end: var(--youlify-spacing-4); }
-.youlify-popup-window h2 { font: var(--youlify-type-label-large-semibold); }
-.youlify-popup-window p { font: var(--youlify-type-label-medium-medium); }
+.youlify-popup-window h2 { font: var(--youlify-type-label-large-semibold); overflow-wrap: anywhere; }
+.youlify-popup-window p { font: var(--youlify-type-label-medium-medium); overflow-wrap: anywhere; white-space: pre-line; }
 .youlify-popup-window.is-loading > header p { color: var(--youlify-color-gray-500); }
 .youlify-popup-fields { display: grid; gap: var(--youlify-spacing-12); }
 .youlify-popup-fields.is-input-popup { gap: var(--youlify-spacing-32); }

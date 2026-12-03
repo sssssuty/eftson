@@ -3,7 +3,7 @@ import test from 'node:test';
 import { inventory } from '../src/data/inventory.js';
 import { chipFamilyDetails, componentDetails, iconOnlyButtonDetails, inputElementDetails } from '../src/data/component-details.js';
 import { compositionTags, directDependencies } from '../src/data/component-composition.js';
-import { searchComponentSidebar } from '../src/data/component-search.js';
+import { componentNameSuggestions, searchComponentSidebar } from '../src/data/component-search.js';
 import { componentNavSections } from '../src/data/componentNav.js';
 import { agentWritingGuide, marketingWritingExamples, uxWritingExamples, workflowCopy } from '../src/data/writing-style.js';
 import { reviewPrototypeCopy } from '../src/prototype/copy-review.js';
@@ -15,6 +15,15 @@ import { parseLocalEdit } from '../src/prototype/edits.js';
 import { makePatternSpec } from '../src/prototype/patterns.js';
 import { resolveSharedReview } from '../src/prototype/share.js';
 import { makeSpec, validatePlaygroundSpec, validateSpec } from '../src/prototype/spec.js';
+
+test('prototype platform survives validation and linked review templates', () => {
+  for (const platform of ['rcm', 'onboarding', 'patient']) {
+    const spec = makeSpec('payment-analysis', { platform });
+    assert.equal(validatePlaygroundSpec(JSON.parse(JSON.stringify(spec))).platform, platform);
+    assert.equal(resolveSharedReview(spec, '#/playground?template=payer-mix').platform, platform);
+  }
+  assert.throws(() => validateSpec({ ...makeSpec(), platform: 'other' }), /Choose RCM/);
+});
 
 test('Popup Window routes and Playground briefs resolve all three variants', () => {
   const loading = createPrototype('Show a loading popup while checking payer eligibility.');
@@ -37,6 +46,38 @@ test('Popup Window routes and Playground briefs resolve all three variants', () 
   assert.throws(() => validateSpec({ ...loading, nodes: [loading.nodes[0], {
     ...loading.nodes[1], props: { ...loading.nodes[1].props, confirmLabel: 'Continue' },
   }] }), /Loading popups cannot have action buttons/);
+});
+
+test('a warning popup keeps the supplied claim copy and beats workflow keywords', () => {
+  const brief = 'help me build a warning popup with the text below:\n'
+    + '**This claim will be moved to the Claim Review Work Queue.&#x20;**&#x20;If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.  Back/Confirm';
+  const { spec, newScreen } = applyPlaygroundBrief(brief, makeSpec());
+  assert.equal(newScreen, true);
+  assert.equal(spec.template, 'popup-window');
+  assert.deepEqual(spec.nodes[1].props, {
+    variant: 'warning',
+    title: 'This claim will be moved to the Claim Review Work Queue.',
+    description: 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.',
+    cancelLabel: 'Back',
+    confirmLabel: 'Confirm',
+  });
+});
+
+test('a request to prototype a warning message uses its copy and CTA labels', () => {
+  const title = 'This claim will be moved to the Claim Review Work Queue.';
+  const description = 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.';
+  const briefs = [
+    'I need you to prototype a warning message with the text and cta:\n\n' + title + '\n' + description + '\n\nBack/Confirm',
+    'build a prototype of a warning message with copy and CTA\n\n' + title + '\n' + description + '\n\nBack/Confirm',
+    'build a prototype of a warning message with copy and CTA  ' + title + '  ' + description + '  Back/Confirm',
+  ];
+  for (const brief of briefs) {
+    const { spec, newScreen } = applyPlaygroundBrief(brief, makeSpec());
+    assert.equal(newScreen, true);
+    assert.equal(spec.template, 'popup-window');
+    assert.deepEqual(spec.nodes[1].props, { variant: 'warning', title, description, cancelLabel: 'Back', confirmLabel: 'Confirm' });
+  }
+  assert.ok(createPrototype('Build a claim work queue with a warning message for missing information.').nodes.some(({ type }) => type === 'queue'));
 });
 
 test('every catalog entry has a measurement target, usage, and states', () => {
@@ -78,22 +119,25 @@ test('composition covers every component and only links to catalog entries', () 
   assert.ok(!compositionTags('Input Elements', 'tag-selection').atoms.some(({ name }) => name === 'Status'));
 });
 
-test('sidebar supports exact identity and nested composition queries', () => {
+test('sidebar suggests catalog names and filters selected names or dependencies', () => {
   const items = (query, operator) => searchComponentSidebar(query, operator).flatMap(({ items }) => items);
-  const exact = items('Is Text Button');
-  assert.deepEqual(exact.map(({ name, variants }) => [name, variants.map(({ name }) => name)]), [['Button', ['Text Button']]]);
-  const contains = items('  Contains  Text Button  ').map(({ name }) => name);
+  assert.equal(componentNameSuggestions(' PoP ')[0], 'Popup Window');
+  assert.ok(componentNameSuggestions('toast').includes('Toast'));
+  assert.ok(componentNameSuggestions('symbol').includes('Icon Symbol'));
+  assert.ok(componentNameSuggestions('pop').includes('Warning Popup'));
+  assert.ok(componentNameSuggestions('text').includes('Text Button'));
+  assert.deepEqual(componentNameSuggestions('Typography'), []);
+  const contains = items('Text Button', 'includes').map(({ name }) => name);
   assert.ok(contains.includes('Page Header'));
   assert.ok(contains.includes('Data Table'));
   assert.ok(!contains.includes('Upload File'));
   assert.ok(!contains.includes('Button'));
-  const checkbox = items('Checkbox', 'contains').find(({ name }) => name === 'Dropdown Menu Item');
+  const checkbox = items('Checkbox', 'includes').find(({ name }) => name === 'Dropdown Menu Item');
   assert.deepEqual(checkbox.variants.map(({ name }) => name), ['Multi-Select']);
-  assert.ok(items('Contains Shadow').some(({ name }) => name === 'Dropdown Menu'));
-  assert.ok(items('header').some(({ name }) => name === 'Page Header'));
-  assert.deepEqual(items('Is Button Tab Item').map(({ name, children }) => [name, children]), [['Tab Item', ['Button Tab Item']]]);
-  assert.deepEqual(items('Is Tabs').map(({ name, children }) => [name, children]), [['Tabs', ['Underline Tab', 'Button Tab']]]);
-  assert.deepEqual(items('Contains Button Tab Item').find(({ name }) => name === 'Tabs').children, ['Button Tab']);
+  assert.ok(items('Shadow', 'includes').some(({ name }) => name === 'Dropdown Menu'));
+  assert.deepEqual(items('Popup Window').map(({ name }) => name), ['Popup Window']);
+  assert.deepEqual(items('Button Tab Item').map(({ name, children }) => [name, children]), [['Tab Item', ['Button Tab Item']]]);
+  assert.deepEqual(items('Button Tab Item', 'includes').find(({ name }) => name === 'Tabs').children, ['Button Tab']);
 });
 
 test('templates, patterns, and component routes resolve after the migration', () => {
@@ -103,6 +147,10 @@ test('templates, patterns, and component routes resolve after the migration', ()
     assert.deepEqual(validateSpec(makePatternSpec(id)), makePatternSpec(id));
   }
   for (const record of inventory) assert.equal(parseRoute(componentHref(record.name)).title, record.name);
+  assert.equal(parseRoute('#/components/conversational-ai').title, 'Conversation Text Blurb');
+  assert.equal(parseRoute('#/components/alert-icon').title, 'Icon Symbol');
+  assert.equal(parseRoute('#/components/corner').title, 'Corner Radius');
+  assert.equal(parseRoute('#/components/system-notification-popup').title, 'Toast');
   assert.equal(parseRoute('#/components/button').mode.name, 'Text Button');
   assert.equal(parseRoute('#/components/button?mode=text-button').mode.name, 'Text Button');
   assert.equal(parseRoute('#/components/button?mode=icon-only-button').mode.name, 'Icon Only Button');

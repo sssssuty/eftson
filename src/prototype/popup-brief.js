@@ -1,6 +1,6 @@
 import { formatDescription } from './copy-review.js';
 
-const popupRequest = /^(?:please\s+)?(?:(?:build|create|design|make|show|generate|give me)\s+(?:me\s+)?(?:an?\s+)?)?(?:(?:loading|warning|confirmation|input|form|progress)\s+)?(?:popup(?:\s+window)?|pop-up(?:\s+window)?|modal(?:\s+dialog)?|dialog)\b|^(?:请)?(?:创建|生成|制作|设计|显示|做)?(?:一个)?(?:加载|警告|确认|输入|表单)?弹窗/i;
+const popupRequest = /^(?:(?:please|(?:can|could|would) you|help me|I (?:need|want|would like) you to|I'd like you to)\s+)*(?:(?:build|create|design|make|show|generate|give me|prototype)\s+(?:me\s+)?)?(?:a\s+prototype\s+(?:of|for)\s+)?(?:an?\s+)?(?:(?:(?:loading|warning|confirmation|input|form|progress)\s+)?(?:pop[ -]?up(?:\s+window)?|modal(?:\s+dialog)?|dialog)|(?:warning|confirmation)\s+message)\b|^(?:请)?(?:帮我)?(?:创建|生成|制作|设计|显示|做)?(?:一个)?(?:加载|警告|确认|输入|表单)?弹窗/i;
 
 const defaults = {
   loading: { title: 'Loading…', description: 'Please wait while the operation finishes.' },
@@ -17,6 +17,25 @@ function actionLabel(text, type) {
     ? /\b(?:confirm|primary|submit)(?:\s+button)?\s+(?:labeled|labelled|called|named)\s+["“]([^"”]+)["”]/i
     : /\bcancel(?:\s+button)?\s+(?:labeled|labelled|called|named)\s+["“]([^"”]+)["”]/i;
   return labeledValue(text, type + (type === 'confirm' ? '|确认按钮' : '|取消按钮')) || text.match(pattern)?.[1]?.trim();
+}
+
+function suppliedCopy(text, inferTitle) {
+  const match = /(?:\bwith\s+(?:the\s+)?(?:text|copy|message)(?:\s+(?:below|following|and\s+(?:CTAs?|actions?|buttons?)))?|\bwith\s+(?:the\s+)?following\s+(?:text|copy|message)|(?:^|\n)\s*(?:text|copy)|文案如下)\s*[:：]/i.exec(text)
+    || /^\s*with\s+(?:the\s+)?(?:text|copy|message)\s+and\s+(?:CTAs?|actions?|buttons?)\b(?=\s)/i.exec(text);
+  if (!match) return null;
+  let body = text.slice(match.index + match[0].length).replace(/&(?:#x20|#32|nbsp);/gi, ' ').trim();
+  const pair = /(?:^|\n)\s*(?:buttons?|actions?|CTAs?|按钮)\s*[:：]\s*([^/\n]+?)\s*\/\s*([^/\n]+)\s*$/i.exec(body)
+    || /(?:^|\s)(Back|Cancel|Go Back|Close|返回|取消|关闭)\s*\/\s*(Confirm|Continue|Submit|OK|Save|确认|继续|提交|保存)\s*$/i.exec(body);
+  if (pair) body = body.slice(0, pair.index).trimEnd();
+  const heading = /^\*\*(.+?)\*\*(?:\s|$)/s.exec(body)
+    || (inferTitle && (/^([^\r\n]{1,180})\r?\n(?=\s*\S)/.exec(body)
+      || /^([^\r\n]{1,179}?[.!?])(?=\s+\S)/.exec(body)));
+  return {
+    title: heading?.[1].trim(),
+    description: heading ? body.slice(heading[0].length).trim() : body,
+    cancelLabel: pair?.[1].trim(),
+    confirmLabel: pair?.[2].trim(),
+  };
 }
 
 function popupFields(text) {
@@ -38,24 +57,27 @@ export function popupFromBrief(text) {
   const request = text.match(popupRequest);
   if (!request) return null;
   const remainder = text.slice(request[0].length);
+  const titleField = labeledValue(remainder, 'title|标题');
+  const copy = suppliedCopy(remainder, !titleField && /(?:warning|confirmation)\s+message$/i.test(request[0]));
   const fields = popupFields(remainder);
   const variant = /loading|progress|加载/i.test(request[0]) ? 'loading'
     : /warning|confirmation|警告|确认/i.test(request[0]) ? 'warning'
     : /input|form|输入|表单/i.test(request[0]) ? 'input'
     : /^\s*while\b|正在|请等待/i.test(remainder) ? 'loading'
     : fields.length ? 'input' : 'warning';
-  const title = labeledValue(remainder, 'title|标题')
+  const title = copy?.title || titleField
     || remainder.match(/\b(?:called|titled|named)\s+["“]([^"”]+)["”]/i)?.[1]?.trim();
   const purpose = remainder.match(/^\s*(?:(?:to|while|that)\s+|用于)([^.!?。;；\n]+)/i)?.[1];
-  const description = labeledValue(remainder, 'message|description|purpose|正文|说明')
+  const description = copy ? copy.description : labeledValue(remainder, 'message|description|purpose|正文|说明')
     || remainder.match(/\b(?:that says|with (?:the )?(?:message|text))\s+["“]([^"”]+)["”]/i)?.[1]?.trim()
     || (variant !== 'input' && purpose && formatDescription(purpose));
-  const confirmLabel = variant !== 'loading' && actionLabel(remainder, 'confirm');
-  const cancelLabel = variant !== 'loading' && actionLabel(remainder, 'cancel');
+  const confirmLabel = variant !== 'loading' && (copy?.confirmLabel || actionLabel(remainder, 'confirm'));
+  const cancelLabel = variant !== 'loading' && (copy?.cancelLabel || actionLabel(remainder, 'cancel'));
+  const body = copy ? description : description || defaults[variant].description;
   return {
     variant,
     title: title || defaults[variant].title,
-    ...((description || defaults[variant].description) && { description: description || defaults[variant].description }),
+    ...(body && { description: body }),
     ...(variant === 'input' && { fields: fields.length ? fields : [{ label: 'Details', kind: 'text' }] }),
     ...(confirmLabel && { confirmLabel }),
     ...(cancelLabel && { cancelLabel }),

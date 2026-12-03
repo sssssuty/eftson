@@ -53,16 +53,23 @@ export function multiSelectionInput(options, { state, values = [], label = 'Sele
 
 let feedbackSequence = 0;
 
-export function textAreaInput({ label, state, value = '', composer = false, feedback = false } = {}) {
+export function textAreaInput({
+  label, state, value = '', composer = false, feedback = false, textareaAttributes, onSend, allowAttachments = true,
+} = {}) {
   const disabled = state === 'disabled';
-  const textarea = el('textarea', { class: 'youlify-input-textarea', 'aria-label': label, placeholder: 'Please enter', value, disabled });
+  const textarea = el('textarea', {
+    class: 'youlify-input-textarea', 'aria-label': label, placeholder: 'Please enter', value, disabled,
+    ...textareaAttributes,
+  });
   const surface = el('div', { class: 'youlify-textarea-input', 'data-input-element': '', 'data-input-state': state }, textarea);
   if (!composer) return surface;
 
   const attachment = input({ type: 'file', hidden: true, disabled });
   const filename = el('small', { class: 'youlify-attachment-name', role: 'status' });
-  const attach = button(icon('Paperclip', { size: 12 }), { class: 'youlify-compose-attach', 'aria-label': 'Attach file', disabled,
-    onClick: () => attachment.click() });
+  const attach = allowAttachments && button(icon('Paperclip', { size: 12 }), {
+    tone: 'text', size: 'sm', class: 'is-icon-only', 'aria-label': 'Attach file', disabled,
+    onClick: () => attachment.click(),
+  });
   const message = el('div', { role: 'status', id: 'youlify-input-response-' + ++feedbackSequence });
   const limit = 40;
   const count = feedback ? characterCount(countCharacters(value), limit, { id: 'youlify-input-counter-' + feedbackSequence }) : null;
@@ -81,7 +88,8 @@ export function textAreaInput({ label, state, value = '', composer = false, feed
     count?.setCount(length);
     return !tooLong;
   }
-  const send = button(icon('Send', { size: 12 }), { class: 'youlify-compose-send', 'aria-label': 'Send preview message', disabled, onClick: () => {
+  const send = button(icon('Send', { size: 12 }), {
+    class: 'youlify-compose-send', 'aria-label': onSend ? 'Send Message' : 'Send preview message', disabled, onClick: () => {
     if (!validate()) {
       textarea.focus();
       return;
@@ -90,13 +98,23 @@ export function textAreaInput({ label, state, value = '', composer = false, feed
       textarea.focus();
       return;
     }
-    message.replaceChildren(response('Message added to the preview.', 'success'));
+    if (onSend) {
+      if (onSend(textarea.value) === false) return;
+    } else {
+      message.replaceChildren(response('Message added to the preview.', 'success'));
+    }
     textarea.value = '';
     attachment.value = '';
     filename.textContent = '';
     validate();
     textarea.focus();
   } });
+  textarea.addEventListener('keydown', (event) => {
+    if (onSend && event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing) {
+      event.preventDefault();
+      send.click();
+    }
+  });
   textarea.addEventListener('input', () => { if (validate()) message.replaceChildren(); });
   attachment.addEventListener('change', () => { filename.textContent = attachment.files[0]?.name || ''; });
   surface.append(el('div', { class: 'youlify-compose-actions' }, attach, filename, send), attachment);

@@ -5,35 +5,34 @@ function normalize(value) {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-const catalogNames = new Set(componentNavSections.flatMap(({ items }) =>
-  items.flatMap(({ name, variants, children }) =>
-    [name, ...(variants || []).map((variant) => variant.name), ...(children || [])].map(normalize))));
+const searchableNames = componentNavSections.filter(({ title }) => title !== 'Foundations')
+  .flatMap(({ items }) => items.flatMap(({ name, variants, children }) =>
+    [name, ...(variants || []).map((variant) => variant.name), ...(children || [])]));
+const catalogNames = [...new Set(searchableNames)].sort((first, second) => first.localeCompare(second));
 
-export function searchComponentSidebar(query, operator = 'name') {
-  const text = normalize(query);
-  const prefix = /^(is|contains)(?:\s*:\s*|\s+|$)(.*)$/.exec(text);
-  const [, match, term] = prefix || [null, operator, text];
+export function componentNameSuggestions(query) {
+  const term = normalize(query);
+  if (!term) return [];
+  return catalogNames.filter((name) => normalize(name).includes(term))
+    .sort((first, second) => Number(normalize(second).startsWith(term)) - Number(normalize(first).startsWith(term)));
+}
+
+export function searchComponentSidebar(selection, match = 'name') {
+  const term = normalize(selection);
   if (!term) return componentNavSections;
-  if (match === 'name') return filterNavSections(text);
+  if (match === 'name') return filterNavSections(term);
 
-  const exact = catalogNames.has(term);
-  function matches(name, mode, label = name) {
-    if (match === 'is') return normalize(label) === term;
-    return composition(name, mode).some((part) => exact
-      ? [part.name, part.page, navGroupForComponent(part.page)?.name].some((value) => value && normalize(value) === term)
-      : normalize(part.name).includes(term));
-  }
+  const matches = (name, mode) => composition(name, mode).some((part) =>
+    [part.name, part.page, navGroupForComponent(part.page)?.name].some((value) => value && normalize(value) === term));
 
   return componentNavSections.flatMap((section) => {
     const items = section.items.flatMap((item) => {
       if (item.children) {
-        if (match === 'is' && matches(item.name)) return [item];
         const children = item.children.filter((name) => matches(name));
         return children.length ? [{ ...item, children }] : [];
       }
       if (!item.variants) return matches(item.name) ? [item] : [];
-      if (match === 'is' && matches(item.name)) return [item];
-      const variants = item.variants.filter(({ id, name }) => matches(item.name, id, name));
+      const variants = item.variants.filter(({ id }) => matches(item.name, id));
       return variants.length ? [{ ...item, variants }] : [];
     });
     return items.length ? [{ ...section, items }] : [];

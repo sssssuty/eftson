@@ -46,6 +46,20 @@ export function dropdownItemList(entries, { label, multiple = false, compact = f
   return list;
 }
 
+export function positionDropdown(menu, anchor) {
+  const bounds = anchor.getBoundingClientRect();
+  menu.style.setProperty('--youlify-dropdown-min-width', bounds.width + 'px');
+  menu.style.maxHeight = '320px';
+  const width = menu.offsetWidth;
+  const below = Math.max(0, window.innerHeight - bounds.bottom - 12);
+  const above = Math.max(0, bounds.top - 12);
+  const openAbove = above > below && menu.offsetHeight > below;
+  const space = Math.max(0, openAbove ? above : below);
+  menu.style.maxHeight = Math.min(320, space) + 'px';
+  menu.style.left = Math.max(8, Math.min(bounds.left, window.innerWidth - width - 8)) + 'px';
+  menu.style.top = (openAbove ? bounds.top - 4 - menu.offsetHeight : bounds.bottom + 4) + 'px';
+}
+
 function popup(trigger, menu, items, anchor = trigger) {
   let scope;
   let typeahead = '';
@@ -61,17 +75,7 @@ function popup(trigger, menu, items, anchor = trigger) {
   }
 
   function position() {
-    const bounds = anchor.getBoundingClientRect();
-    menu.style.setProperty('--youlify-dropdown-min-width', bounds.width + 'px');
-    menu.style.maxHeight = '320px';
-    const width = menu.offsetWidth;
-    const below = Math.max(0, window.innerHeight - bounds.bottom - 12);
-    const above = Math.max(0, bounds.top - 12);
-    const openAbove = above > below && menu.offsetHeight > below;
-    const space = Math.max(0, openAbove ? above : below);
-    menu.style.maxHeight = Math.min(320, space) + 'px';
-    menu.style.left = Math.max(8, Math.min(bounds.left, window.innerWidth - width - 8)) + 'px';
-    menu.style.top = (openAbove ? bounds.top - 4 - menu.offsetHeight : bounds.bottom + 4) + 'px';
+    positionDropdown(menu, anchor);
   }
 
   function close(restoreFocus = false) {

@@ -1,6 +1,7 @@
 import { workflowCopy } from '../data/writing-style.js';
 import { renderAtomSection } from './atom-composition.js';
 import { cell, dataTable, secondaryTable } from '../components/ui/data-table.js';
+import { conversationTextBlurb, conversationThread } from '../components/ui/conversation.js';
 import { popupWindow, showDialog } from '../components/ui/dialog.js';
 import { popupPreview } from '../components/ui/popup-preview.js';
 import { icon } from '../components/ui/icon.js';
@@ -348,6 +349,7 @@ function renderChart({ mode, style, title }, runtime, hooks) {
 }
 
 function renderChat(config, runtime, hooks) {
+  const userTurn = el('div', { hidden: true });
   const response = el('p', { class: 'chat-response', role: 'status' }, 'Choose a month to inspect its sample denial volume.');
   const prompt = input({ required: true, maxLength: 240, placeholder: config.placeholder, 'aria-label': 'Sample denial question' });
   const form = el('form', { class: 'native-row' }, prompt, button('Ask', { tone: 'solid', type: 'submit' }));
@@ -356,10 +358,12 @@ function renderChat(config, runtime, hooks) {
     event.preventDefault();
     if (!prompt.value.trim()) return;
     const [, volume] = monthlyDenials.find(([month]) => month === runtime.month);
+    userTurn.replaceChildren(conversationTextBlurb(prompt.value));
+    userTurn.hidden = false;
     response.textContent = 'Sample response: ' + runtime.month + ' had ' + volume + ' denials. Review the trend to choose another month.';
     prompt.value = '';
   });
-  return card(config.title, el('div', { class: 'prototype-chat' }, response, form));
+  return card(config.title, el('div', { class: 'prototype-chat' }, conversationThread(userTurn, response), form));
 }
 
 function renderChecklist({ id, props }, runtime) {
@@ -374,10 +378,11 @@ function renderChecklist({ id, props }, runtime) {
     }))));
 }
 
-export function renderPrototype(spec, runtime = makeRuntime()) {
+export function renderPrototype(spec, runtime = makeRuntime(), { embedded = false, renderPopup = popupPreview } = {}) {
   const hooks = {};
+  const popupOnly = embedded && spec.template === 'popup-window';
   const workspace = spec.nodes.some(({ type }) => ['analytics-report', 'denial-queue', 'denial-resolution'].includes(type));
-  const parts = spec.nodes.map((node) => {
+  const parts = (popupOnly ? spec.nodes.slice(1) : spec.nodes).map((node) => {
     const props = node.props;
     let piece;
     switch (node.type) {
@@ -388,7 +393,7 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
           : workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description);
         break;
       case 'atom-section': piece = renderAtomSection(node, runtime); break;
-      case 'popup': piece = popupPreview(props); break;
+      case 'popup': piece = renderPopup(props); break;
       case 'metrics': piece = renderMetrics(props); break;
       case 'chart': piece = renderChart(props, runtime, hooks); break;
       case 'queue': piece = renderQueue(node, runtime, hooks); break;
@@ -406,7 +411,7 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
     return piece;
   });
   if (hooks.currentPayer) hooks.showPayer?.(hooks.currentPayer());
-  const layout = spec.layout ? spec.layout.map((row) => {
+  const layout = !popupOnly && spec.layout ? spec.layout.map((row) => {
     const blocks = row.map((id) => parts.find((part) => part.dataset.component === id));
     return blocks.length === 1 ? blocks[0] : el('div', { class: 'prototype-layout-row' }, blocks);
   }) : parts;
@@ -420,6 +425,7 @@ export function renderPrototype(spec, runtime = makeRuntime()) {
     '--youlify-button-solid-pressed-background': 'color-mix(in srgb, var(--youlify-color-primary-default), var(--youlify-button-solid-text-color) 18%)',
   };
   return el('div', { class: 'prototype-ui' + (spec.appearance.compact ? ' is-compact' : ''),
+    'data-button-platform': spec.platform,
     style: {
       '--youlify-prototype-primary-color': spec.appearance.primary,
       ...appearance,

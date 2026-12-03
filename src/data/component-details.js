@@ -37,6 +37,15 @@ export const iconOnlyButtonDetails = ['.youlify-btn', 'Use a familiar glyph for 
   Disabled: 'Gray-600 icon on a transparent surface.',
 }, { Medium: null, Small: null }];
 
+export const dateButtonDetails = ['.youlify-date-button', 'Show the day number and give the button an accessible label with the full date.', {
+  'Selected Default': 'Blue-300 fill marks the selected date.',
+  'Selected Hover': 'Blue-300 fill with a Blue-500 inset outline.',
+  'Selected Pressed': 'Blue-500 fill with Gray-0 text.',
+  'Unselected Default': 'Transparent fill with Gray-900 text.',
+  'Unselected Hover': 'Blue-50 fill with a Blue-300 inset outline.',
+  'Unselected Pressed': 'Blue-200 fill with Gray-900 text.',
+}];
+
 const radio = ['.youlify-radio', 'Use radios when exactly one option can be selected.', {
   Default: 'An available option uses an empty circle with a Gray-300 outline.',
   Selected: 'The selected option has a Primary Default fill and a Gray-0 center dot.',
@@ -85,10 +94,10 @@ export const componentDetails = {
   Colors: ['.swatch-color', 'Choose a semantic token for surface, text, border, and feedback.', { Reference: 'State colors come from the consuming component.' }],
   Icon: ['.youlify-icon', 'Use a glyph that describes the action. Name icon-only controls.', { Default: 'Inherits currentColor.', Disabled: 'The parent control supplies the disabled color.' }, { Sizes: [['12 × 12 px icon stroke', '1 px'], ['16 × 16 px icon stroke', '1.5 px']] }],
   Spacing: ['.space-sample', 'Use spacing tokens for layout gaps and component insets.', { Reference: 'Spacing tokens have no interaction states.' }],
-  Corner: ['.corner-sample', 'Apply the corner token for the component family.', { Reference: 'Corner tokens have no interaction states.' }],
+  'Corner Radius': ['.corner-sample', 'Apply the corner token for the component family.', { Reference: 'Corner Radius tokens have no interaction states.' }],
   Shadow: ['.shadow-sample', 'Use elevation to separate a floating surface from its background.', { Reference: 'The small shadow is used on floating surfaces including dropdown menus.' }],
   Divider: ['.youlify-divider', 'Separate related groups without creating a heavy visual boundary.', { Default: 'The divider uses the selected semantic stroke color.' }, { Standard: [['Stroke width', '1 px'], ['Width', 'Follows the container']] }],
-  'Alert Icon': ['.youlify-alert-icon', 'Pair the status glyph with clear copy when the message matters.', { Informational: 'Blue surface and glyph.', Warning: 'Yellow surface and warning glyph.', Error: 'Red surface.', Success: 'Green surface.', Pending: 'Pending glyph.', Loading: 'Loading glyph.', Timeout: 'Timeout glyph.', Numbered: 'Shows a number in place of a glyph.', 'White surface': 'Error and success also have white-surface variants.' }, { Standard: [['Icon disc size', '32 × 32 px'], ['Glyph size', '16 px']] }],
+  'Icon Symbol': ['.youlify-alert-icon', 'Pair the status glyph with clear copy when the message matters.', { Informational: 'Blue surface and glyph.', Warning: 'Yellow surface and warning glyph.', Error: 'Red surface.', Success: 'Green surface.', Pending: 'Pending glyph.', Loading: 'Loading glyph.', Timeout: 'Timeout glyph.', Numbered: 'Shows a number in place of a glyph.', 'White surface': 'Error and success also have white-surface variants.' }, { Standard: [['Icon disc size', '32 × 32 px'], ['Glyph size', '16 px']] }],
   'Profile Image': ['.native-avatar', 'Show a profile image next to the person or account it represents.', { Default: 'Cropped profile image.' }, { Standard: [['Image size', '24 × 24 px']] }],
   'Character Count': ['.youlify-input-counter', 'Place the current count and limit next to the field. Pair an over-limit count with a Response that tells users how to fix it.', {
     Empty: 'Gray-500 shows the limit before typing begins.',
@@ -102,7 +111,7 @@ export const componentDetails = {
   }, { Standard: [['Icon size', '16 px'], ['Content gap', '8 px']] }],
   'Breadcrumbs Item': ['.youlify-breadcrumb-item', 'Link to a parent destination in the hierarchy.', { Default: 'Gray-500 link.', Hover: 'Gray-700 link.', Current: 'Gray-900 plain text.', Separator: 'Gray-500 slash.' }],
   Button: ['.youlify-btn', 'Use a verb and object for a clear action. Reserve Primary for the main action.', {
-    Default: 'Primary uses a solid brand fill. Secondary uses a light fill and a border. Tertiary uses underlined text.',
+    Default: 'Primary uses the platform fill. Secondary uses Gray-0 with a Gray-100 border. Tertiary uses underlined Gray-900 text.',
     Hover: 'Primary uses Blue-600; Secondary uses Blue-100.',
     Pressed: 'Primary uses Blue-600; Secondary uses Blue-200.',
     Focus: 'Keyboard focus shows an outline.',
@@ -174,7 +183,7 @@ export const componentDetails = {
   }],
   Steps: ['.sample-steps', 'Show a short ordered sequence in multi-step work.', { Upcoming: 'Default step styling.', Current: 'Primary-color semibold text and aria-current.' }],
   'Radio Selection Item': radio,
-  'System Notification Popup': ['.native-alert', 'Confirm a completed action or explain why it failed and what the user can do next.', {
+  'Toast': ['.native-alert', 'Confirm a completed action or explain why it failed and what the user can do next.', {
     Success: 'Green-Light2 surface.',
     Failed: 'Red-Light2 surface.',
   }, { Standard: null }],
@@ -224,7 +233,10 @@ export const componentDetails = {
   'Radio Selection': radio,
   'Form List Row & Section': ['.youlify-form-list-section', 'Group fields by topic and keep related fields on the same row.', { Default: 'Section heading with editable fields.', Focus: 'Focused field receives its own focus ring.' }, { Row: [['Field gap', '16 px'], ['Field maximum width in multi-field rows', '220 px'], ['Standalone field maximum width', '692 px']] }],
   'Navigation Profile': ['.sample-disclosure', 'Group profile context under a recognizable account label.', { Collapsed: 'Account summary visible.', Expanded: 'Profile image and review team are shown.' }],
-  'Conversational AI': ['.chat-response', 'Use a follow-up prompt to explore the selected reporting period.', { Initial: 'Prompts for a period.', Selected: 'A chart selection supplies the month.', Response: 'Displays a simulated reply for the selected month.' }],
+  'Conversation Text Blurb': ['.youlify-conversation-text-blurb', 'Show the user’s exact prompt or follow-up in a trailing-aligned blurb.', {
+    Default: 'The blurb fits a short prompt.',
+    'Multi-Line': 'Longer text wraps inside the 600 px maximum width.',
+  }, { Standard: [['Maximum width', '600 px']] }],
   'Date Picker': ['.youlify-date-picker', 'Choose a date, month, year, or date range with the appropriate calendar view.', { Default: 'Shows current panel and calendar grid.', Selected: 'Blue-300 highlight on the chosen value.', Range: 'Blue-100 marks dates between endpoints.', Focus: 'Keyboard arrows move among available values.' }, {
     Day: [['Panel width', '240 px'], ['Four-week panel width', '248 px'], ['Panel padding', '16 px']],
     'Month and year': [['Panel dimensions', '240 × 212 px'], ['Panel padding', '16 px']],

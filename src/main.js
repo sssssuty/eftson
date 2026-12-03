@@ -1,12 +1,14 @@
 import { dialog, showDialog } from './components/ui/dialog.js';
+import { autocompleteInput } from './components/ui/autocomplete.js';
 import { actionDropdown } from './components/ui/dropdown.js';
 import { icon } from './components/ui/icon.js';
+import { selectionInput } from './components/ui/input-elements.js';
 import { navigationSectionLabel } from './components/ui/surfaces.js';
-import { searchComponentSidebar } from './data/component-search.js';
+import { componentNameSuggestions, searchComponentSidebar } from './data/component-search.js';
 import { docs } from './data/design.js';
 import { inventory } from './data/inventory.js';
 import { patterns } from './data/patterns.js';
-import { button, el, input } from './lib/dom.js';
+import { button, el, field, input } from './lib/dom.js';
 import { componentHref, parseRoute } from './lib/routing.js';
 import { catalogPage, componentPage, docPage, pageHeading } from './pages/library.js';
 import { patternLibrary, patternPage } from './pages/patterns.js';
@@ -17,7 +19,7 @@ import { readSharedSpec, resolveSharedReview } from './prototype/share.js';
 
 const root = document.getElementById('root');
 let sidebarMatch = 'name';
-let sidebarQuery = '';
+let sidebarSelection = '';
 const sidebarFamilyOpen = new Map();
 const sharedSpec = readSharedSpec();
 const nav = [
@@ -70,10 +72,14 @@ function sideNavigation(route) {
         el('a', { href: '#/docs/' + page.id, 'aria-current': page.id === route.page.id ? 'page' : null }, page.title))));
   }
   const results = el('div', null);
-  const match = el('select', { class: 'native-control youlify-input', 'aria-label': 'Component match rule' },
-    el('option', { value: 'name' }, 'Name'), el('option', { value: 'is' }, 'Is'), el('option', { value: 'contains' }, 'Contains'));
-  match.value = sidebarMatch;
-  const search = input({ type: 'search', placeholder: 'Filter components', value: sidebarQuery, 'aria-label': 'Filter sidebar components' });
+  const match = selectionInput([
+    { value: 'name', label: 'Name Contains' }, { value: 'includes', label: 'Component Includes' },
+  ], { label: 'Logic', value: sidebarMatch });
+  const searchLabel = 'Atom or Component Name';
+  const search = autocompleteInput({
+    label: searchLabel, value: sidebarSelection, suggestions: componentNameSuggestions,
+    onSelect: (name) => { sidebarSelection = name; update(); },
+  });
   function componentLink({ name, variants, children }, searching) {
     const current = children ? children.includes(route.title) : name === route.title;
     if (!variants && !children) {
@@ -98,21 +104,17 @@ function sideNavigation(route) {
     return family;
   }
   function update() {
-    const filter = search.value.trim();
     sidebarMatch = match.value;
-    sidebarQuery = search.value;
-    const sections = searchComponentSidebar(filter, sidebarMatch);
-    search.placeholder = sidebarMatch === 'contains' ? 'e.g. Text Button' : 'Filter components';
+    const sections = searchComponentSidebar(sidebarSelection, sidebarMatch);
     results.replaceChildren(...sections.map(({ title, items }) =>
-      el('div', { class: 'side-nav-group' }, navigationSectionLabel(title), items.map((item) => componentLink(item, Boolean(filter))))));
+      el('div', { class: 'side-nav-group' }, navigationSectionLabel(title), items.map((item) => componentLink(item, Boolean(sidebarSelection))))));
     if (!sections.length) results.append(el('p', { role: 'status', class: 'side-nav-empty' }, 'No matching components.'));
   }
-  search.addEventListener('input', update);
   match.addEventListener('change', update);
   update();
   return el('aside', { class: 'side-nav' }, el('nav', { 'aria-label': 'Component catalog' },
     el('a', { href: '#/components/all', 'aria-current': ['all', 'overview'].includes(route.type) ? 'page' : null }, 'All components'),
-    el('div', { class: 'side-nav-filter' }, match, search), results));
+    el('div', { class: 'side-nav-filter' }, field('Logic', match), field(searchLabel, search)), results));
 }
 
 function content(route) {
@@ -123,7 +125,7 @@ function content(route) {
     case 'playground': return playground(route.params);
     case 'docs': return docPage(route.page);
     case 'components':
-      if (route.type === 'component') return componentPage(route.title, route.mode);
+      if (route.type === 'component') return componentPage(route.title, route.mode, route.params.get('platform'));
       if (route.type === 'changelog') return el('article', { class: 'reading-page' },
         pageHeading('Changelog', 'Youlify Prototype brings the component catalog, prototype templates, and workflow guidance into one workspace.'),
         button('Browse components', { href: '#/components/all' }));
@@ -177,9 +179,8 @@ function renderRoute() {
   el('div', { class: 'site-content' + (sidebar ? ' has-sidebar' : '') },
     sidebar && sideNavigation(route),
     el('main', { id: 'main-content', tabIndex: -1 }, content(route))),
-  el('footer', { class: 'site-footer' },
-    el('a', { href: '#/' }, 'Youlify Prototype'),
-    el('a', { href: '#/docs/writing-style' }, 'Writing Style')));
+  ...(route.section === 'playground' ? [] : [el('footer', { class: 'site-footer' },
+    el('a', { href: '#/' }, 'Youlify Prototype'))]));
   const nextSidebar = root.querySelector('.side-nav');
   if (oldSidebar && nextSidebar) nextSidebar.scrollTop = sidebarScroll;
   if (activeComponent && nextSidebar) {

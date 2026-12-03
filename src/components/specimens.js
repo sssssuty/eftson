@@ -12,6 +12,7 @@ import { checkboxLabel, radioLabel, toggle } from './ui/selection.js';
 import { tabGroupSpecimen, tabItemSpecimen } from './tab-specimens.js';
 import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { datePicker } from './ui/date-picker.js';
+import { conversationTextBlurb } from './ui/conversation.js';
 import { alertIcon, alertBox, chip, status, categoryTag, inputTag } from './ui/feedback.js';
 import { actionDropdown, dropdownItemList, select } from './ui/dropdown.js';
 import { icon, iconNames } from './ui/icon.js';
@@ -52,11 +53,11 @@ function foundation(name) {
     return stack(el('div', { class: 'shadow-sample youlify-shadow-small' }, 'Small shadow'),
       reference(SHADOW_TOKENS.map((token) => [token.name, token.css, el('code', null, token.cssVar)]), ['Token', 'Value', 'CSS variable']));
   }
-  const tokens = { Spacing: SPACING_TOKENS, Corner: CORNER_TOKENS, Divider: DIVIDER_TOKENS, Icon: ICON_TOKENS }[name];
+  const tokens = { Spacing: SPACING_TOKENS, 'Corner Radius': CORNER_TOKENS, Divider: DIVIDER_TOKENS, Icon: ICON_TOKENS }[name];
   function sample(token) {
     if (name === 'Divider') return el('hr', { class: 'youlify-divider ' + token.className });
     if (name === 'Icon') return icon('search', { size: Number.parseInt(token.size, 10) });
-    if (name === 'Corner') return el('span', { class: 'corner-sample ' + token.className });
+    if (name === 'Corner Radius') return el('span', { class: 'corner-sample ' + token.className });
     return el('span', { class: 'space-sample', style: { width: 'var(' + token.cssVar + ')' } });
   }
   const tokenTable = reference(tokens.map((token) => [
@@ -336,7 +337,7 @@ export function notificationPopupExample(state) {
 const primaryExamples = {
   Shadow: () => el('div', { class: 'shadow-sample youlify-shadow-small' }, 'Small shadow'),
   Divider: () => el('hr', { class: 'youlify-divider youlify-divider-primary' }),
-  'Alert Icon': () => alertIcon('warning', 'Warning'),
+  'Icon Symbol': () => alertIcon('warning', 'Warning'),
   Checkbox: () => checkboxLabel('Select claim for review'),
   Chips: () => chip('Needs review', { withIcon: true }),
   Status: () => status('Needs review', 'threeQuarters'),
@@ -348,7 +349,7 @@ const primaryExamples = {
     return filter;
   },
   'Category Tag': () => row(categoryTag('Worker’s Comp', 'teal'), categoryTag('Worker’s Comp', 'teal', { size: 'small' })),
-  'System Notification Popup': () => notificationPopupExample('Success'),
+  'Toast': () => notificationPopupExample('Success'),
   Message: () => el('p', { class: 'message-bubble' }, 'Show claims awaiting review.'),
   'Table Header Cell': () => dataTable(['Claim ID', 'Payer', 'Expected payment'], []),
   'Table Content Cell': () => dataTable([], [['CLM-10482', 'Aetna', '$240.00']]),
@@ -366,7 +367,7 @@ export function specimen(record, { primary = false, mode } = {}) {
   if (primary && Object.hasOwn(primaryExamples, record.name)) return primaryExamples[record.name]();
   if (record.group === 'Foundations' || record.name === 'Shadow' || record.name === 'Divider') return foundation(record.name);
   switch (record.name) {
-    case 'Alert Icon': return row(
+    case 'Icon Symbol': return row(
       alertIcon('warning', 'Warning'), alertIcon('delete', 'Delete'), alertIcon('error', 'Alert'),
       alertIcon('pending', 'Pending'), alertIcon('success', 'Success'), alertIcon('loading', 'Loading'),
       alertIcon('timeout', 'Time Out'), alertIcon('info', 'Number', { number: 1 }), alertIcon('info', 'Information'),
@@ -403,7 +404,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Steps': return steps(['Review', 'Prepare', 'Confirm']);
     case 'Radio Selection Item': return radioExample('Assign to');
     case 'Radio Selection': return radioExample('Review team');
-    case 'System Notification Popup': return stack(notificationPopupExample('Success'), notificationPopupExample('Failed'));
+    case 'Toast': return stack(notificationPopupExample('Success'), notificationPopupExample('Failed'));
     case 'Card': return informationCard('Claim information', [['Claim ID', 'CLM-10482'], ['Payer', 'Blue Shield'], ['Shortfall', '$95.00']]);
     case 'Display Form Text': return el('dl', null, displayFormText('Payer', 'Blue Shield'));
     case 'Filter Item': return filterExample(false);
@@ -426,11 +427,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Progress': return progressExample(false);
     case 'Form List Row & Section': return claimFormSection(input({ value: 'Payment below expected amount' }), select(['Blue Shield', 'Aetna', 'Medicare']));
     case 'Navigation Profile': return disclosure('Alex Rivera', row(avatar(), 'Billing review'));
-    case 'Conversational AI': {
-      const spec = makeSpec('denial-insights');
-      spec.nodes = spec.nodes.filter((item) => item.type === 'chart' || item.type === 'chat');
-      return renderPrototype(spec);
-    }
+    case 'Conversation Text Blurb': return conversationTextBlurb('How many claims are awaiting review?');
     case 'Date Picker': return datePickerExample();
     case 'Page Header': return stack(Object.values(pageHeaderExamples).map((example) => example()));
     case 'Log In': return signInExample();
@@ -451,6 +448,7 @@ export function specimen(record, { primary = false, mode } = {}) {
 }
 
 export function hasVariantExamples(name, mode) {
+  if (name === 'Button' && mode?.id === 'date-button') return false;
   if (name === 'Popup Window') return mode?.id === 'input';
   if (name === 'Input Elements') return !mode || mode.id === 'selection';
   if (name === 'Input Tag') return false;

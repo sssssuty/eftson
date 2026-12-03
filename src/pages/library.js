@@ -7,7 +7,7 @@ import { pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
 import { anatomyRows, bestPractices } from '../data/components.js';
 import { compositionTags } from '../data/component-composition.js';
-import { chipFamilyDetails, componentDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
+import { chipFamilyDetails, componentDetails, dateButtonDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
 import { COLOR_GROUPS, TYPE_STYLES } from '../data/foundations.js';
 import { inventory } from '../data/inventory.js';
 import { hasVariantExamples, specimen } from '../components/specimens.js';
@@ -98,7 +98,7 @@ function measurementRows(name, target) {
     ['Section gap', '32 px'], ['Corner radius', '4 px'],
     ['Title Typography', 'Label Large Semibold'],
     ...(target.querySelector('header p') ? [['Description Typography', 'Label Medium Medium']] : []),
-    ...(target.querySelector('.youlify-alert-icon') ? [['Alert Icon', '32 × 32 px']] : []),
+    ...(target.querySelector('.youlify-alert-icon') ? [['Icon Symbol', '32 × 32 px']] : []),
   ];
   const css = getComputedStyle(target);
   const isIconOnlyButton = target.matches('.youlify-btn.is-icon-only');
@@ -260,16 +260,26 @@ function compositionSection(title, mode) {
     dataTable([cell('Category', { width: 128 }), 'Dependencies'], rows, { wrap: true }));
 }
 
-export function componentPage(title, mode) {
+const textButtonPlatforms = [
+  { id: 'rcm', name: 'RCM', primary: 'Gray-900' },
+  { id: 'onboarding-patient', name: 'Onboarding and Patient', primary: 'Primary-default' },
+];
+
+export function componentPage(title, routeMode, platformId) {
+  const platform = title === 'Button' && routeMode?.id === 'text-button'
+    ? textButtonPlatforms.find(({ id }) => id === platformId) || textButtonPlatforms[0]
+    : null;
+  const mode = platform ? { ...routeMode, platform: platform.id } : routeMode;
   const record = inventory.find((item) => item.name === title);
   const registry = record.registry && prototypeRegistry[record.registry];
   const dropdownItemMode = title === 'Dropdown Menu Item' && mode;
   const iconOnly = title === 'Button' && mode?.id === 'icon-only-button';
-  const practices = !iconOnly && bestPractices[title];
-  const [selector, usage, states, sizes] = iconOnly ? iconOnlyButtonDetails
+  const isDateButton = title === 'Button' && mode?.id === 'date-button';
+  const practices = !iconOnly && !isDateButton && bestPractices[title];
+  const [selector, usage, states, sizes] = isDateButton ? dateButtonDetails : iconOnly ? iconOnlyButtonDetails
     : title === 'Input Elements' ? inputElementDetails[mode?.id || 'selection']
     : (title === 'Chip' && chipFamilyDetails[mode?.id]) || componentDetails[title];
-  const anatomy = !iconOnly && anatomyRows[title];
+  const anatomy = !iconOnly && !isDateButton && anatomyRows[title];
   const isFoundation = record.group === 'Foundations';
   const example = el('div', { class: 'specimen-frame' }, specimen(record, { primary: !isFoundation, mode }));
   const sized = sizePreviews(title, sizes, mode);
@@ -316,8 +326,22 @@ export function componentPage(title, mode) {
       mode?.description || (mode ? mode.name + ' options for text, statuses, and tags.' : record.description), {
       variant: 'detail', trail: [{ label: 'Components', href: '#/components/all' }, { label: record.group, current: false }],
     }),
-    el('div', { class: 'reading-section' }, example),
+    platform ? el('section', { class: 'reading-section' },
+      el('h2', null, 'Platform Styles'),
+      el('div', { class: 'detail-tabs youlify-tab-section' },
+        el('nav', { class: 'youlify-tabs is-underline', 'aria-label': 'Text Button Platform' },
+          textButtonPlatforms.map(({ id, name }) => el('a', {
+            href: componentHref('Button', 'text-button') + '&platform=' + id,
+            class: 'youlify-tab-item is-medium',
+            'aria-current': id === platform.id ? 'page' : null,
+            'data-selected': id === platform.id || null,
+          }, name))),
+        el('div', { class: 'youlify-tab-panel' }, example)))
+      : el('div', { class: 'reading-section' }, example),
     el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, title === 'Popup Window' ? mode?.description || usage : usage),
+      platform && el('p', null, 'Use ' + platform.primary + ' with white text for the default Primary button on ' + platform.name
+        + '. Both palettes use Blue-600 for Primary hover and pressed, Gray-0 with a Gray-100 border for Secondary default, and underlined Gray-900 text for Tertiary.'),
+      isDateButton && el('p', null, 'Used in ', el('a', { href: componentHref('Date Picker'), class: 'youlify-btn is-link' }, 'Date Picker'), '.'),
       dropdownItemMode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
       dropdownItemMode && el('p', null, 'Show only available options.'),
       practices && el('div', { class: 'practice-grid' },
