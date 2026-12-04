@@ -1,6 +1,6 @@
 # Youlify Build 组件对照记录
 
-对照源为本地 `Youlify Design System New_202611.fig` 中的组件、变量和引用的文字样式，以及后续提供的 SVG。表中的尺寸用 CSS px 表示。当前目录含 86 项，包括 5 项 Foundations、26 项 Atoms、17 项 Molecules、25 项 Components 和 13 项 Graphs。按预览覆盖划分为 5 项 Token Reference、52 项 Interactive Example 和 29 项 Static Specimen。[源节点记录](src/data/figma-sources.js)
+对照源为本地 `Youlify Design System New_202611.fig` 中的组件、变量和引用的文字样式，以及后续提供的 SVG。表中的尺寸用 CSS px 表示。当前目录含 86 项，包括 6 项 Foundations、26 项 Atoms、16 项 Molecules、25 项 Components 和 13 项 Graphs。按预览覆盖划分为 6 项 Token Reference、52 项 Interactive Example 和 28 项 Static Specimen。[源节点记录](src/data/figma-sources.js)
 
 Data Table Cell 的参考组件集是 [69:2099](https://www.figma.com/design/jZ0HJLMQ4sgrRr6wobo9Na/Youlify-Design-System-New?node-id=69-2099)，组合后的主表与二级表见 [3230:5782](https://www.figma.com/design/jZ0HJLMQ4sgrRr6wobo9Na/Youlify-Design-System-New?node-id=3230-5782)。两个详情页的 38 个示例使用原组件宽度。主表的复选框列宽 44px，独立表头复选框示例宽 86px，复选框保留可访问名称。
 
@@ -17,22 +17,22 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Icon | 顶部预览可搜索 2,276 个 SVG 图标，包括 274 个 Youlify 图标和旧版 Eftson 补入的 2,002 个图标。尺寸为 12×12 px（1 px 描边）和 16×16 px（1.5 px 描边）。 | 各图标在业务中的状态与用法。 |
 | Spacing | 保留 0、2、4、8、12、16、24、32、40、48、56、64、72 规范。 | Figma 的 XL-LG、MD-SM 和 XS 在网站的断点映射。 |
 | Corner Radius | Corner-4 已用于下拉、输入和 Alert，并在浏览器量取。 | 各组件的 2、4、8px 变体和文档框的独立圆角。 |
+| Profile Image | 使用文件中的 24×24 图像，圆角 3px。已归入 Foundations。 | 插画头像和无图像时的变体。 |
 
 ## Atoms
 
 | 条目 | 当前实现和核对范围 | 待核对 |
 | --- | --- | --- |
-| Icon Symbol | 11 个变体共用 32×32 容器，内含 16px 原始图标或数字。Loading 的沙漏每秒转动 180°，随后停留一秒。Loading Popup 和 Playground 复用同一个 Atom。 | 各业务场景中的引用。 |
-| Profile Image | 使用文件中的 24×24 图像，圆角 3px。 | 插画头像和无图像时的变体。 |
+| Icon Symbol | 11 个变体共用固定 24×24 容器（4px 内边距 + 16px 图标或数字），不随父级 grid/flex 拉宽。Loading 的沙漏每秒转动 180°，随后停留一秒。Loading / Warning Popup 和 Playground 复用同一个 Atom。 | 各业务场景中的引用。 |
 | Breadcrumbs Item | 有默认和当前项样式，使用现有 14/20 Elza。 | 选中、悬停、长标签截断。 |
 | Button | Text Button 的大、中、小高度为 48、40、28px。详情页按 RCM 和 Onboarding and Patient 切换，并保留无图标、前置图标和后置图标示例。已在浏览器核对两组 Primary 的默认色和 Primary、Secondary 的悬停、按下与禁用状态。 | 各业务页面使用的按钮是否已接入其平台配色。 |
 | Date Button | 18 × 20px，覆盖已选和未选的默认、悬停、按下六种状态。Date Picker 的日历日期复用此 Atom，数字下移 1px 以对齐视觉中心。已在浏览器核对状态、键盘移动和范围选择。 | 其余真实业务页面的日期选择场景。 |
 | Checkbox | 三种标签字号共用 20×20 控件和 12px 间距。勾选和半选使用原始 Checkmark 和 Minus。队列和表格共用。 | With 系列的说明图标和键盘环样式。 |
-| Dropdown Menu Item | Regular 36px，8px 内边距、12px 间距、4px 圆角、16px Checkmark。菜单内的 Compact 行高 32px。 | 64px、56px、40px 行，以及带收藏、标签和状态的分支。 |
+| Dropdown Menu Item | 统一 36px 行高、8px 内边距、12px 间距、4px 圆角、16px Checkmark。变体为 Text、Status、Tag，不再提供 Compact。 | 带收藏等其余内容分支。 |
 | Divider | 已有 Primary、Secondary、Tertiary、Blue 1px 色阶。 | 产品中的内边距、交叉边和对比度。 |
-| Input Elements | 文本输入使用共享 Input。 | Prefix、Suffix、Clear、单位和校验图标容器。 |
+| Form Input Element | 文本输入使用共享 Form Input。 | Prefix、Suffix、Clear、单位和校验图标容器。 |
 | Chips | 圆角轮廓，高 46、44、40px。提供默认和橙色样式、选中、禁用与 16px 原始图标。 | 全量变体的图标显示、文案与使用场景。 |
-| Navigation Section Label | 已有文字示例。 | 标题样式、内边距、导航容器对齐。 |
+| Navigation Section Label | 已有文字示例。归入 Navigation Atoms 分组。 | 标题样式、内边距、导航容器对齐。 |
 | Navigation Option | Primary 和 Secondary 各显示六种状态。 | 各产品页面的接入。 |
 | Status | 12 个变体使用原始图标、24×24 图标槽、Elza 14/20 与 8px 间距。理赔状态复用同组件。 | 各业务状态名称、图形与颜色的对应关系。 |
 | Underline Tabs Item | 36px 高，Label Medium Semibold。图标可选，示例使用 16px 图标。With Icon 与 No Icon 均展示默认和选中，选中时显示 2px 下划线。 | — |
@@ -53,7 +53,7 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Card | Information Card 使用 24px 内边距和 24px 分组间距，共用 Display Form Text。 | Information Card 包含可展开的 Resolution Section 变体。 |
 | Chip | 复用 Chips，包含默认和橙色版本，支持切换选中态。当前目录节点对应空白 Chip tktk 页。 | 产品需要的其他组合。 |
 | Display Form Text | 只读字段的标签 14/20、值 16/22，间距 8px。 | 其余尺寸、横向布局、空值和说明。 |
-| Input | Regular 高 40px、4px 圆角、Elza 14/20、Gray-100 边框，焦点为深蓝边框加 3px 浅蓝环。 | Segmented、Multi Tag、Message Box 等组合变体。 |
+| Form Input | Regular 高 40px、4px 圆角、Elza 14/20、Gray-100 边框，焦点为深蓝边框加 3px 浅蓝环。 | Segmented、Multi Tag、Message Box 等组合变体。 |
 | Filter Item | 共用 40px Single Field。图标 16px、间距 8px、内边距 12px。菜单打开为 Blue-200，已填值为 Blue-100 并带 Clear。 | 200px 双字段和错误样例。 |
 | Slider | 原生范围控件和数值反馈。 | 轨道、游标、高度、范围和焦点样式。 |
 | Warning Banner | 独立布局，最小高度 52px、16px 内边距与图标间距、32px 内容与操作间距。 | 其他类型、动作组合和多行换行。 |
@@ -65,7 +65,6 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Steps | 纵向排列，编号复用 Icon Symbol 的 Step Active 和 Step Inactive 变体。 | — |
 | Radio Selection | 已共用 Radio，提供选项组。 | 字体、行高、行容器和说明文字。 |
 | Form List Row & Section | 分组标题 18/24、分组和多字段间距 16px。普通多字段宽 220px，单字段可展至 692px。 | 带附加操作的行、提示、必填和错误的组合。 |
-| Navigation Profile | 有缩写 Avatar 和可展开内容。 | Figma Profile 排版、展开菜单和账号状态。 |
 
 ## Components
 
@@ -74,17 +73,18 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Conversation Text Blurb | 用户文本右对齐，最大宽度 600px，长文本自动换行。Ask AI Conversation 和 Playground 共用该组件。 | 对话标题编辑、历史记录面板和图表侧栏在 Pattern 中有使用说明。 |
 | Date Picker | 自绘日期、月份、年份和双月范围日历，用 240px 单面板、402px 双面板和原始 Youlify 箭头。日历日期复用 Date Button，Composition 链接到该 Atom。已核对选择终点后，中间日期保留范围标记。 | 不同屏幕宽度下的范围视觉、日历打开与关闭、日期字段输入校验。 |
 | Page Header | 详情页包含 Landing、Section Detail（有和无 Tabs）、Claim Detail（Simple 和 Complex）及 Patient Detail。已在浏览器核对 6 个版式和各自的 Measurements，并验证 Claim 的 Watchlist、Approve 及 Patient Tabs 交互。原型标题复用 Landing 组件。 | Figma 参考宽度为 1865 px，较窄的组件页预览会换行。各业务页面的接入待核对。 |
-| Dropdown Menu | Regular 8px 内边距、4px 行间距、4px 圆角与 32px 紧凑菜单行。目录、移动菜单、编辑器和理赔筛选共用。 | Star + Favorite、Checkbox、Tags、Status 等其余菜单变体。 |
+| Dropdown Menu | Regular 8px 内边距、4px 行间距、4px 圆角与 36px 菜单行。目录、移动菜单、编辑器和理赔筛选共用。 | Star + Favorite、Checkbox、Tags、Status 等其余菜单变体。 |
 | Log In | 浏览器本地验证示例。 | Figma 登录页的网格、品牌、输入状态和按钮组合。 |
 | Filter Bar & Dropdown Menu | 队列和目录已接共享下拉。 | Filter Bar 的横向排序、更多筛选、溢出和多选模式。 |
 | Form List | 32px 内边距、48px 区块间距。展示 Locked、Editing、View Only，模拟编辑与保存。原型表单复用编辑布局。 | 完整验证、锁定异常和各业务字段组合。 |
 | Message | 顶部展示单条消息，变体区展示发送和接收两种气泡，圆角为 8px。 | Figma 发送者、时间、状态、气泡宽度与附件。 |
-| Navigation | RCM 和 Internal Tool 各有展开与折叠样例，复用 Navigation Option、Navigation Section Label 和 Profile Image。 | 各产品页面的接入。 |
+| Primary Navigation | RCM 展开与折叠样例，复用 Navigation Header、Navigation Section 和 Navigation Footer。 | 各产品页面的接入。 |
+| Secondary Navigation | 使用 Secondary Navigation Option 展示当前区域内的文字导航。 | — |
 | Pagination | 40px 排布，每页选择器 70px、页码输入 60px，支持页数、跳页和前后翻页。 | 完整页码范围与边界反馈。 |
 | Popup Window | Warning 样式宽 600px、圆角 4px、内边距与区块间距 32px，和批量理赔操作共用。 | 其余弹窗的变体、业务字段和内容自适应。 |
 | Underline Tab | 标签项之间间隔 24px。支持点击和键盘切换内容面板。 | — |
 | Button Tab | 双项示例为 108 × 40px，内边距和项间距均为 4px，仅用于同一数据的两种可视化。整组禁用时保留当前选中样式。 | — |
-| Primary Table | 理赔队列复用 Table Header Cell 和 Table Content Cell。表头 60px、内容行 60px、复选框列 44px。支持排序、筛选、行选择、批量操作和逐行展开服务明细。 | — |
+| Primary Table | 由 Table Header Cell 和 Table Content Cell 组成。表头 60px、内容行 60px、复选框列 44px。 | — |
 | Secondary Table | 展开行内的明细表，复用表头与内容单元格。 | Figma 11 列二级表的完整内容、动作与窄屏视觉。 |
 | Upload File | 展示 Attached、Uploading、Complete、Failed 和 Disabled，支持样本文件下载及移除。 | 状态与实际上传服务的联动。 |
 

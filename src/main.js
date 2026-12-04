@@ -1,10 +1,10 @@
 import { dialog, showDialog } from './components/ui/dialog.js';
-import { autocompleteInput } from './components/ui/autocomplete.js';
 import { actionDropdown } from './components/ui/dropdown.js';
 import { icon } from './components/ui/icon.js';
-import { selectionInput } from './components/ui/input-elements.js';
+import { youlifyLogo } from './components/ui/logo.js';
+import { selectionInput, shortTextInput } from './components/ui/input-elements.js';
 import { navigationSectionLabel } from './components/ui/surfaces.js';
-import { componentNameSuggestions, searchComponentSidebar } from './data/component-search.js';
+import { searchComponentSidebar } from './data/component-search.js';
 import { docs } from './data/design.js';
 import { inventory } from './data/inventory.js';
 import { patterns } from './data/patterns.js';
@@ -71,15 +71,12 @@ function sideNavigation(route) {
       navigationSectionLabel('Guidance'), docs.map((page) =>
         el('a', { href: '#/docs/' + page.id, 'aria-current': page.id === route.page.id ? 'page' : null }, page.title))));
   }
-  const results = el('div', null);
+  const results = el('div', { class: 'side-nav-groups' });
   const match = selectionInput([
     { value: 'name', label: 'Name Contains' }, { value: 'includes', label: 'Component Includes' },
   ], { label: 'Logic', value: sidebarMatch });
   const searchLabel = 'Atom or Component Name';
-  const search = autocompleteInput({
-    label: searchLabel, value: sidebarSelection, suggestions: componentNameSuggestions,
-    onSelect: (name) => { sidebarSelection = name; update(); },
-  });
+  const search = shortTextInput({ label: searchLabel, value: sidebarSelection });
   function componentLink({ name, variants, children }, searching) {
     const current = children ? children.includes(route.title) : name === route.title;
     if (!variants && !children) {
@@ -105,12 +102,14 @@ function sideNavigation(route) {
   }
   function update() {
     sidebarMatch = match.value;
+    sidebarSelection = search.value;
     const sections = searchComponentSidebar(sidebarSelection, sidebarMatch);
     results.replaceChildren(...sections.map(({ title, items }) =>
       el('div', { class: 'side-nav-group' }, navigationSectionLabel(title), items.map((item) => componentLink(item, Boolean(sidebarSelection))))));
     if (!sections.length) results.append(el('p', { role: 'status', class: 'side-nav-empty' }, 'No matching components.'));
   }
   match.addEventListener('change', update);
+  search.addEventListener('input', update);
   update();
   return el('aside', { class: 'side-nav' }, el('nav', { 'aria-label': 'Component catalog' },
     el('a', { href: '#/components/all', 'aria-current': ['all', 'overview'].includes(route.type) ? 'page' : null }, 'All components'),
@@ -143,7 +142,7 @@ function renderSharedReview() {
   document.title = title + ' · Youlify Prototype review';
   root.replaceChildren(
     el('header', { class: 'site-header' },
-      el('div', { class: 'brand', 'aria-label': 'Youlify Prototype' }, el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Prototype')),
+      el('div', { class: 'brand' }, youlifyLogo(), el('strong', null, 'Prototype')),
       el('span', { class: 'review-sample-label' }, 'Sample data'),
       el('div', { class: 'native-row' },
         active !== sharedSpec && button('Back to shared prototype', { href: '#', tone: 'text', size: 'sm' }),
@@ -164,7 +163,7 @@ function renderRoute() {
   ], { class: 'mobile-nav' });
   const header = el('header', { class: 'site-header' },
     el('a', { class: 'brand', href: '#/', 'aria-label': 'Youlify Prototype home' },
-      el('span', { class: 'brand-logo', 'aria-hidden': true }), el('strong', null, 'Prototype')),
+      youlifyLogo({ decorative: true }), el('strong', null, 'Prototype')),
     navigation(route, 'primary-nav desktop-nav', 'Primary navigation'),
     el('div', { class: 'header-actions' },
       button([icon('search'), el('span', null, 'Search'), el('kbd', { 'aria-hidden': true }, '⌘ K')], {

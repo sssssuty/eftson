@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { inventory } from '../src/data/inventory.js';
 import { chipFamilyDetails, componentDetails, iconOnlyButtonDetails, inputElementDetails } from '../src/data/component-details.js';
-import { compositionTags, directDependencies } from '../src/data/component-composition.js';
+import { catalogComponentConsumers, compositionTags, directDependencies } from '../src/data/component-composition.js';
 import { componentNameSuggestions, searchComponentSidebar } from '../src/data/component-search.js';
 import { componentNavSections } from '../src/data/componentNav.js';
 import { agentWritingGuide, marketingWritingExamples, uxWritingExamples, workflowCopy } from '../src/data/writing-style.js';
@@ -11,6 +11,7 @@ import { patterns } from '../src/data/patterns.js';
 import { templates } from '../src/data/templates.js';
 import { componentHref, parseRoute } from '../src/lib/routing.js';
 import { applyPlaygroundBrief, createPrototype } from '../src/prototype/create.js';
+import { matchCatalog, playgroundCatalog } from '../src/prototype/catalog.js';
 import { parseLocalEdit } from '../src/prototype/edits.js';
 import { makePatternSpec } from '../src/prototype/patterns.js';
 import { resolveSharedReview } from '../src/prototype/share.js';
@@ -23,6 +24,26 @@ test('prototype platform survives validation and linked review templates', () =>
     assert.equal(resolveSharedReview(spec, '#/playground?template=payer-mix').platform, platform);
   }
   assert.throws(() => validateSpec({ ...makeSpec(), platform: 'other' }), /Choose RCM/);
+});
+
+test('Playground inserts named options in the existing Navigation with Icon foundation glyphs', () => {
+  const brief = 'i want you to prototype a navigation. below the current All Claim option, add a new option called "Diamond". with the diamond Icon';
+  const original = createPrototype(brief);
+  const claimOptions = (spec) => spec.nodes[1].props.groups.find(({ title }) => title === 'Claims').items;
+  assert.equal(original.template, 'navigation-preview');
+  assert.deepEqual(claimOptions(original).slice(-2), [
+    { label: 'All Claims', glyph: 'All Claims' },
+    { label: 'Diamond', glyph: 'Diamond' },
+  ]);
+  const next = applyPlaygroundBrief('Add “Audit” above “Diamond” with the Search icon.', original);
+  assert.equal(next.newScreen, false);
+  assert.deepEqual(claimOptions(next.spec).slice(-2), [
+    { label: 'Audit', glyph: 'Search' },
+    { label: 'Diamond', glyph: 'Diamond' },
+  ]);
+  assert.equal(claimOptions(original).at(-2).label, 'All Claims');
+  assert.throws(() => applyPlaygroundBrief('Add Audit below Claim Review with the Search icon.', original), /more than one section/);
+  assert.throws(() => applyPlaygroundBrief('Add Audit after Diamond with the nonexistent icon.', original), /Icon foundation/);
 });
 
 test('Popup Window routes and Playground briefs resolve all three variants', () => {
@@ -123,7 +144,24 @@ test('composition covers every component and only links to catalog entries', () 
   assert.ok(atoms.some(({ name, page, mode }) => name === 'Text Button' && page === 'Button' && mode === 'text-button'));
   assert.ok(atoms.some(({ name }) => name === 'Breadcrumbs Item'));
   assert.ok(foundations.some(({ name }) => name === 'Typography'));
-  assert.ok(!compositionTags('Input Elements', 'tag-selection').atoms.some(({ name }) => name === 'Status'));
+  assert.ok(!compositionTags('Form Input Element', 'tag-selection').atoms.some(({ name }) => name === 'Status'));
+});
+
+test('catalog usage resolves direct consumers across detail pages', () => {
+  assert.deepEqual(catalogComponentConsumers('Button', 'date-button').map(({ name }) => name), ['Date Picker', 'Pagination']);
+  assert.deepEqual(compositionTags('Pagination').atoms.map(({ name }) => name), ['Date Button', 'Icon Only Button', 'Selection', 'Short Text Input']);
+  assert.deepEqual(catalogComponentConsumers('Breadcrumbs Item'), [{
+    name: 'Breadcrumbs', page: 'Breadcrumbs', mode: null, group: 'Molecules',
+  }]);
+  assert.deepEqual(catalogComponentConsumers('Form Input Element', 'selection').map(({ name }) => name), ['Form Input', 'Pagination']);
+  assert.ok(catalogComponentConsumers('Icon Symbol').some(({ mode }) => mode === 'warning'));
+  assert.ok(catalogComponentConsumers('Profile Image').some(({ name }) => name === 'Navigation Profile'));
+  assert.deepEqual(catalogComponentConsumers('Navigation Profile').map(({ name }) => name), ['Navigation Header', 'Navigation Footer']);
+  assert.ok(compositionTags('Primary Navigation').atoms.some(({ name }) => name === 'Navigation Profile'));
+  assert.deepEqual(compositionTags('Secondary Navigation').atoms.map(({ name }) => name), ['Secondary Navigation Option']);
+  assert.equal(parseRoute('#/components/navigation').title, 'Primary Navigation');
+  assert.deepEqual(compositionTags('Primary Table').atoms.map(({ name }) => name), ['Table Content Cell', 'Table Header Cell']);
+  assert.deepEqual(catalogComponentConsumers('Missing catalog entry'), []);
 });
 
 test('sidebar suggests catalog names and filters selected names or dependencies', () => {
@@ -136,7 +174,7 @@ test('sidebar suggests catalog names and filters selected names or dependencies'
   assert.deepEqual(componentNameSuggestions('Typography'), []);
   const contains = items('Text Button', 'includes').map(({ name }) => name);
   assert.ok(contains.includes('Page Header'));
-  assert.ok(items('Text Button', 'includes').find(({ name }) => name === 'Table').children.includes('Primary Table'));
+  assert.ok(items('Table Content Cell', 'includes').find(({ name }) => name === 'Table').children.includes('Primary Table'));
   assert.ok(!contains.includes('Upload File'));
   assert.ok(!contains.includes('Button'));
   const checkbox = items('Checkbox', 'includes').find(({ name }) => name === 'Dropdown Menu Item');
@@ -166,7 +204,13 @@ test('templates, patterns, and component routes resolve after the migration', ()
   assert.equal(parseRoute('#/components/button').mode.name, 'Text Button');
   assert.equal(parseRoute('#/components/button?mode=text-button').mode.name, 'Text Button');
   assert.equal(parseRoute('#/components/button?mode=icon-only-button').mode.name, 'Icon Only Button');
+  assert.equal(componentHref('Form Input'), '#/components/form-input');
+  assert.equal(parseRoute('#/components/input').title, 'Form Input');
+  assert.equal(parseRoute('#/components/form-input').title, 'Form Input');
   assert.equal(parseRoute('#/components/input-elements').mode.name, 'Selection');
+  assert.equal(componentHref('Form Input Element', 'input-label'), '#/components/form-input-element?mode=input-label');
+  assert.equal(parseRoute('#/components/input-elements?mode=input-label').title, 'Form Input Element');
+  assert.equal(parseRoute('#/components/form-input-element?mode=input-label').mode.name, 'Input Label');
   assert.equal(parseRoute('#/components/metric-card').mode.id, 'metric-card');
   for (const [id, name] of [['tag-selection', 'Tag Selection'], ['short-text-input', 'Short Text Input'], ['text-area', 'Text Area']]) {
     assert.equal(parseRoute('#/components/input-elements?mode=' + id).mode.name, name);
@@ -233,6 +277,65 @@ test('Playground accepts catalog patterns and rejects unsupported imported compo
   const offBrand = makeSpec();
   offBrand.appearance.primary = '#FF00FF';
   assert.throws(() => validatePlaygroundSpec(offBrand), /standard Youlify colors/);
+});
+
+test('Playground matches the complete catalog, including variants, by name and Usage', () => {
+  const pages = new Set(playgroundCatalog.map(({ page }) => page));
+  assert.deepEqual(pages, new Set(inventory.map(({ name }) => name)));
+  for (const family of componentNavSections.flatMap(({ items }) => items)) {
+    for (const mode of family.variants || []) {
+      assert.ok(playgroundCatalog.some((entry) => entry.page === family.name && entry.mode?.id === mode.id));
+    }
+  }
+  const draft = createPrototype('Build a screen with a Payment Card, Bar and Line Chart, and Upload File.');
+  assert.deepEqual(draft.nodes.slice(1).map(({ props }) => props), [
+    { page: 'Card', mode: 'payment-card' }, { page: 'Bar and Line Chart' }, { page: 'Upload File' },
+  ]);
+  const prompt = 'Keep frequent filters visible and make applied criteria reversible.';
+  assert.ok(matchCatalog(prompt).some(({ entry, source }) => entry.name === 'Filter Bar & Dropdown Menu' && source === 'usage'));
+  assert.equal(createPrototype(prompt).nodes[1].props.page, 'Filter Bar & Dropdown Menu');
+  const edit = applyPlaygroundBrief('Add a Date Picker', draft);
+  assert.equal(edit.newScreen, false);
+  assert.equal(edit.spec.nodes.at(-1).props.page, 'Date Picker');
+  assert.equal(draft.nodes.length, 4);
+});
+
+test('Playground links paging to the matched claims table when a brief describes the workflow', () => {
+  const prompt = 'Build a claims work queue that can filter by payer and show 50 records per page.';
+  const matches = matchCatalog(prompt).map(({ entry }) => entry.name);
+  for (const name of ['Primary Table', 'Filter Bar & Dropdown Menu', 'Pagination']) assert.ok(matches.includes(name), name);
+  const draft = createPrototype(prompt);
+  const queue = draft.nodes.find(({ type }) => type === 'queue');
+  assert.equal(queue.props.pageSize, 50);
+  assert.equal(queue.props.filters, 'toolbar');
+  assert.deepEqual(validatePlaygroundSpec(JSON.parse(JSON.stringify(draft))), draft);
+});
+
+test('Playground composes a new workflow and revises it without changing the original', () => {
+  const brief = 'Build a vendor intake form with fields for Company name, Email, and Start date. Actions: Save vendor';
+  const first = createPrototype(brief);
+  assert.equal(first.template, 'screen-composition');
+  assert.deepEqual(first.nodes[1].props.atoms, [
+    { kind: 'text', label: 'Company name' }, { kind: 'email', label: 'Email' },
+    { kind: 'date', label: 'Start date' }, { kind: 'button', label: 'Save vendor' },
+  ]);
+  const revised = applyPlaygroundBrief('Add a Notes field', first);
+  assert.equal(revised.newScreen, false);
+  assert.deepEqual(revised.spec.nodes[1].props.atoms.at(-1), { kind: 'input', label: 'Notes' });
+  assert.equal(first.nodes[1].props.atoms.length, 4);
+  const next = applyPlaygroundBrief('Build a support dashboard that shows Open tickets and Resolved tickets', revised.spec);
+  assert.equal(next.newScreen, true);
+  assert.deepEqual(next.spec.nodes[1].props.metrics, ['Open tickets', 'Resolved tickets']);
+});
+
+test('Foundations-only briefs use composed screens and preserve their requested fields', () => {
+  const first = createPrototype('Build an inventory table. Columns: Item, Quantity, and Status. Actions: Add item', 'foundations');
+  assert.equal(first.componentUsage, 'foundations');
+  assert.deepEqual(first.nodes[1].props.columns, ['Item', 'Quantity', 'Status']);
+  assert.deepEqual(first.nodes[1].props.atoms, [{ kind: 'button', label: 'Add item' }]);
+  const next = applyPlaygroundBrief('Add a Location column', first);
+  assert.deepEqual(next.spec.nodes[1].props.columns, ['Item', 'Quantity', 'Status', 'Location']);
+  assert.throws(() => validatePlaygroundSpec({ ...makeSpec(), componentUsage: 'foundations' }), /composed screen/);
 });
 
 test('SVG-derived templates resolve catalog views and use the selected synthetic encounter', () => {

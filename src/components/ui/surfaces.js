@@ -1,7 +1,8 @@
 import { button, el } from '../../lib/dom.js';
+import { dateButton } from './date-button.js';
 import { alertIcon } from './feedback.js';
 import { icon } from './icon.js';
-import { select } from './dropdown.js';
+import { selectionInput, shortTextInput } from './input-elements.js';
 
 export function navigationSectionLabel(label) {
   return el('span', {
@@ -77,25 +78,36 @@ export function pagination({ total, onChange, page = 1, sizes = [10, 25, 50] }) 
   const next = button(icon('chevronRight', { size: 16 }), {
     tone: 'text', class: 'is-icon-only', 'aria-label': 'Next page', onClick: () => go(active + 1),
   });
-  const goTo = el('input', {
-    type: 'number', min: 1, max: count(), value: active, class: 'native-control youlify-pagination-entry',
-    'aria-label': 'Go to page', onChange: () => go(Number(goTo.value)),
+  const goTo = shortTextInput({ label: 'Go to page', value: String(active), inputMode: 'numeric' });
+  goTo.classList.add('youlify-pagination-entry');
+  goTo.addEventListener('change', commitPageEntry);
+  goTo.addEventListener('blur', commitPageEntry);
+  goTo.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    commitPageEntry();
   });
-  const limit = select(sizes.map(String), { 'aria-label': 'Showing per page', onChange: () => {
+  const limit = selectionInput(sizes.map(String), { label: 'Showing per page', value: String(perPage) });
+  limit.addEventListener('change', () => {
     perPage = Number(limit.value);
     go(1);
-  } });
+  });
+  function commitPageEntry() {
+    const value = goTo.value.trim();
+    if (/^\d+$/.test(value) && Number(value) !== active) go(Number(value));
+    else goTo.value = String(active);
+  }
   function draw() {
     const pageCount = count();
     const start = Math.max(1, Math.min(active - 1, pageCount - 2));
     const visible = Array.from({ length: Math.min(3, pageCount) }, (_, index) => start + index);
     shown.setAttribute('aria-label', 'Page ' + active + ' of ' + pageCount);
-    shown.replaceChildren(...visible.map((page) => button(String(page), {
-      tone: 'text', 'aria-current': page === active ? 'page' : null,
-      'aria-label': 'Page ' + page, onClick: () => go(page),
+    shown.replaceChildren(...visible.map((page) => dateButton(String(page), {
+      label: 'Page ' + page,
+      'aria-current': page === active ? 'page' : 'false',
+      onClick: () => go(page),
     })));
-    goTo.max = String(pageCount);
-    goTo.value = active;
+    goTo.value = String(active);
     previous.disabled = active === 1;
     next.disabled = active === pageCount;
   }

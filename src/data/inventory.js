@@ -5,18 +5,17 @@ import { graphDefinitions } from './graphs.js';
 
 const interactive = new Set([
   ...Object.keys(graphDefinitions),
-  'Breadcrumbs Item', 'Inline Feedback', 'Checkbox', 'Input Elements', 'Chips',
-  'Radio Selection Item', 'Breadcrumbs', 'Chip', 'Input Tag',
-  'Input', 'Message Box', 'Filter Item', 'Slider', 'Underline Tab', 'Button Tab', 'Table Header Cell', 'Table Content Cell', 'Warning Banner', 'Toggle',
-  'Radio Selection', 'Navigation Profile', 'Date Picker',
-  'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Navigation',
+  'Breadcrumbs Item', 'Inline Feedback', 'Checkbox', 'Form Input Element', 'Chip',
+  'Radio Selection Item', 'Breadcrumbs', 'Input Tag',
+  'Form Input', 'Message Box', 'Filter Item', 'Slider', 'Underline Tab', 'Button Tab', 'Table Header Cell', 'Table Content Cell', 'Heatmap Cell', 'Warning Banner', 'Toggle',
+  'Radio Selection', 'Date Picker',
+  'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Primary Navigation', 'Secondary Navigation',
   'Analytics Chart', 'Heatmap', 'File Dropzone',
-  'Pagination', 'Popup Window', 'Primary Table', 'Upload File',
+  'Pagination', 'Popup Window', 'Upload File',
 ]);
 
 const registered = {
   'Page Header': 'heading',
-  'Primary Table': 'queue',
   'Filter Bar & Dropdown Menu': 'queue',
   'Popup Window': 'popup',
   'Toast': 'note',

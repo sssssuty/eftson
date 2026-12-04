@@ -3,11 +3,11 @@ import { icon } from './icon.js';
 
 let nextMenuId = 0;
 
-export function dropdownItem(label, { selected, disabled = false, onClick, href, role = 'option', marked = selected, compact = false, checkboxMarker = false, glyph } = {}) {
+export function dropdownItem(label, { selected, disabled = false, onClick, href, role = 'option', marked = selected, checkboxMarker = false, glyph } = {}) {
   return el(href ? 'a' : 'button', {
     ...(href ? { href, 'aria-disabled': disabled || null } : { type: 'button', disabled }),
     role,
-    class: 'youlify-dropdown-item' + (compact ? ' is-compact' : ''),
+    class: 'youlify-dropdown-item',
     tabIndex: -1,
     'aria-selected': role === 'option' ? Boolean(selected) : null,
     'aria-checked': role === 'menuitemradio' ? Boolean(selected) : null,
@@ -197,7 +197,6 @@ export function select(options, attributes = {}) {
 
   const rowNodes = entries.map((entry) => dropdownItem(entry.render?.() ?? entry.label, {
     disabled: entry.disabled,
-    compact: variant !== 'input-element',
     onClick: () => {
       visibility.close(true);
       changeValue(entry.value);
@@ -285,7 +284,6 @@ export function actionDropdown(label, actions, { class: extra = '' } = {}) {
   }, el('span', { class: 'youlify-dropdown-value' }, label), icon('chevronDown'));
   const rows = actions.map((action) => dropdownItem(action.label, {
     role: 'menuitem',
-    compact: true,
     disabled: action.disabled,
     href: action.href,
     glyph: action.glyph,

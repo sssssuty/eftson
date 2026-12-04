@@ -90,10 +90,14 @@
 .youlify-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: 40px; gap: var(--youlify-spacing-16); }
 .youlify-pagination-field, .youlify-pagination-actions, .youlify-pagination-pages { display: inline-flex; align-items: center; gap: var(--youlify-spacing-12); }
 .youlify-pagination-field > span { color: var(--youlify-color-gray-600); font: var(--youlify-type-label-small-medium); }
-.youlify-pagination .youlify-dropdown { min-width: 70px; }
-.youlify-pagination-entry { width: 60px; }
+.youlify-pagination .youlify-selection-input { min-width: 70px; width: auto; }
+.youlify-pagination .youlify-pagination-entry { width: 60px; }
 .youlify-pagination-actions { gap: var(--youlify-spacing-16); }
-.youlify-pagination-pages [aria-current='page'] { color: var(--youlify-color-primary-default); font: var(--youlify-type-label-medium-semibold); }
+.youlify-pagination-pages .youlify-date-button {
+  width: auto;
+  min-width: 18px;
+  padding-inline: var(--youlify-spacing-2);
+}
 
 .youlify-popup-window {
   width: min(600px, calc(100% - 32px)); padding: var(--youlify-spacing-32);

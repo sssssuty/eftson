@@ -2,12 +2,11 @@ import { writingStylePage } from './writing-style.js';
 import { cell, dataTable } from '../components/ui/data-table.js';
 import { iconVariantPreviews, sizePreviews, statePreview } from '../components/detail-specimens.js';
 import { select } from '../components/ui/dropdown.js';
-import { categoryTag } from '../components/ui/feedback.js';
 import { pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
-import { anatomyRows, bestPractices } from '../data/components.js';
-import { compositionTags } from '../data/component-composition.js';
-import { cardFamilyDetails, chipFamilyDetails, componentDetails, dateButtonDetails, iconOnlyButtonDetails, inputElementDetails } from '../data/component-details.js';
+import { anatomyRows, bestPractices, navGroupForComponent } from '../data/components.js';
+import { catalogComponentConsumers, compositionTags } from '../data/component-composition.js';
+import { componentUsage, detailsForComponent } from '../data/component-details.js';
 import { COLOR_GROUPS, CORNER_TOKENS, SPACING_TOKENS, TYPE_STYLES } from '../data/foundations.js';
 import { inventory } from '../data/inventory.js';
 import { hasVariantExamples, specimen } from '../components/specimens.js';
@@ -117,7 +116,7 @@ function measurementRows(name, target) {
   const isTabGroup = target.matches('.youlify-tabs');
   const textTarget = name === 'Progress Indicator' ? target.querySelector('.youlify-progress-percentage')
     : name === 'Page Header' ? target.querySelector('.youlify-page-header-copy :is(h1, h2, h3)')
-    : target.closest('.youlify-checkbox-label, .youlify-radio-label') || target.querySelector('.youlify-input-textarea');
+    : target.closest('.youlify-checkbox-label, .youlify-radio-label') || target.querySelector('.youlify-input-textarea, .youlify-message-box-editor');
   const textStyle = textTarget ? getComputedStyle(textTarget) : css;
   const { width, height } = target.getBoundingClientRect();
   const borders = [...new Set(['top', 'right', 'bottom', 'left'].map((side) =>
@@ -194,6 +193,10 @@ function measurementRows(name, target) {
     if (description) rows.push(['Description', typographyValue(getComputedStyle(description)) + ' · Gray-500']);
     if (note) rows.push(['Update note', typographyValue(getComputedStyle(note)) + ' · Gray-500']);
   }
+  if (name === 'Form Input') {
+    const field = target.closest('.native-field');
+    if (field) rows.push(['Label gap', getComputedStyle(field).rowGap]);
+  }
   if (name === 'Status') rows.push(['Icon background', colorValue(getComputedStyle(target.querySelector('.youlify-status-icon')).backgroundColor)]);
   if (target.matches('table.youlify-data-table')) {
     const header = getComputedStyle(target.querySelector('thead th'));
@@ -269,13 +272,13 @@ function stateSection(title, states, palette, mode, selector, details) {
 function compositionSection(title, mode) {
   const { atoms, foundations, molecules } = compositionTags(title, mode?.id);
   const categories = [['Foundations', foundations], ['Atoms', atoms]];
-  if (title === 'Navigation') categories.push(['Molecules', molecules]);
+  if (title === 'Primary Navigation') categories.push(['Molecules', molecules]);
   const rows = categories.map(([label, dependencies]) => [
     label,
     dependencies.length
-      ? el('ul', { class: 'component-composition-tags', role: 'list' }, dependencies.map(({ name, page, mode: dependencyMode }) =>
-        el('li', null, categoryTag(name, 'gray', {
-          size: 'small', glyph: null, href: componentHref(page, dependencyMode),
+      ? el('ul', { class: 'component-composition-links', role: 'list' }, dependencies.map(({ name, page, mode: dependencyMode }) =>
+        el('li', null, button(name, {
+          tone: 'link', size: 'sm', href: componentHref(page, dependencyMode),
         }))))
       : 'None',
   ]);
@@ -289,6 +292,36 @@ const textButtonPlatforms = [
   { id: 'onboarding-patient', name: 'Onboarding and Patient', primary: 'Primary-default' },
 ];
 
+const breadcrumbCategories = {
+  Foundations: 'Foundation',
+  Atoms: 'Atom',
+  Molecules: 'Molecule',
+  Graphs: 'Graph',
+};
+
+const consumerListFormatter = new Intl.ListFormat('en', { type: 'conjunction' });
+
+function componentUsageLinks(title, modeId) {
+  const consumers = catalogComponentConsumers(title, modeId);
+  if (!consumers.length) return null;
+  const links = consumers.map(({ name, page, mode }) =>
+    button(name, { href: componentHref(page, mode), tone: 'link', size: 'md' }));
+  let linkIndex = 0;
+  return el('p', { class: 'component-usage-links' }, 'Used in ', consumerListFormatter.formatToParts(consumers.map(({ name }) => name))
+    .map(({ type, value }) => type === 'element' ? links[linkIndex++] : value), '.');
+}
+
+function componentBreadcrumbs({ name, group }, mode) {
+  const category = breadcrumbCategories[group];
+  const family = navGroupForComponent(name);
+  const labels = [category, family?.breadcrumbLabel ?? family?.name, name, mode?.name]
+    .filter(Boolean);
+  return [
+    { label: 'Components', href: '#/components/all' },
+    ...labels.map((label, index) => ({ label, current: index === labels.length - 1 })),
+  ];
+}
+
 export function componentPage(title, routeMode, platformId) {
   const platform = title === 'Button' && routeMode?.id === 'text-button'
     ? textButtonPlatforms.find(({ id }) => id === platformId) || textButtonPlatforms[0]
@@ -300,9 +333,7 @@ export function componentPage(title, routeMode, platformId) {
   const iconOnly = title === 'Button' && mode?.id === 'icon-only-button';
   const isDateButton = title === 'Button' && mode?.id === 'date-button';
   const practices = !iconOnly && !isDateButton && bestPractices[title];
-  const [selector, usage, states, sizes] = isDateButton ? dateButtonDetails : iconOnly ? iconOnlyButtonDetails
-    : title === 'Input Elements' ? inputElementDetails[mode?.id || 'selection']
-    : (title === 'Card' && cardFamilyDetails[mode?.id]) || (title === 'Chip' && chipFamilyDetails[mode?.id]) || componentDetails[title];
+  const [selector, , states, sizes] = detailsForComponent(title, mode);
   const anatomy = !iconOnly && !isDateButton && anatomyRows[title];
   const isFoundation = record.group === 'Foundations';
   const example = el('div', { class: 'specimen-frame' }, specimen(record, { primary: !isFoundation, mode }));
@@ -314,7 +345,8 @@ export function componentPage(title, routeMode, platformId) {
   const statusPalette = title === 'Status' && el('div', { class: 'component-size-details' });
   const { section: statusSection, hasMeasurements } = isFoundation
     ? {} : stateSection(title, states, statusPalette, mode, selector, details);
-  const measurements = title !== 'Typography' && !sized.length && !hasMeasurements && measuredPreview(title, example, selector, { details });
+  const measurements = !['Typography', 'Logo'].includes(title) && !sized.length && !hasMeasurements
+    && measuredPreview(title, example, selector, { details });
   measurements && measurements.refresh();
   if (statusPalette) requestAnimationFrame(() => {
     if (!example.isConnected) return;
@@ -348,7 +380,7 @@ export function componentPage(title, routeMode, platformId) {
   return el('article', { class: 'component-page reading-page' },
     pageHeader(mode?.pageTitle ?? (mode?.description ? mode.name : title),
       mode?.description || (mode ? mode.name + ' options for text, statuses, and tags.' : record.description), {
-      variant: 'detail', trail: [{ label: 'Components', href: '#/components/all' }, { label: record.group, current: false }],
+      variant: 'detail', trail: componentBreadcrumbs(record, mode),
     }),
     platform ? el('section', { class: 'reading-section' },
       el('h2', null, 'Platform Styles'),
@@ -362,12 +394,11 @@ export function componentPage(title, routeMode, platformId) {
           }, name))),
         el('div', { class: 'youlify-tab-panel' }, example)))
       : el('div', { class: 'reading-section' }, example),
-    el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, title === 'Popup Window' ? mode?.description || usage : usage),
+    el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, componentUsage(title, mode)),
       platform && el('p', null, 'Use ' + platform.primary + ' with white text for the default Primary button on ' + platform.name
         + '. Both palettes use Blue-600 for Primary hover and pressed, Gray-0 with a Gray-100 border for Secondary default, and underlined Gray-900 text for Tertiary.'),
-      title === 'Input Elements' && el('p', null, 'Used in ', el('a', { href: componentHref('Input'), class: 'youlify-btn is-link' }, 'Input'), '.'),
-      title === 'Icon Symbol' && el('p', null, 'Step Active and Step Inactive are used in ', el('a', { href: componentHref('Steps'), class: 'youlify-btn is-link' }, 'Steps'), '.'),
-      isDateButton && el('p', null, 'Used in ', el('a', { href: componentHref('Date Picker'), class: 'youlify-btn is-link' }, 'Date Picker'), '.'),
+      title === 'Icon Symbol' && el('p', null, 'Do not stretch the disc to fill a layout row or column. In a Warning Popup it must stay a 24 × 24 px circle; if it grows to the full width, the colored background becomes a wide filled pill.'),
+      componentUsageLinks(title, mode?.id),
       dropdownItemMode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
       dropdownItemMode && el('p', null, 'Show only available options.'),
       practices && el('div', { class: 'practice-grid' },

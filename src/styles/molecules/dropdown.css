@@ -44,7 +44,6 @@
   border: 0; border-radius: var(--youlify-corner-4); background: transparent; color: inherit;
   font: var(--youlify-type-label-medium-medium); text-align: start;
 }
-.youlify-dropdown-item.is-compact { min-height: 32px; font: var(--youlify-type-label-small-medium); }
 .youlify-dropdown-item-label { min-width: 0; overflow-wrap: anywhere; }
 .youlify-dropdown-item-label:has(> .youlify-icon) { display: inline-flex; align-items: center; gap: var(--youlify-spacing-8); }
 .youlify-dropdown-item:is(:hover, :focus-visible, [data-preview-state='hover']):not(:disabled) { background: var(--youlify-color-blue-50); }

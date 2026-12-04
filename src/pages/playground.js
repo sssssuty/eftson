@@ -3,6 +3,7 @@ import { icon } from '../components/ui/icon.js';
 import { popupPreview } from '../components/ui/popup-preview.js';
 import { response } from '../components/ui/input-feedback.js';
 import { selectionInput, textAreaInput } from '../components/ui/input-elements.js';
+import { messageBox } from '../components/ui/message-box.js';
 import { askAIConversation } from '../data/patterns.js';
 import { templates } from '../data/templates.js';
 import { uxWritingExamples, writingStyleHref } from '../data/writing-style.js';
@@ -15,9 +16,7 @@ import { componentUsageOptions, makeSpec, prototypePlatformOptions, validatePlay
 
 export function playground(params) {
   const writingExample = uxWritingExamples.find(({ id }) => id === params.get('writing'));
-  let showWritingExample = Boolean(writingExample);
   let spec = null;
-  let runtime = makeRuntime();
   try {
     localStorage.removeItem('youlify-build.prototype.v1');
   } catch {
@@ -34,9 +33,6 @@ export function playground(params) {
   const componentUsage = selectionInput(componentUsageOptions, { label: 'Component Usage', value: 'catalog' });
   const platformLabel = 'Which platform are you prototyping for?';
   const platform = selectionInput(prototypePlatformOptions, { label: platformLabel, value: 'rcm' });
-  platform.addEventListener('change', () => {
-    if (spec) commit({ ...spec, platform: platform.value });
-  });
   const settings = el('div', { class: 'playground-settings' },
     field('UX Writing Style', writingStyle),
     field('Component Usage', componentUsage),
@@ -60,15 +56,15 @@ export function playground(params) {
       event.preventDefault();
       if (submitPrompt(brief.value)) {
         brief.value = '';
-        reply.focus();
+        followUp.querySelector('textarea').focus({ preventScroll: true });
       } else {
         brief.focus();
       }
     } },
     field('Feature Details', briefInput),
     button([icon('Send', { size: 16 }), 'Build Prototype'], { tone: 'solid', type: 'submit' }));
-  const followUp = textAreaInput({
-    label: 'Follow-Up', composer: true, allowAttachments: false, onSend: submitPrompt,
+  const followUp = messageBox({
+    label: 'Follow-Up', allowAttachments: false, onSend: submitPrompt,
     textareaAttributes: {
       maxLength: 600, placeholder: 'Describe what you’d like to change.',
       'aria-describedby': 'playground-feedback',
@@ -76,25 +72,20 @@ export function playground(params) {
   });
   const prompt = el('div', { class: 'playground-prompt', hidden: true }, followUp);
 
-  const artifact = el('div', { class: 'playground-artifact' });
   const example = writingExample && el('aside', { class: 'playground-writing-example', 'aria-label': 'Writing Style Example' },
     el('div', null, el('h3', null, writingExample.name),
       el('p', null, writingExample.after), el('p', null, writingExample.try)),
     button('Back to Writing Style', { href: writingStyleHref, size: 'sm' }));
-  const reply = conversationReply(example, artifact);
-  reply.tabIndex = -1;
-  const userTurn = el('div', { class: 'playground-user-turn', hidden: true });
   const intro = el('header', { class: 'playground-intro' }, el('h1', null, 'What do you want to build?'),
-    el('p', { id: 'playground-guidance' }, 'Describe the screen, who uses it, and what they need to do. For a new composition, name the Youlify atoms you want to use.'),
+    el('p', { id: 'playground-guidance' }, 'Describe the screen, who uses it, and what they need to do. Include any fields, columns, or actions you want to see.'),
     settings, composer, feedback);
-  const conversation = conversationThread(userTurn, reply);
+  const conversation = conversationThread();
   conversation.hidden = true;
 
   function submitPrompt(prompt) {
     try {
       const draft = applyPlaygroundBrief(prompt, spec, componentUsage.value);
-      commit({ ...draft.spec, platform: platform.value }, { newScreen: draft.newScreen });
-      showPrompt(prompt);
+      appendTurn({ ...draft.spec, platform: platform.value }, prompt);
       tell('');
       return true;
     } catch (error) {
@@ -103,41 +94,31 @@ export function playground(params) {
     }
   }
 
-  function showPrompt(prompt) {
-    userTurn.replaceChildren(conversationTextBlurb(prompt));
-    userTurn.hidden = false;
-  }
-
-  function setSpec(next) {
-    if (spec?.template !== next.template) runtime = makeRuntime();
-    spec = { ...next, platform: next.platform ?? 'rcm' };
-    platform.value = spec.platform;
-    componentUsage.value = spec.componentUsage ?? 'catalog';
-    if (example) example.hidden = !showWritingExample;
-    const popupAction = spec.template === 'popup-window' && button('Download HTML', {
+  function appendTurn(next, brief, introduction) {
+    const snapshot = { ...next, platform: next.platform ?? 'rcm' };
+    const popupAction = snapshot.template === 'popup-window' && button('Download HTML', {
       onClick: async () => {
         try {
-          await exportReview(spec);
+          await exportReview(snapshot);
           tell('');
         } catch {
           tell('The HTML download is unavailable. Please try again.', 'error');
         }
       },
     });
-    artifact.replaceChildren(renderPrototype(spec, runtime, { embedded: true,
+    const artifact = el('div', { class: 'playground-artifact' }, renderPrototype(snapshot, makeRuntime(), { embedded: true,
       renderPopup: (props) => popupPreview(props, { action: popupAction }),
     }));
+    const reply = conversationReply(introduction, artifact);
+    const userTurn = brief && el('div', { class: 'playground-user-turn' }, conversationTextBlurb(brief));
+    if (userTurn) conversation.append(userTurn);
+    conversation.append(reply);
+    spec = snapshot;
     intro.hidden = true;
     conversation.hidden = false;
     prompt.prepend(feedback);
     prompt.hidden = false;
-  }
-
-  function commit(next, { newScreen = false } = {}) {
-    if (JSON.stringify(spec) === JSON.stringify(next)) return;
-    if (newScreen) showWritingExample = false;
-    if (newScreen) runtime = makeRuntime();
-    setSpec(next);
+    if (userTurn) requestAnimationFrame(() => userTurn.scrollIntoView({ block: 'start' }));
   }
 
   try {
@@ -145,8 +126,10 @@ export function playground(params) {
     const initial = makePatternSpec(writingExample?.pattern || params.get('pattern'))
       || (templates.some(({ id }) => id === template) ? makeSpec(template, { claim: params.get('claim') }) : null);
     if (initial) {
-      setSpec(validatePlaygroundSpec(initial));
-      if (params.get('pattern') === askAIConversation.id) showPrompt(askAIConversation.examplePrompt);
+      platform.value = initial.platform ?? 'rcm';
+      componentUsage.value = initial.componentUsage ?? 'catalog';
+      appendTurn(validatePlaygroundSpec(initial),
+        params.get('pattern') === askAIConversation.id ? askAIConversation.examplePrompt : null, example);
     }
   } catch (error) {
     tell(error.message, 'error');

@@ -1,0 +1,23 @@
+.youlify-logo {
+  display: inline-block;
+  block-size: var(--youlify-logo-height, 24px);
+  max-inline-size: 100%;
+  aspect-ratio: var(--youlify-logo-aspect-ratio);
+  background: var(--youlify-logo-image) left center / contain no-repeat;
+}
+.youlify-logo[data-logo-variant='primary-full'] {
+  --youlify-logo-aspect-ratio: 945 / 230;
+  --youlify-logo-image: url('/brand/primary-logo-full.svg');
+}
+.youlify-logo[data-logo-variant='secondary-full'] {
+  --youlify-logo-aspect-ratio: 945 / 230;
+  --youlify-logo-image: url('/brand/secondary-logo-full.svg');
+}
+.youlify-logo[data-logo-variant='main-pictorial'] {
+  --youlify-logo-aspect-ratio: 155 / 183;
+  --youlify-logo-image: url('/brand/main-pictorial.svg');
+}
+.youlify-logo[data-logo-variant='secondary-pictorial'] {
+  --youlify-logo-aspect-ratio: 193 / 228;
+  --youlify-logo-image: url('/brand/secondary-pictorial.svg');
+}

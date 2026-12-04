@@ -55,4 +55,5 @@ export const graphDefinitions = {
   },
 };
 
-export const graphNames = [...Object.keys(graphDefinitions), 'Heatmap', 'Ranked Breakdown', 'Analytics Chart'];
+export const graphNames = Object.keys(graphDefinitions).flatMap((name) => [name, ...(name === 'Dot Graph' ? ['Dot Graph 2'] : [])])
+  .concat('Heatmap', 'Heatmap 2', 'Ranked Breakdown', 'Analytics Chart');

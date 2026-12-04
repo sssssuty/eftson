@@ -2,6 +2,7 @@ import { button, el } from '../lib/dom.js';
 import { resolutionCardExample } from './card-specimens.js';
 import { appealLetterExample } from '../prototype/denial-workflow.js';
 import { analyticsChart, heatmap, rankedBreakdown } from './ui/analytics.js';
+import { heatmapSnapshot, paymentBubbleGraph } from './ui/alternate-graphs.js';
 import { fileDropzone } from './ui/workspace.js';
 import { graphDefinitions } from '../data/graphs.js';
 import { graphSpecimen } from './graph-specimens.js';
@@ -28,6 +29,26 @@ function chosen(element) {
   element.querySelector('button')?.click();
   return element;
 }
+function snapshot() {
+  return heatmapSnapshot(['≤14 Days', '15–30 Days', '31–60 Days', '61–90 Days', '91–120 Days', '>120 Days'], [
+    { label: 'Missing Information', tag: 'pink', color: 'pink-dark', values: [1, 2, 1, 12, 80, 1] },
+    { label: 'Pending Completion', tag: 'yellow', color: 'yellow-dark', values: [1, 2, 1, 25, 0, 1] },
+    { label: 'Appeal Letter Ready', tag: 'blue', color: 'primary-default', values: [1, 4, 2, 20, 0, 1] },
+    { label: 'Approved for Easy Appeal', tag: 'purple', color: 'purple-dark', values: [1, 4, 2, 20, 0, 1] },
+  ]);
+}
+function bubbles() {
+  return paymentBubbleGraph('Allied', [
+    { expected: 1000, paid: 2400, size: 11.5, service: 'Injection' },
+    { expected: 2400, paid: 1750, size: 2, service: 'Injection' },
+    { expected: 2680, paid: 2250, size: 1.5, opacity: 1, service: 'Injection' },
+  ]);
+}
+function ranked() {
+  return rankedBreakdown('Denial reason breakdown', [
+    ['Medical records', '$18,300.00'], ['Bundling', '$14,000.00'], ['Missing information', '$10,560.00'],
+  ]);
+}
 export function dropzone(state, withIcon = true) {
   const upload = fileDropzone('Supporting document', {
     required: true, disabled: state === 'Disabled', withIcon,
@@ -41,9 +62,9 @@ export const referenceSpecimens = {
   ...Object.fromEntries(Object.keys(graphDefinitions).map((name) => [name, () => graphSpecimen(name)])),
   'Analytics Chart': () => chart(),
   Heatmap: matrix,
-  'Ranked Breakdown': () => rankedBreakdown('Denial reason breakdown', [
-    ['Medical records', '$18,300.00'], ['Bundling', '$14,000.00'], ['Missing information', '$10,560.00'],
-  ]),
+  'Heatmap 2': snapshot,
+  'Dot Graph 2': bubbles,
+  'Ranked Breakdown': ranked,
   'File Dropzone': () => dropzone('Default'),
 };
 export const referenceSizes = {
@@ -53,6 +74,9 @@ export const referenceStates = {
   ...Object.fromEntries(Object.keys(graphDefinitions).map((name) => [name, (state) => graphSpecimen(name, state)])),
   'Analytics Chart': (state) => state === 'Selected' ? chosen(chart('Vertical')) : chart('Vertical'),
   Heatmap: (state) => state === 'Selected' ? chosen(matrix()) : matrix(),
+  'Heatmap 2': (state) => state === 'Selected' ? chosen(snapshot()) : snapshot(),
+  'Dot Graph 2': (state) => state === 'Selected' ? chosen(bubbles()) : bubbles(),
+  'Ranked Breakdown': (state) => state === 'Selected' ? chosen(ranked()) : ranked(),
   'File Dropzone': dropzone,
 };
 

@@ -24,12 +24,13 @@ const direct = {
   'Inline Feedback': uses(spacedText, 'Response'),
   Selection: uses(iconSurface, 'Dropdown Menu', 'Status', 'Category Tag'),
   'Tag Selection': uses([...iconSurface, 'Shadow'], partOnly('Multi-Select'), 'Checkbox', 'Input Tag'),
-  'Short Text Input': surface,
-  'Text Area': surface,
+  'Short Text Input': uses(surface, 'Inline Feedback'),
+  'Text Area': uses(surface, 'Inline Feedback'),
   'Input Label': text,
   Chips: iconSurface,
-  'Message Box': uses(iconSurface, 'Text Area', 'Icon Only Button', 'Inline Feedback'),
-  'Navigation Section Label': text,
+  'Message Box': uses(iconSurface, 'Icon Only Button', 'Response'),
+  'Primary Navigation Section Label': uses(spacedText, 'Icon Only Button'),
+  'Navigation Profile': uses(iconSurface, 'Profile Image'),
   'Primary Navigation Option': iconSurface,
   'Secondary Navigation Option': surface,
   'Profile Image': ['Colors', 'Corner Radius'],
@@ -50,12 +51,13 @@ const direct = {
   'Tag Chips': iconSurface,
   'Color Chips': ['Colors', 'Corner Radius', 'Icon'],
   'Display Form Text': spacedText,
-  Input: uses(spacedText, 'Input Label', 'Selection', 'Tag Selection', 'Short Text Input', 'Text Area'),
+  'Form Input': uses(spacedText, 'Input Label', 'Selection', 'Tag Selection', 'Short Text Input', 'Text Area', 'Inline Feedback'),
   'Filter Item': uses(iconSurface, 'Dropdown Menu', 'Text Button', 'Icon Only Button'),
   Slider: spacedText,
   'Toast': uses(surface, 'Icon Symbol'),
   'Table Header Cell': uses(iconSurface, 'Checkbox'),
   'Table Content Cell': uses(iconSurface, 'Checkbox', 'Text Button', 'Short Text Input', 'Status', 'Category Tag', 'Toggle', 'Progress'),
+  'Heatmap Cell': uses(iconSurface, 'Text Button'),
   'Warning Banner': uses(iconSurface, 'Text Button'),
   Footer: text,
   Toggle: surface,
@@ -65,10 +67,9 @@ const direct = {
   Steps: uses(spacedText, 'Icon Symbol'),
   'Radio Selection': uses(spacedText, 'Radio Selection Item'),
   'Form List Row & Section': uses(spacedText, 'Short Text Input', 'Dropdown Menu'),
-  'Navigation Header': uses(iconSurface, 'Icon Only Button'),
-  'Navigation Section': uses(iconSurface, 'Navigation Section Label', 'Primary Navigation Option', 'Secondary Navigation Option'),
-  'Navigation Footer': uses(iconSurface, 'Primary Navigation Option', 'Profile Image'),
-  'Navigation Profile': uses(iconSurface, 'Profile Image'),
+  'Navigation Header': uses(iconSurface, 'Logo', 'Icon Only Button', 'Navigation Profile'),
+  'Navigation Section': uses(iconSurface, 'Primary Navigation Section Label', 'Primary Navigation Option', 'Secondary Navigation Option'),
+  'Navigation Footer': uses(iconSurface, 'Icon Only Button', 'Primary Navigation Option', 'Navigation Profile'),
 
   'Conversation Text Blurb': surface,
   'Date Picker': uses([...iconSurface, 'Shadow'], 'Date Button'),
@@ -76,21 +77,24 @@ const direct = {
   'Underline Tab': uses(spacedText, 'Underline Tabs Item'),
   'Button Tab': uses(surface, 'Button Tab Item'),
   'Dropdown Menu': uses([...iconSurface, 'Shadow'], partOnly('Single Select'), partOnly('Multi-Select')),
-  'Log In': uses(spacedText, 'Short Text Input', 'Text Button'),
+  'Log In': uses(spacedText, 'Logo', 'Short Text Input', 'Text Button'),
   'Filter Bar & Dropdown Menu': uses(spacedText, 'Filter Item', 'Short Text Input'),
   'Form List': uses(surface, 'Form List Row & Section', 'Text Button', 'Display Form Text'),
   Message: surface,
-  Navigation: uses(iconSurface, 'Navigation Header', 'Navigation Section', 'Navigation Footer'),
-  Pagination: uses(iconSurface, 'Dropdown Menu', 'Short Text Input', 'Text Button', 'Icon Only Button'),
+  'Primary Navigation': uses(iconSurface, 'Navigation Header', 'Navigation Section', 'Navigation Footer'),
+  'Secondary Navigation': uses(surface, 'Secondary Navigation Option'),
+  Pagination: uses(iconSurface, partOnly('Selection'), partOnly('Short Text Input'), 'Date Button', 'Icon Only Button'),
   'Loading Popup': uses([...surface, 'Shadow'], 'Icon Symbol'),
   'Warning Popup': uses([...surface, 'Shadow'], 'Icon Symbol', 'Text Button'),
   'Input Popup': uses([...surface, 'Shadow'], 'Short Text Input', 'Text Button', 'Response'),
-  'Primary Table': uses(surface, 'Table Header Cell', 'Table Content Cell', 'Filter Bar & Dropdown Menu', 'Pagination', 'Popup Window', 'Chip', 'Secondary Table'),
+  'Primary Table': uses(iconSurface, partOnly('Table Header Cell'), partOnly('Table Content Cell')),
   'Secondary Table': uses(surface, 'Table Header Cell', partOnly('Table Content Cell'), 'Status'),
   'Upload File': uses(iconSurface, 'Icon Only Button'),
   'Analytics Chart': uses(iconSurface, 'Text Button'),
-  Heatmap: uses(spacedText, 'Text Button'),
-  'Ranked Breakdown': surface,
+  Heatmap: uses(spacedText, partOnly('Table Header Cell'), 'Heatmap Cell'),
+  'Heatmap 2': uses(surface, 'Card', partOnly('Table Header Cell'), 'Category Tag', 'Text Button'),
+  'Dot Graph 2': uses(surface, 'Card', 'Text Button'),
+  'Ranked Breakdown': uses(surface, 'Text Button'),
   'File Dropzone': uses(iconSurface, 'Text Button', 'Response'),
 };
 
@@ -142,4 +146,21 @@ export function compositionTags(name, mode) {
     foundations: parts.filter(isFoundation),
     molecules: parts.filter((part) => part.group === 'Molecules'),
   };
+}
+
+const catalogConsumers = new Map();
+for (const entry of entries.values()) {
+  if (entry.variants && entry.name === entry.page) continue;
+  for (const { name: dependency } of directDependencies(entry) || []) {
+    if (!catalogConsumers.has(dependency)) catalogConsumers.set(dependency, []);
+    const list = catalogConsumers.get(dependency);
+    if (list.some((item) => item.name === entry.name && item.page === entry.page && item.mode === entry.mode)) continue;
+    list.push({ name: entry.name, page: entry.page, mode: entry.mode || null, group: entry.group });
+  }
+}
+
+/** Find the direct catalog consumers of an entry or its active variant. */
+export function catalogComponentConsumers(name, modeId) {
+  const variant = entries.get(name)?.variants?.find(({ id }) => id === modeId);
+  return catalogConsumers.get(variant?.name) || catalogConsumers.get(name) || [];
 }

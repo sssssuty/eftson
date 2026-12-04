@@ -1,9 +1,17 @@
-import { button, el } from '../../lib/dom.js';
+import { el } from '../../lib/dom.js';
 import { icon } from './icon.js';
-import { navigationSectionLabel } from './surfaces.js';
+import { iconOnlyButton } from './icon-only-button.js';
+import { youlifyLogo } from './logo.js';
 
 export function profileImage() {
   return el('span', { class: 'native-avatar', role: 'img', 'aria-label': 'Profile image' });
+}
+
+export function navigationProfile(label) {
+  return el('div', {
+    class: 'youlify-navigation-profile', title: label,
+  }, profileImage(),
+  el('span', { class: 'youlify-navigation-profile-label' }, label), icon('chevronRight'));
 }
 
 export function navigationOption(label, { variant = 'primary', glyph, current = false, state, href, onClick } = {}) {
@@ -21,15 +29,15 @@ export function navigationOption(label, { variant = 'primary', glyph, current = 
     : el('span', attributes, content);
 }
 
-export function navigationHeaderAction(label, glyph, onClick) {
-  return button(icon(glyph), {
-    class: 'is-icon-only youlify-navigation-header-action', tone: 'text', size: 'sm',
-    'aria-label': label, inert: !onClick, onClick,
+export function navigationIconButton(label, glyph, { href, onClick, current } = {}) {
+  return iconOnlyButton(glyph, {
+    class: 'youlify-navigation-icon-button', size: 'md', label,
+    href, onClick, inert: !href && !onClick, 'aria-current': current ? 'page' : null,
   });
 }
 
 export function navigationToggle(onClick) {
-  return navigationHeaderAction('Collapse navigation', 'layout-panel-left', onClick);
+  return navigationIconButton('Collapse navigation', 'Navigation - collapse & expand', { onClick });
 }
 
 export function syncNavigationToggle(toggle, collapsed) {
@@ -43,30 +51,55 @@ export function navigationHeader({ account, workspace, toggle, workspaceAction, 
     [workspace, null],
   ].filter(([name]) => name).map(([name, action]) =>
     el('div', { class: 'youlify-navigation-context-row' },
-      el('div', { class: 'youlify-navigation-account', title: name },
-        el('span', { class: 'youlify-navigation-account-icon', 'aria-hidden': true }),
-        el('span', { class: 'youlify-navigation-account-name' }, name), icon('chevronRight')),
+      navigationProfile(name),
       action && el('span', { class: 'youlify-navigation-context-action' }, action)));
   return el('header', { class: 'youlify-navigation-header' },
     el('div', { class: 'youlify-navigation-header-bar' },
-      el('span', { class: 'youlify-navigation-brand', role: 'img', 'aria-label': 'Youlify' }),
+      youlifyLogo({ variant: 'secondary-full', class: 'youlify-navigation-brand' }),
       workspaceAction && el('span', { class: 'youlify-navigation-header-extra' }, workspaceAction), toggle),
     context.length > 0 && el('div', { class: 'youlify-navigation-context' }, context));
 }
 
+export function primaryNavigationSectionLabel(title, { open = true, controls, onToggle } = {}) {
+  const toggle = navigationIconButton('', open ? 'Minus' : 'Add', { onClick: onToggle });
+  if (controls) toggle.setAttribute('aria-controls', controls);
+  const setOpen = (expanded) => {
+    const glyph = expanded ? 'Minus' : 'Add';
+    if (toggle.firstElementChild.dataset.youlifyIcon !== glyph) toggle.replaceChildren(icon(glyph));
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + title);
+  };
+  setOpen(open);
+  return { element: el('div', { class: 'youlify-primary-navigation-section-label' }, el('span', null, title), toggle), setOpen };
+}
+
+let nextNavigationSectionId = 0;
+
 export function navigationSection({ title, items, open = true }) {
-  return el('details', { class: 'youlify-navigation-group', open },
-    el('summary', null, navigationSectionLabel(title), icon('Minus'), icon('Add')),
-    el('ul', null, items.map(({ label, ...options }) => el('li', null, navigationOption(label, options)))));
+  const id = 'youlify-navigation-section-' + ++nextNavigationSectionId;
+  const list = el('ul', { id, hidden: !open }, items.map(({ label, ...options }) =>
+    el('li', null, navigationOption(label, options))));
+  const heading = primaryNavigationSectionLabel(title, { open, controls: id, onToggle: () => setOpen(list.hidden) });
+
+  function setOpen(value) {
+    list.hidden = !value;
+    heading.setOpen(value);
+  }
+
+  return {
+    element: el('div', { class: 'youlify-navigation-group' }, heading.element, list),
+    get open() { return !list.hidden; },
+    setOpen,
+  };
 }
 
 export function navigationFooter({ profile, utilities = [], shortcut } = {}) {
   return el('footer', { class: 'youlify-navigation-footer' },
-    utilities.length > 0 && el('ul', { class: 'youlify-navigation-utilities' }, utilities.map(({ label, ...options }) =>
-      el('li', null, navigationOption(label, options)))),
+    utilities.length > 0 && el('ul', { class: 'youlify-navigation-utilities' }, utilities.map(({ label, glyph, ...options }) =>
+      el('li', null, navigationIconButton(label, glyph, options)))),
     (shortcut || profile) && el('div', { class: 'youlify-navigation-footer-account' },
       shortcut && navigationOption(shortcut.label, shortcut),
-      profile && el('div', { class: 'youlify-navigation-profile', title: profile }, profileImage(), el('span', null, profile))));
+      profile && navigationProfile(profile)));
 }
 
 export function navigation(groups, {
@@ -75,18 +108,18 @@ export function navigation(groups, {
   const toggle = navigationToggle(() => setCollapsed(!rail.classList.contains('is-collapsed')));
   const header = navigationHeader({
     account, workspace, toggle,
-    workspaceAction: rcmHeader && navigationHeaderAction('Manage organizations', 'Entity Setting'),
-    settingsAction: rcmHeader && navigationHeaderAction('Organization settings', 'Setting'),
+    workspaceAction: rcmHeader && navigationIconButton('Manage organizations', 'Entity Setting'),
+    settingsAction: rcmHeader && navigationIconButton('Organization settings', 'Setting'),
   });
   const sections = groups.map(navigationSection);
   const footer = (utilities.length > 0 || profile || shortcut) && navigationFooter({ profile, utilities, shortcut });
   const rail = el('nav', { class: 'youlify-navigation' + (stroke ? ' has-stroke' : ''), 'aria-label': label },
-    header, el('div', { class: 'youlify-navigation-sections' }, sections), footer);
+    header, el('div', { class: 'youlify-navigation-sections' }, sections.map(({ element }) => element)), footer);
   let expandedSections = sections.map(({ open }) => open);
 
   function setCollapsed(value) {
     if (value) expandedSections = sections.map(({ open }) => open);
-    sections.forEach((section, index) => { section.open = value || expandedSections[index]; });
+    sections.forEach((section, index) => section.setOpen(value || expandedSections[index]));
     rail.classList.toggle('is-collapsed', value);
     syncNavigationToggle(toggle, value);
   }

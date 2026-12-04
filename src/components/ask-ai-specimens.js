@@ -4,7 +4,6 @@ import { graphSpecimen } from './graph-specimens.js';
 import { metricCard } from './ui/analytics.js';
 import { conversationReply, conversationTextBlurb, conversationThread } from './ui/conversation.js';
 import { dataTable } from './ui/data-table.js';
-import { categoryTag } from './ui/feedback.js';
 import { uploadFile } from './ui/file-upload.js';
 import { icon } from './ui/icon.js';
 import { progressMeter } from './ui/progress.js';
@@ -57,8 +56,8 @@ function graphReply() {
 
 function claimReply() {
   return sampleConversation('Show a sample denied claim and the current review status.',
-    el('p', null, 'Open encounter ', categoryTag('CLM-10482', 'blue', {
-      size: 'small', glyph: null, href: '#/patterns/claim-details',
+    el('p', null, 'Open encounter ', button('CLM-10482', {
+      size: 'sm', tone: 'link', href: '#/patterns/claim-details',
     }), ' to review the claim details.'),
     card('Encounter CLM-10482', el('dl', null,
       displayFormText('Payer', 'Aetna'), displayFormText('Expected Payment', '$240.00'),
@@ -82,8 +81,8 @@ function componentLink(name) {
     'Icon Only Button': componentHref('Button', 'icon-only-button'),
     'Metric Card': componentHref('Card', 'metric-card'),
     'Text Button': componentHref('Button', 'text-button'),
-    'Short Text Input': componentHref('Input Elements', 'short-text-input'),
-    'Text Area': componentHref('Input Elements', 'text-area'),
+    'Short Text Input': componentHref('Form Input Element', 'short-text-input'),
+    'Text Area': componentHref('Form Input Element', 'text-area'),
   }[name] ?? componentHref(name);
   return el('a', { href }, name);
 }
@@ -92,19 +91,19 @@ export function askAIConversationComponents() {
   const rows = [
     ['Conversation Header', ['Page Header', 'Text Button', 'Icon Only Button'],
       'Show the title and offer back and rename actions.'],
-    ['Conversation Navigation', ['Navigation', 'Short Text Input', 'Text Button'],
+    ['Conversation Navigation', ['Primary Navigation', 'Short Text Input', 'Text Button'],
       'When a product supports saved conversations or scheduled tasks, show them in a separate collapsible panel with search and New Conversation.'],
     ['User Prompt', ['Conversation Text Blurb'],
       'Place the exact prompt on the right. Limit the blurb to 600 px.'],
-    ['Reply Copy', ['Typography', 'Divider', 'Category Tag'],
-      'Use headings, paragraphs, and lists to structure the answer. Use linked tags for inline encounter references.'],
+    ['Reply Copy', ['Typography', 'Divider', 'Text Button'],
+      'Use headings, paragraphs, and lists to structure the answer. Use tertiary text buttons for inline encounter references.'],
     ['Tables and Files', ['Primary Table', 'Table Header Cell', 'Table Content Cell', 'Upload File'],
       'Use tables for costs or related claim rows. Put row actions in an action column and downloadable files below the data.'],
     ['Graphs', ['Bar and Line Chart', 'Horizontal Bar Chart', 'Pie Chart', 'Tooltips'],
       'Show a legend, labels, values, and any related-claims action. A separate graph tray can collect charts from the thread.'],
     ['Claim Details and Metrics', ['Card', 'Display Form Text', 'Metric Card', 'Progress'],
       'Use encounter cards for record fields, metric cards for totals, and labeled progress for a completion measure.'],
-    ['Reply and Composer Actions', ['Icon Only Button', 'Text Button', 'Text Area', 'Message Box', 'Toast'],
+    ['Reply and Composer Actions', ['Icon Only Button', 'Text Button', 'Message Box', 'Toast'],
       'Place Copy below the answer and the composer below the thread. Give icon-only actions accessible names and confirm actions such as copying with a Toast.'],
   ];
   return dataTable(['Area', 'Components', 'Usage'], rows.map(([area, names, use]) =>

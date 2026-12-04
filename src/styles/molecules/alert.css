@@ -20,10 +20,12 @@
 .native-alert.is-warning { --youlify-alert-background: var(--youlify-color-yellow-light-2); }
 .native-alert.is-error { --youlify-alert-background: var(--youlify-color-red-light-2); }
 .youlify-icon-symbol {
+  /* Fixed disc: parent grids (e.g. popup headers) stretch items by default. */
   display: inline-grid; place-items: center; flex: none;
+  align-self: start; justify-self: start; box-sizing: border-box;
+  width: calc(16px + 2 * var(--youlify-spacing-4));
+  height: calc(16px + 2 * var(--youlify-spacing-4));
   padding: var(--youlify-spacing-4); border-radius: var(--youlify-corner-round);
-  min-width: calc(16px + 2 * var(--youlify-spacing-4));
-  min-height: calc(16px + 2 * var(--youlify-spacing-4));
   font: var(--youlify-type-label-small-semibold);
 }
 .youlify-icon-symbol > strong { font: inherit; }

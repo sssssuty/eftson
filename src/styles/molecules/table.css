@@ -11,16 +11,17 @@
 }
 .youlify-data-cell { box-sizing: border-box; vertical-align: middle; }
 .youlify-data-table :is(th, td) { text-align: left; }
-.youlify-data-table th {
+.youlify-data-cell[scope='col'] {
   position: relative;
   height: 60px;
   padding: var(--youlify-spacing-16) var(--youlify-spacing-12);
   background: var(--youlify-color-gray-100);
   font: var(--youlify-type-label-medium-semibold);
+  text-align: start;
 }
-.youlify-data-table th:first-child { border-start-start-radius: var(--youlify-corner-4); }
-.youlify-data-table th:last-child { border-start-end-radius: var(--youlify-corner-4); }
-.youlify-data-table th:not(:first-child):not(.is-checkbox)::before {
+.youlify-data-cell[scope='col']:first-child { border-start-start-radius: var(--youlify-corner-4); }
+.youlify-data-cell[scope='col']:last-child { border-start-end-radius: var(--youlify-corner-4); }
+.youlify-data-cell[scope='col']:not(:first-child):not(.is-checkbox)::before {
   position: absolute;
   inset-block-start: calc(50% - 10px);
   inset-inline-start: .5px;

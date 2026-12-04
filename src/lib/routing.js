@@ -7,7 +7,7 @@ const componentModes = new Map([
   ['Chip', chipModes],
   ['Card', cardModes],
   ['Button', buttonModes],
-  ['Input Elements', inputElementModes],
+  ['Form Input Element', inputElementModes],
   ['Popup Window', popupModes],
 ]);
 

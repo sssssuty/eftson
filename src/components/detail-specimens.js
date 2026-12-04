@@ -1,12 +1,12 @@
 import { cardExample, metricCardSpecimen, resolutionCardExample } from './card-specimens.js';
 import { buttonExample } from './button-specimens.js';
-import { navigationExample, navigationMoleculeExample, navigationOptionExample } from './navigation-specimens.js';
-import { profileImage } from './ui/navigation.js';
+import { navigationExample, navigationMoleculeExample, navigationOptionExample, primaryNavigationSectionLabelExample, secondaryNavigationExample } from './navigation-specimens.js';
 import { chipFamilyExample, chipFamilyState } from './chip-specimens.js';
 import { fileUploadExample } from './file-upload-specimens.js';
 import { dropzone, referenceSizes, referenceStates } from './reference-specimens.js';
 import { cell, dataTable } from './ui/data-table.js';
 import { datePicker } from './ui/date-picker.js';
+import { messageBox } from './ui/message-box.js';
 import { conversationTextBlurb } from './ui/conversation.js';
 import { dropdownItem, dropdownMenu, select } from './ui/dropdown.js';
 import { popupExample } from './popup-specimens.js';
@@ -20,8 +20,8 @@ import { breadcrumbs, displayFormText, pagination, steps } from './ui/surfaces.j
 import { pageHeaderExamples } from './page-header-specimens.js';
 import { buttonTabState, tabGroupSpecimen, tabItemSpecimen } from './tab-specimens.js';
 import { checkboxExamples, chipExamples, dismissibleWarning, dropdownExample, dropdownItemExamples, filterExample, inlineFeedbackExample, inputElementExample, inputFieldExample, notificationPopupExample, sliderExample } from './specimens.js';
-import { secondaryTableSpecimen } from './table-specimens.js';
 import { button, el, field, input } from '../lib/dom.js';
+import { heatmapCellSpecimen } from './table-specimens.js';
 import { inputControlModes } from '../data/componentNav.js';
 
 const row = (...items) => el('div', { class: 'native-row specimen-row' }, items);
@@ -82,7 +82,7 @@ const sizeFactories = {
   Chip: (size, mode) => chipFamilyExample(mode, { size: size.toLowerCase() }),
   Button: (size, mode) => buttonExample({ mode, size: sizeIds[size], placements: true }),
   Checkbox: (size) => checkboxExamples(sizeIds[size]),
-  Input: (name) => inputFieldExample(inputControlModes.find((mode) => mode.name === name).id),
+  'Form Input': (name) => inputFieldExample(inputControlModes.find((mode) => mode.name === name).id),
   'Category Tag': (size) => row(categoryTagTones.map(([label, tone]) =>
     categoryTag(label, tone, { size: size === 'Small' ? 'small' : 'default' }))),
   'Display Form Text': (size) => formText(size.toLowerCase()),
@@ -91,7 +91,7 @@ const sizeFactories = {
   'Date Picker': (size) => size === 'Month and year'
     ? row(datePicker({ date: '2025-02-01', mode: 'month' }), datePicker({ date: '2025-02-01', mode: 'year' }))
     : datePicker({ date: '2021-02-01', range: size === 'Range' }),
-  'Dropdown Menu Item': (size, mode) => dropdownItemExamples({ mode, compact: size === 'Compact' }),
+  'Dropdown Menu Item': (variant, mode) => dropdownItemExamples({ mode, variant }),
   Status: (size) => size === 'Standard' ? row(statusPreview('quarter'), statusPreview('archived')) : row(statusPreview('teal'), statusPreview('ai')),
   'Primary Table': tableSizes,
   Card: (variant) => variant === 'Resolution Section'
@@ -150,23 +150,17 @@ function filterState(state) {
   return el('div', null, field, dropdownMenu([dropdownItem('All payers', { selected: true }), dropdownItem('Aetna')], { specimen: true }));
 }
 
-function tableState(state, { nested = false } = {}) {
+function tableState(state) {
   const heading = state === 'Sorted' ? cell('Claim', { order: 'ascending', onSort() {} }) : 'Claim';
   const selectable = state === 'Disabled' || state === 'Selected';
   const claim = state === 'Unread' ? cell('CLM-10482', { kind: 'unread' }) : 'CLM-10482';
   const cols = selectable ? ['Select', heading, 'Payer'] : [heading, 'Payer'];
   const cells = selectable ? [cell(checkbox({ disabled: state === 'Disabled', checked: state === 'Selected', 'aria-label': 'Select claim' }),
     { kind: 'checkbox', width: 44 }), claim, 'Aetna'] : [claim, 'Aetna'];
-  const table = dataTable(cols, [cells], {
-    rowStates: [state.toLowerCase()],
-    rowDetails: nested && state === 'Expanded' ? [{ content: secondaryTableSpecimen() }] : [],
-  });
+  const table = dataTable(cols, [cells], { rowStates: [state.toLowerCase()] });
   if (state === 'Selected') table.querySelector('tbody tr').dataset.selected = 'true';
   return table;
 }
-
-const disclosures = (label, detail, state) => el('details', { class: 'sample-disclosure', open: state === 'Expanded' },
-  el('summary', null, label), el('div', null, detail));
 
 function editableFormState(state) {
   const editing = state === 'Editing';
@@ -194,9 +188,18 @@ const stateFactories = {
   Checkbox: checkboxState,
   'Radio Selection Item': radioState, 'Radio Selection': radioState,
   'Dropdown Menu Item': dropdownState,
-  Input: (state) => inputFieldExample('short-text-input', state.toLowerCase()),
-  'Input Elements': (state, mode) => inputElementExample(mode?.id || 'selection', state.toLowerCase(), mode?.name || 'Selection'),
-  'Message Box': (state) => inputElementExample('message-box', state.toLowerCase(), 'Message Box'),
+  'Form Input': (state) => {
+    const example = inputFieldExample('short-text-input', state.toLowerCase());
+    if (state !== 'Error') return example;
+    const message = response('Enter a review summary.', 'error');
+    const control = example.querySelector('[data-input-element]');
+    message.id = control.id + '-error';
+    control.setAttribute('aria-describedby', [message.id, control.getAttribute('aria-describedby')].filter(Boolean).join(' '));
+    example.append(message);
+    return example;
+  },
+  'Form Input Element': (state, mode) => inputElementExample(mode?.id || 'selection', state.toLowerCase(), mode?.name || 'Selection'),
+  'Message Box': (state) => messageBox({ state: state.toLowerCase(), value: state === 'Filled' ? 'Ready for review.' : '' }),
   'Inline Feedback': inlineFeedbackExample,
   'Filter Item': filterState, 'Filter Bar & Dropdown Menu': filterState,
   'Breadcrumbs Item': (state) => state === 'Separator' ? el('span', { class: 'youlify-breadcrumb-slash' }, '/')
@@ -221,22 +224,23 @@ const stateFactories = {
   'Underline Tab': (state) => tabGroupSpecimen('underline', { selectedIndex: state === 'First selected' ? 0 : 2 }),
   'Button Tab': buttonTabState,
   'Primary Navigation Option': (state) => navigationOptionExample('primary', state),
+  'Primary Navigation Section Label': primaryNavigationSectionLabelExample,
   'Secondary Navigation Option': (state) => navigationOptionExample('secondary', state),
   'Navigation Header': (state) => navigationMoleculeExample('header', state),
   'Navigation Section': (state) => navigationMoleculeExample('section', state),
   'Navigation Footer': (state) => navigationMoleculeExample('footer', state),
-  Navigation: (state) => navigationExample({
-    portal: state.startsWith('Internal Tool') ? 'internal' : 'rcm', collapsed: state.endsWith('Collapsed'),
-  }),
+  'Primary Navigation': (state) => navigationExample({ collapsed: state.endsWith('Collapsed') }),
+  'Secondary Navigation': (state) => secondaryNavigationExample({ current: state === 'Selected' ? 0 : -1 }),
   'Input Tag': (state) => {
     const disabled = state === 'Disabled';
     return row(
       el('div', null, el('small', null, 'No Clear Icon'), row(inputTag('Medicare', { disabled }))),
-      el('div', null, el('small', null, 'With Clear Icon'), row(inputTag('Medicare', { disabled, onRemove() {} }))));
+      el('div', null, el('small', null, 'With Clear Icon'), row(inputTag('Medicare', { disabled, withClearIcon: true }))));
   },
   Steps: (state) => steps(['Add Payment Batch Info'], { current: state === 'Current' ? 0 : null }),
-  'Primary Table': (state) => tableState(state, { nested: true }),
+  'Primary Table': tableState,
   'Table Header Cell': tableState, 'Table Content Cell': tableState,
+  'Heatmap Cell': heatmapCellSpecimen,
   'Warning Banner': dismissibleWarning,
   Message: (state) => el('p', { class: 'message-bubble' + (state === 'Received' ? ' reply' : '') },
     state === 'Received' ? '4 sample claims are awaiting review.' : 'Show claims awaiting review.'),
@@ -246,7 +250,6 @@ const stateFactories = {
   'Form List Row & Section': (state) => formListSection('Claim details', formListRow(field('Payer',
     paint(input({ value: 'Aetna' }), state)))),
   'Form List': editableFormState,
-  'Navigation Profile': (state) => disclosures('Alex Rivera', row(profileImage(), 'Billing review'), state),
   'Log In': (state) => state === 'Submitted' ? el('p', null, 'Sample form validated.')
     : field('Sample email', paint(input({ type: 'email', value: state === 'Invalid' ? 'reviewer' : 'reviewer@example.invalid' }), state)),
   Pagination: (state) => pagination({ total: state === 'Disabled' ? 0 : 72, page: state === 'Current' ? 2 : 1 }),

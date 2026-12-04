@@ -1,4 +1,7 @@
 import { workflowCopy } from '../data/writing-style.js';
+import { dismissibleWarning, specimen } from '../components/specimens.js';
+import { catalogComponent } from './catalog.js';
+import { navigationExample } from '../components/navigation-specimens.js';
 import { renderAtomSection } from './atom-composition.js';
 import { cell, dataTable, secondaryTable } from '../components/ui/data-table.js';
 import { conversationTextBlurb, conversationThread } from '../components/ui/conversation.js';
@@ -8,7 +11,7 @@ import { icon } from '../components/ui/icon.js';
 import { checkbox, checkboxLabel } from '../components/ui/selection.js';
 import { alertBox, status } from '../components/ui/feedback.js';
 import { select } from '../components/ui/dropdown.js';
-import { card, displayFormText, pageHeader } from '../components/ui/surfaces.js';
+import { card, displayFormText, pageHeader, pagination } from '../components/ui/surfaces.js';
 import { button, el, field, input } from '../lib/dom.js';
 import { formBlock, recordBlock, wizardBlock } from './review.js';
 import { referenceWorkspace, renderReferenceNode, renderWorkspaceHeading } from './reference-screen.js';
@@ -122,6 +125,10 @@ function renderQueue(node, runtime, hooks) {
   const statusFilter = select([{ label: 'All statuses', value: '' }, ...claimStatuses], { value: state.status, 'aria-label': 'Status', variant: 'filter' });
   let visible = [];
   let rowChecks = [];
+  let page = 1;
+  let perPage = config.pageSize;
+  let lastResultCount;
+  const pageControls = config.pageSize && el('div', { class: 'queue-pagination' });
 
   const eligible = (row) => row.status !== 'Closed' && (config.action !== 'appeal' || row.status !== 'Appeal drafted');
 
@@ -139,7 +146,8 @@ function renderQueue(node, runtime, hooks) {
     const hidden = count - selectedVisible;
     bulk.disabled = count === 0;
     selectionCount.hidden = !count;
-    selectionCount.textContent = count ? count + ' selected' + (hidden ? ' · ' + hidden + ' outside filters' : '') : '';
+    selectionCount.textContent = count ? count + ' selected' + (hidden ? ' · ' + hidden
+      + (pageControls ? ' outside this page' : ' outside filters') : '') : '';
   }
 
   function refreshRows() {
@@ -162,6 +170,18 @@ function renderQueue(node, runtime, hooks) {
     const activeFilters = [state.query.trim(), state.payer, state.status].filter(Boolean).length;
     filterTrigger.replaceChildren(icon('filter'), activeFilters ? 'Filters (' + activeFilters + ')' : 'Filters');
     if (config.source === 'underpayments') hooks.showPayer?.(state.payer);
+    if (pageControls) {
+      const total = visible.length;
+      page = Math.min(page, Math.max(1, Math.ceil(total / perPage)));
+      if (total !== lastResultCount) {
+        lastResultCount = total;
+        pageControls.replaceChildren(pagination({
+          total, page, sizes: [...new Set([perPage, 10, 25, 50])],
+          onChange(nextPage, size) { page = nextPage; perPage = size; refreshRows(); },
+        }));
+      }
+      visible = visible.slice((page - 1) * perPage, page * perPage);
+    }
     if (!visible.length) {
       results.replaceChildren(el('div', { class: 'queue-empty' }, el('strong', null, workflowCopy.noClaimsMatch),
         button(workflowCopy.clearFilters, { onClick: clearFilters })));
@@ -262,7 +282,14 @@ function renderQueue(node, runtime, hooks) {
   refreshRows();
   return el('section', { class: 'prototype-block claim-queue' },
     el('div', { class: 'prototype-block-heading' }, el('h2', null, config.title), summary),
-    el('div', { class: 'prototype-controls' }, controls, bulk), feedback, selectionCount, results);
+    el('div', { class: 'prototype-controls' }, controls, bulk), feedback, selectionCount, results, pageControls);
+}
+
+function renderCatalogComponent({ page, mode: modeId, pageSize, message }) {
+  const { record, mode } = catalogComponent(page, modeId);
+  if (pageSize) return pagination({ total: 72, sizes: [...new Set([pageSize, 10, 25, 50])] });
+  if (message) return dismissibleWarning('Visible', message);
+  return specimen(record, { primary: true, mode });
 }
 
 function renderMetrics({ mode }) {
@@ -387,12 +414,15 @@ export function renderPrototype(spec, runtime = makeRuntime(), { embedded = fals
     let piece;
     switch (node.type) {
       case 'heading':
-        piece = spec.template === 'atom-composition'
+        piece = spec.template === 'atom-composition' || spec.componentUsage === 'foundations'
           ? el('header', { class: 'prototype-atom-heading' }, el('h1', { class: 'youlify-type-h6' }, props.title),
             props.description && el('p', { class: 'youlify-type-label-medium-medium' }, props.description))
           : workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description);
         break;
       case 'atom-section': piece = renderAtomSection(node, runtime); break;
+      case 'catalog-component': piece = renderCatalogComponent(props); break;
+      case 'navigation': piece = navigationExample({ groups: props.groups }); break;
+      case 'screen-section': piece = renderAtomSection(node, runtime, spec.componentUsage ?? 'catalog'); break;
       case 'popup': piece = renderPopup(props); break;
       case 'metrics': piece = renderMetrics(props); break;
       case 'chart': piece = renderChart(props, runtime, hooks); break;

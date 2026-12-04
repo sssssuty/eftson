@@ -28,11 +28,15 @@ function renderCell(value, heading) {
     el('div', { class: 'youlify-data-cell-content' }, spec.content));
 }
 
+export function tableHeaderCell(value) {
+  return renderCell(value, true);
+}
+
 export function dataTable(headers, rows, { caption, class: extra = '', rowStates = [], rowDetails = [], wrap = false } = {}) {
   return el('div', { class: 'native-table-scroll ' + extra },
     el('table', { class: 'youlify-data-table' + (wrap ? ' can-wrap' : '') },
       caption && el('caption', null, caption),
-      headers.length > 0 && el('thead', null, el('tr', null, headers.map((header) => renderCell(header, true)))),
+      headers.length > 0 && el('thead', null, el('tr', null, headers.map(tableHeaderCell))),
       el('tbody', null, rows.map((row, index) => {
         const main = el('tr', { 'data-state': rowStates[index] }, row.map((value) => renderCell(value, false)));
         const detail = rowDetails[index];

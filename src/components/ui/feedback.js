@@ -36,13 +36,13 @@ export function chip(label, {
   (tagChip || colorOnly) && el('span', { class: 'youlify-chip-indicator', 'aria-hidden': true }, icon('check')));
 }
 
-export function categoryTag(label, tone = 'blue', { size = 'default', glyph = 'Diamond', href } = {}) {
-  return el(href ? 'a' : 'span', { href, class: 'youlify-tag youlify-tag--' + tone + ' is-' + size },
+export function categoryTag(label, tone = 'blue', { size = 'default', glyph = 'Diamond' } = {}) {
+  return el('span', { class: 'youlify-tag youlify-tag--' + tone + ' is-' + size },
     glyph && icon(glyph, { size: size === 'small' ? 12 : 16 }), label);
 }
 
-export function inputTag(label, { onRemove, disabled } = {}) {
-  const trailing = onRemove ? icon('close', { size: 12 }) : null;
+export function inputTag(label, { onRemove, disabled, withClearIcon = Boolean(onRemove) } = {}) {
+  const trailing = withClearIcon ? icon('close', { size: 12 }) : null;
   return el(onRemove ? 'button' : 'span', {
     class: 'youlify-input-tag',
     type: onRemove ? 'button' : null,

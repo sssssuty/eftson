@@ -4,10 +4,13 @@ import { inventory } from '../data/inventory.js';
 import { claimColumns, claimFixtures, claimSets } from './fixtures.js';
 import { atomKinds } from './atom-composition.js';
 import { reviewPrototypeCopy } from './copy-review.js';
+import { productGlyphs } from '../data/product-icons.js';
+import { catalogComponent } from './catalog.js';
 
 export const componentUsageOptions = [
   { value: 'catalog', label: 'Only use existing Youlify Design System Components' },
   { value: 'atoms', label: 'Have flexibility go beyond existing components, but strictly uses Youlify Design System Atoms' },
+  { value: 'foundations', label: 'Only use Youlify Foundations' },
 ];
 
 export const prototypePlatformOptions = [
@@ -41,6 +44,41 @@ const reportViews = referenceTemplates.filter((template) => referenceNodeType(te
 const denialViews = referenceTemplates.filter((template) => referenceNodeType(template) === 'denial-resolution').map(({ view }) => view);
 
 export const prototypeRegistry = {
+  'catalog-component': {
+    label: 'Catalog component',
+    use: 'Render a component or variant from the Youlify catalog.',
+    props: {
+      page: [text, 'Catalog page name'],
+      mode: [text, 'Catalog variant ID', true],
+      pageSize: [(value) => Number.isInteger(value) && value >= 1 && value <= 999, 'Records per page', true],
+      message: [longText, 'Message copy', true],
+    },
+  },
+  navigation: {
+    label: 'Primary Navigation',
+    components: ['Primary Navigation'],
+    use: 'Group destinations in the primary navigation rail.',
+    props: {
+      groups: [(value) => Array.isArray(value) && value.length > 0 && value.every((group) =>
+        object(group) && Object.keys(group).length === 2 && text(group.title) && Array.isArray(group.items)
+        && group.items.length > 0 && group.items.every((item) => object(item) && text(item.label)
+          && (Object.hasOwn(item, 'glyph')
+            ? Object.keys(item).length === 2 && typeof item.glyph === 'string' && Object.hasOwn(productGlyphs, item.glyph)
+            : Object.keys(item).length === 1))), 'Navigation sections with item labels and optional Icon foundation glyphs'],
+    },
+  },
+  'screen-section': {
+    label: 'Prototype section',
+    use: 'Arrange fields, actions, and tabular data around the task in the brief.',
+    props: {
+      title: [text, 'Section title'],
+      atoms: [(value) => Array.isArray(value) && (value.length === 0 || validAtoms(value)), 'Up to eight supported controls'],
+      columns: [(value) => Array.isArray(value) && value.length > 0 && value.length <= 10
+        && value.every(text) && new Set(value).size === value.length, 'Up to ten unique table columns', true],
+      metrics: [(value) => Array.isArray(value) && value.length > 0 && value.length <= 8
+        && value.every(text) && new Set(value).size === value.length, 'Up to eight unique metric labels', true],
+    },
+  },
   'atom-section': {
     label: 'Youlify atom composition',
     use: 'Compose a new section from Youlify Design System atoms.',
@@ -85,7 +123,7 @@ export const prototypeRegistry = {
   },
   queue: {
     label: 'Claims queue',
-    components: ['Primary Table', 'Table Header Cell', 'Table Content Cell', 'Secondary Table', 'Input', 'Dropdown Menu', 'Checkbox', 'Status', 'Button', 'Popup Window'],
+    components: ['Primary Table', 'Table Header Cell', 'Table Content Cell', 'Secondary Table', 'Form Input', 'Dropdown Menu', 'Checkbox', 'Status', 'Button', 'Popup Window'],
     use: 'Compare and act on repeated claim records. Use the detail panel for record context and confirm bulk changes.',
     props: {
       title: [text, 'Table title'],
@@ -93,6 +131,7 @@ export const prototypeRegistry = {
       columns: [columns, '2 to 10 distinct column IDs from the provided list'],
       action: [oneOf('assign', 'appeal'), 'assign or appeal'],
       filters: [oneOf('toolbar', 'panel'), 'toolbar or panel'],
+      pageSize: [(value) => Number.isInteger(value) && value >= 1 && value <= 999, 'Claims per page', true],
       initialQuery: [text, 'Initial sample search', true],
       initialSelection: [selection, 'Up to six distinct sample claim IDs', true],
     },
@@ -109,7 +148,7 @@ export const prototypeRegistry = {
   },
   chat: {
     label: 'Conversational example',
-    components: ['Conversation Text Blurb', 'Card', 'Input', 'Button'],
+    components: ['Conversation Text Blurb', 'Card', 'Form Input', 'Button'],
     use: 'Explore a selected denial period with a simulated follow-up.',
     props: { title: [text, 'Panel title'], placeholder: [text, 'Input hint'] },
   },
@@ -121,35 +160,35 @@ export const prototypeRegistry = {
   },
   form: {
     label: 'Claim review form',
-    components: ['Card', 'Form List', 'Input', 'Dropdown Menu', 'Button'],
+    components: ['Card', 'Form List', 'Form Input', 'Dropdown Menu', 'Button'],
     use: 'Collect a review assignment or a short appeal reason with validation.',
     props: { title: [text, 'Form title'], claim: [claim, 'A sample claim ID'], mode: [oneOf('review', 'appeal'), 'review or appeal'] },
   },
   wizard: {
     label: 'Appeal draft steps',
-    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Input', 'Toast', 'Button'],
+    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Form Input', 'Toast', 'Button'],
     use: 'Separate claim context, reason entry, and confirmation for a longer appeal flow.',
     props: { title: [text, 'Flow title'], claim: [claim, 'A sample claim ID'] },
   },
   'analytics-report': {
     label: 'Revenue cycle report',
-    components: ['Navigation', 'Page Header', 'Card', 'Analytics Chart', 'Heatmap', 'Ranked Breakdown',
-      'Button', 'Dropdown Menu', 'Input', 'Date Picker', 'Popup Window'],
+    components: ['Primary Navigation', 'Page Header', 'Card', 'Analytics Chart', 'Heatmap', 'Ranked Breakdown',
+      'Button', 'Dropdown Menu', 'Form Input', 'Date Picker', 'Popup Window'],
     use: 'Review sample payment or denial metrics with filters and charts.',
     props: { view: [oneOf(...reportViews), 'Choose a supported payment or denial report view'] },
   },
   'denial-queue': {
     label: 'Denial management queue',
-    components: ['Navigation', 'Page Header', 'Primary Table', 'Table Header Cell', 'Table Content Cell', 'Input', 'Dropdown Menu',
+    components: ['Primary Navigation', 'Page Header', 'Primary Table', 'Table Header Cell', 'Table Content Cell', 'Form Input', 'Dropdown Menu',
       'Checkbox', 'Status', 'Button', 'Pagination', 'Popup Window'],
     use: 'Filter and assign denied claims and open the corresponding resolution workflow.',
     props: {},
   },
   'denial-resolution': {
     label: 'Denial resolution workspace',
-    components: ['Navigation', 'Page Header', 'Breadcrumbs', 'Card', 'File Dropzone',
-      'Response', 'Primary Table', 'Display Form Text', 'Button Tab', 'Underline Tab', 'Button', 'Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
-      'Chips', 'Toast', 'Popup Window'],
+    components: ['Primary Navigation', 'Page Header', 'Breadcrumbs', 'Card', 'File Dropzone',
+      'Response', 'Primary Table', 'Display Form Text', 'Button Tab', 'Underline Tab', 'Button', 'Form Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
+      'Chip', 'Toast', 'Popup Window'],
     use: 'Review or update one denied encounter using a corrected claim, a medical-records appeal, or a pending documentation workflow.',
     props: {
       view: [oneOf(...denialViews), 'Choose a supported denial resolution view'],
@@ -234,7 +273,8 @@ export function validateSpec(raw) {
   const spec = raw.version === undefined && raw.template && raw.nodes === undefined ? convertLegacy(raw) : raw;
   checkKeys(spec, ['version', 'template', 'appearance', 'nodes', 'layout', 'componentUsage', 'platform'], 'Prototype');
   if (spec.version !== 1) throw new Error('Use prototype version 1.');
-  if (!['atom-composition', 'popup-window'].includes(spec.template) && !templates.some(({ id }) => id === spec.template)) {
+  if (!['atom-composition', 'screen-composition', 'popup-window', 'navigation-preview', 'catalog-composition'].includes(spec.template)
+    && !templates.some(({ id }) => id === spec.template)) {
     throw new Error('Choose a supported template.');
   }
   const usage = Object.hasOwn(spec, 'componentUsage') ? spec.componentUsage : 'catalog';
@@ -244,6 +284,9 @@ export function validateSpec(raw) {
   }
   if (spec.template === 'atom-composition' && usage !== 'atoms') {
     throw new Error('Choose the flexible Component Usage option to use this atom composition.');
+  }
+  if (usage === 'foundations' && spec.template !== 'screen-composition') {
+    throw new Error('A Foundations-only prototype uses a composed screen.');
   }
   checkKeys(spec.appearance, ['primary', 'radius', 'compact'], 'Appearance');
   if (typeof spec.appearance.primary !== 'string' || !/^#[\da-f]{6}$/i.test(spec.appearance.primary)) {
@@ -270,11 +313,20 @@ export function validateSpec(raw) {
     if (spec.template === 'atom-composition' && !['heading', 'atom-section'].includes(node.type)) {
       throw new Error('An atom composition uses a heading and sections built from Youlify atoms.');
     }
+    if (spec.template === 'screen-composition' && !['heading', 'screen-section'].includes(node.type)) {
+      throw new Error('Compose this screen from a heading and prototype sections.');
+    }
     const { props } = prototypeRegistry[node.type];
     checkKeys(node.props, Object.keys(props), node.id);
     for (const [name, [valid, description, optional]] of Object.entries(props)) {
       if (optional && !Object.hasOwn(node.props, name)) continue;
       if (!valid(node.props[name])) throw new Error(node.id + ' → ' + name + ': ' + description + '.');
+    }
+    if (node.type === 'catalog-component') {
+      const { page, mode, pageSize, message } = node.props;
+      if (!catalogComponent(page, mode)) throw new Error('Choose a component and variant from the Youlify catalog.');
+      if (pageSize !== undefined && page !== 'Pagination') throw new Error('Page size belongs to Pagination.');
+      if (message !== undefined && page !== 'Warning Banner') throw new Error('Message copy belongs to Warning Banner.');
     }
     if (node.type === 'popup') {
       const { variant, fields, confirmLabel, cancelLabel } = node.props;
@@ -298,6 +350,9 @@ export function validateSpec(raw) {
   if (spec.template === 'popup-window' && (spec.nodes.length !== 2 || spec.nodes[1].type !== 'popup')) {
     throw new Error('Use one popup after the page header.');
   }
+  if (spec.template === 'navigation-preview' && (spec.nodes.length !== 2 || spec.nodes[1].type !== 'navigation')) {
+    throw new Error('Use one navigation rail after the page header.');
+  }
   if (spec.nodes.filter(({ type }) => type === 'denial-resolution').length > 1) {
     throw new Error('Use one denial resolution workspace per prototype.');
   }
@@ -320,7 +375,7 @@ const catalogComponents = new Set(inventory.filter(({ group }) => group !== 'Fou
 export function validatePlaygroundSpec(raw) {
   const spec = validateSpec(raw);
   for (const { type } of spec.nodes) {
-    if (type === 'atom-section') continue;
+    if (['atom-section', 'screen-section', 'catalog-component'].includes(type) || spec.componentUsage === 'foundations') continue;
     const { components, label } = prototypeRegistry[type];
     if (!components?.length || components.some((component) => !catalogComponents.has(component))) {
       throw new Error(label + ' is unavailable in the Youlify Components catalog.');

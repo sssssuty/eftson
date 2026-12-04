@@ -1,6 +1,7 @@
 import { button, el } from '../lib/dom.js';
 import { dateButton } from './ui/date-button.js';
 import { icon } from './ui/icon.js';
+import { iconOnlyButton } from './ui/icon-only-button.js';
 
 const styles = [
   { name: 'Primary', tone: 'solid', label: 'Save changes' },
@@ -24,10 +25,7 @@ export function buttonExample({ mode, size = 'md', placements = false, state, wi
     const glyph = size === 'sm' ? 'Add' : 'Diamond';
     const label = size === 'sm' ? 'Add claim' : 'View claim details';
     return el('div', { class: 'specimen-stack' }, el('div', { class: 'native-row' },
-      button(icon(glyph, { size: iconSize }), {
-        ...options, tone: 'text', 'aria-label': label,
-        class: ['is-icon-only', stateClasses[state]].filter(Boolean).join(' '),
-      })));
+      iconOnlyButton(glyph, { ...options, label, class: stateClasses[state] })));
   }
 
   return el('div', { class: 'specimen-stack' },

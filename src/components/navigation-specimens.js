@@ -1,6 +1,16 @@
+import { primaryNavigationGroups } from '../data/primary-navigation.js';
 import { el } from '../lib/dom.js';
-import { navigation, navigationFooter, navigationHeader, navigationHeaderAction, navigationOption,
-  navigationSection, navigationToggle, syncNavigationToggle } from './ui/navigation.js';
+import { navigation, navigationFooter, navigationHeader, navigationIconButton, navigationOption,
+  navigationProfile, navigationSection, navigationToggle, primaryNavigationSectionLabel, syncNavigationToggle } from './ui/navigation.js';
+
+export function primaryNavigationSectionLabelExample(state = 'Expanded') {
+  const { element } = primaryNavigationSectionLabel('Command Center', { open: state === 'Expanded' });
+  return el('div', { class: 'youlify-navigation navigation-section-label-specimen' }, element);
+}
+
+export function navigationProfileExample() {
+  return el('div', { class: 'navigation-profile-specimen' }, navigationProfile('Label'));
+}
 
 export function navigationOptionExample(variant, state = 'Unselected Default') {
   const [selection, interaction] = state.toLowerCase().split(' ');
@@ -39,32 +49,48 @@ export function navigationMoleculeExample(kind, state = 'Expanded') {
     syncNavigationToggle(toggle, collapsed);
     specimen.append(navigationHeader({
       account: 'Youlify', workspace: 'Revenue Cycle Management', toggle,
-      workspaceAction: navigationHeaderAction('Manage organizations', 'Entity Setting'),
-      settingsAction: navigationHeaderAction('Organization settings', 'Setting'),
+      workspaceAction: navigationIconButton('Manage organizations', 'Entity Setting'),
+      settingsAction: navigationIconButton('Organization settings', 'Setting'),
     }));
   } else if (kind === 'section') {
     specimen.append(el('div', { class: 'youlify-navigation-sections' },
-      navigationSection({ ...commandCenter, open: state !== 'Section Collapsed' })));
+      navigationSection({ ...commandCenter, open: state !== 'Section Collapsed' }).element));
   } else {
     specimen.append(navigationFooter({ ...footerOptions, shortcut: rcmShortcut }));
   }
   return specimen;
 }
 
-export function navigationExample({ portal = 'rcm', collapsed = false } = {}) {
-  const internal = portal === 'internal';
-  return navigation([
-    commandCenter,
-    {
-      title: internal ? 'Internal Tools' : 'Patient Access',
-      items: [
-        { label: internal ? 'Work Queues' : 'Patients', glyph: internal ? 'All Claims' : 'User' },
-        { label: internal ? 'Documents' : 'Eligibility', glyph: 'File' },
-      ],
-    },
-  ], {
-    ...footerOptions, account: 'Youlify', workspace: internal ? 'Internal Tool' : 'Revenue Cycle Management',
-    shortcut: !internal ? rcmShortcut : undefined, rcmHeader: !internal,
-    collapsed, stroke: !internal, label: internal ? 'Internal Tool Navigation' : 'RCM Navigation',
+export function navigationExample({ collapsed = false, groups = primaryNavigationGroups } = {}) {
+  const rail = navigation(groups, {
+    account: 'Organization A', workspace: 'Organization B', profile: 'Melissa Moon',
+    utilities: [
+      { label: 'Checklist', glyph: 'Check List' },
+      { label: 'Saved View', glyph: 'Saved View' },
+      { label: 'Settings', glyph: 'Setting 2' },
+    ],
+    shortcut: { label: 'Message', glyph: 'Message' },
+    rcmHeader: true, collapsed, stroke: true, label: 'Primary Navigation',
   });
+  rail.classList.add('primary-navigation-specimen');
+  return rail;
+}
+
+export function secondaryNavigationExample({ current = 0 } = {}) {
+  const labels = ['Overview', 'Activity', 'Settings'];
+  const options = labels.map((label, index) => navigationOption(label, {
+    variant: 'secondary', current: index === current, onClick: () => select(index),
+  }));
+
+  function select(index) {
+    options.forEach((option, position) => {
+      const selected = index === position;
+      option.toggleAttribute('data-selected', selected);
+      if (selected) option.setAttribute('aria-current', 'page');
+      else option.removeAttribute('aria-current');
+    });
+  }
+
+  return el('nav', { class: 'youlify-secondary-navigation navigation-option-specimen is-secondary',
+    'aria-label': 'Secondary Navigation' }, options);
 }
