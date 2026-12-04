@@ -1,5 +1,6 @@
 import { button, el } from '../../lib/dom.js';
 import { tableHeaderCell } from './data-table.js';
+import { chartAxis, chartGridlines } from './chart-axis.js';
 import { icon } from './icon.js';
 import { heatmapCell } from './heatmap-cell.js';
 import { graphColor, selectionColors } from './graph-color.js';
@@ -115,13 +116,12 @@ export function analyticsChart(title, labels, series, {
       },
     });
   }));
-  const plot = el('div', { class: 'youlify-chart-plot is-' + variant }, columns,
+  const gridBenchmark = benchmark && { label: benchmark.label, position: horizontal ? benchmark.value / max : 1 - benchmark.value / max };
+  const plot = el('div', { class: 'youlify-chart-plot is-' + variant },
+    chartGridlines(markers.length, { horizontal, benchmark: gridBenchmark }), columns,
     connected && series.map(({ values, tone }, index) => lineOverlay(values, max, tone || palette[index % palette.length])),
-    line && lineOverlay(line.values, max, line.tone || 'gray-900'),
-    benchmark && el('div', { class: 'youlify-chart-benchmark', style: {
-      '--youlify-chart-value': benchmark.value * 100 / max + '%',
-    } }, benchmark.label));
-  const axis = el('div', { class: 'youlify-chart-axis' }, (horizontal ? [...markers].reverse() : markers).map((value) => el('span', null, value)));
+    line && lineOverlay(line.values, max, line.tone || 'gray-900'));
+  const axis = chartAxis(horizontal ? [...markers].reverse() : markers, { horizontal });
   const labelsAxis = el('div', { class: 'youlify-chart-labels' }, labels.map((label) => el('span', { title: label }, label)));
   const items = series.concat(line ? [{ name: line.name, tone: line.tone || 'gray-900' }] : []);
   const legend = items.length > 1 && el('ul', { class: 'youlify-chart-series' }, items.map(({ name, tone }, i) =>

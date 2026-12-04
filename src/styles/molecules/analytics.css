@@ -11,18 +11,38 @@
 .youlify-chart-grid {
   display: grid; grid-template: 220px auto / max-content minmax(0, 1fr); column-gap: var(--youlify-spacing-8);
   min-width: max(100%, calc(var(--youlify-chart-count) * 24px + 48px));
+  padding-block-start: var(--youlify-spacing-8);
 }
 .youlify-chart-axis, .youlify-chart-labels {
   display: flex; justify-content: space-between; font: var(--youlify-type-label-extra-small-medium); color: var(--youlify-color-gray-600);
 }
-.youlify-chart-axis { flex-direction: column; align-items: end; }
+.youlify-chart-axis { display: grid; grid-template: minmax(0, 1fr) / max-content; justify-content: end; }
+.youlify-chart-axis > span {
+  position: relative; grid-area: 1 / 1; align-self: start; justify-self: end;
+  top: var(--youlify-axis-position); translate: 0 -50%;
+}
+.youlify-chart-axis.is-horizontal { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.youlify-chart-axis.is-horizontal > span { top: auto; left: var(--youlify-axis-position); justify-self: start; translate: -50% 0; }
 .youlify-chart-labels { grid-column: 2; justify-content: initial; text-align: center; }
 .youlify-chart-labels span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.youlify-chart-plot {
-  position: relative; min-width: 0; border-bottom: 1px solid var(--youlify-color-gray-100);
-  background: repeating-linear-gradient(to top, transparent 0%, transparent calc(25% - 1px), var(--youlify-color-gray-100) calc(25% - 1px), var(--youlify-color-gray-100) 25%);
+.youlify-chart-plot { position: relative; min-width: 0; }
+.youlify-chart-gridlines { position: absolute; inset: 0; pointer-events: none; }
+.youlify-chart-gridline {
+  position: absolute; top: var(--youlify-axis-position); inset-inline: 0;
+  height: 1px; translate: 0 -50%; background: var(--youlify-color-gray-100);
 }
-.youlify-chart-columns { display: flex; height: 100%; }
+.youlify-chart-gridlines.is-horizontal > .youlify-chart-gridline {
+  top: 0; height: 100%; inset-inline: auto; left: var(--youlify-axis-position); width: 1px; translate: -50% 0;
+}
+.youlify-chart-gridline.has-benchmark { z-index: 1; }
+.youlify-chart-gridline.has-benchmark::after { content: ''; position: absolute; inset: 0; border-top: 1px dashed var(--youlify-color-gray-500); }
+.youlify-chart-gridline > span {
+  position: absolute; bottom: 100%; inset-inline-end: 0;
+  color: var(--youlify-color-gray-700); font: var(--youlify-type-label-extra-small-medium);
+}
+.youlify-chart-gridlines.is-horizontal > .has-benchmark::after { border-top: 0; border-left: 1px dashed var(--youlify-color-gray-500); }
+.youlify-chart-gridlines.is-horizontal .youlify-chart-gridline > span { white-space: nowrap; }
+.youlify-chart-columns { position: relative; display: flex; height: 100%; }
 .youlify-chart-mark.youlify-btn {
   flex: 1; min-width: 0; min-height: 0; height: 100%; padding: var(--youlify-spacing-0) var(--youlify-spacing-4); border: 0; border-radius: var(--youlify-corner-0);
 }
@@ -39,17 +59,14 @@
 .youlify-chart-dot-group > span { position: relative; width: 8px; }
 .youlify-chart-point { position: absolute; bottom: var(--youlify-chart-value); width: 8px; height: 8px; border-radius: var(--youlify-corner-round); background: var(--youlify-chart-color); transform: translate(-50%, 50%); }
 .youlify-chart-dot-group .youlify-chart-point { left: 50%; }
-.youlify-chart-benchmark {
-  position: absolute; bottom: var(--youlify-chart-value); width: 100%; border-bottom: 1px dashed var(--youlify-color-gray-500);
-  color: var(--youlify-color-gray-700); text-align: end; pointer-events: none; font: var(--youlify-type-label-extra-small-medium);
+.youlify-chart-grid.is-horizontal {
+  grid-template: auto 220px / minmax(74px, max-content) minmax(0, 1fr);
+  padding: 0 var(--youlify-spacing-32) var(--youlify-spacing-2) 0;
 }
-.youlify-chart-grid.is-horizontal { grid-template: auto 220px / minmax(74px, max-content) minmax(0, 1fr); }
-.youlify-chart-grid.is-horizontal .youlify-chart-axis { grid-column: 2; flex-direction: row; }
+.youlify-chart-grid.is-horizontal .youlify-chart-axis { grid-column: 2; }
 .youlify-chart-grid.is-horizontal .youlify-chart-labels { grid-area: 2 / 1; flex-direction: column; text-align: start; }
 .youlify-chart-grid.is-horizontal .youlify-chart-labels span { display: grid; align-items: center; }
-.youlify-chart-grid.is-horizontal .youlify-chart-plot {
-  grid-area: 2 / 2; background: repeating-linear-gradient(to right, var(--youlify-color-gray-100), var(--youlify-color-gray-100) 1px, transparent 1px, transparent 25%);
-}
+.youlify-chart-grid.is-horizontal .youlify-chart-plot { grid-area: 2 / 2; }
 .is-horizontal .youlify-chart-columns { flex-direction: column; }
 .is-horizontal .youlify-chart-bar-group { justify-content: flex-start; align-items: center; }
 .is-horizontal .youlify-chart-bar-group i { width: var(--youlify-chart-value); height: 65%; border-radius: var(--youlify-corner-0) var(--youlify-corner-2) var(--youlify-corner-2) var(--youlify-corner-0); }
@@ -149,21 +166,19 @@
 .youlify-bubble-chart {
   display: grid; grid-template-columns: max-content minmax(0, 1fr);
   grid-template-rows: clamp(260px, 32vw, 410px) auto; gap: var(--youlify-spacing-16);
-  padding: var(--youlify-spacing-24) var(--youlify-spacing-16) var(--youlify-spacing-8) 0;
+  padding: var(--youlify-spacing-24) var(--youlify-spacing-32) var(--youlify-spacing-8) 0;
   min-width: 620px;
 }
-.youlify-bubble-x, .youlify-bubble-y {
-  color: var(--youlify-color-gray-500); font: var(--youlify-type-label-extra-small-semibold);
-  display: flex; justify-content: space-between;
-}
-.youlify-bubble-y { flex-direction: column; align-items: end; margin-block: -6px; }
-.youlify-bubble-x { grid-column: 2; margin-inline: -14px; }
+.youlify-bubble-x, .youlify-bubble-y { color: var(--youlify-color-gray-500); font: var(--youlify-type-label-extra-small-semibold); }
+.youlify-bubble-x { grid-column: 2; }
 .youlify-bubble-y > span::after, .youlify-bubble-x > span::before { content: ''; background: var(--youlify-color-gray-200); }
-.youlify-bubble-y > span::after { display: inline-block; width: 6px; height: 1px; margin-inline-start: var(--youlify-spacing-8); vertical-align: middle; }
+.youlify-bubble-y > span { display: flex; align-items: center; gap: var(--youlify-spacing-8); }
+.youlify-bubble-y > span::after { width: 6px; height: 1px; }
 .youlify-bubble-x > span::before { display: block; width: 1px; height: 6px; margin: 0 auto var(--youlify-spacing-8); }
 .youlify-bubble-plot { position: relative; }
 .youlify-bubble-plot svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
-.youlify-bubble-plot line { stroke: var(--youlify-color-gray-400); stroke-width: 1.5px; stroke-dasharray: 4 2; }
+.youlify-bubble-plot line { stroke: var(--youlify-color-gray-100); stroke-width: 1.5px; }
+.youlify-bubble-plot line + line { stroke: var(--youlify-color-gray-400); stroke-dasharray: 4 2; }
 .youlify-bubble-baseline-label { position: absolute; top: 20%; right: 0; translate: 0 calc(-100% - 4px); font: var(--youlify-type-label-extra-small-semibold); }
 .youlify-bubble.youlify-btn {
   position: absolute; translate: -50% 50%; aspect-ratio: 1;

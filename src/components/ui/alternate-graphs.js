@@ -1,4 +1,5 @@
 import { button, el } from '../../lib/dom.js';
+import { chartAxis, chartGridlines } from './chart-axis.js';
 import { tableHeaderCell } from './data-table.js';
 import { categoryTag } from './feedback.js';
 import { graphColor, selectionColors } from './graph-color.js';
@@ -58,9 +59,9 @@ export function paymentBubbleGraph(title, observations) {
   for (const [key, value] of Object.entries({ x1: 0, y1: 100, x2: 100, y2: 20, 'vector-effect': 'non-scaling-stroke' })) {
     diagonal.setAttribute(key, value);
   }
-  baseline.append(diagonal);
+  baseline.append(diagonal, diagonal.cloneNode());
   const plot = el('div', { class: 'youlify-bubble-plot' },
-    baseline, el('span', { class: 'youlify-bubble-baseline-label' }, 'Paid As Expected'),
+    chartGridlines(yTicks.length), baseline, el('span', { class: 'youlify-bubble-baseline-label' }, 'Paid As Expected'),
     observations.map(({ expected, paid, size, opacity = 0.7, service }) => {
       const tone = serviceTones.find(([name]) => name === service)[1];
       const summary = service + ' · Expected ' + currency.format(expected) + ' · Paid ' + currency.format(paid);
@@ -91,9 +92,8 @@ export function paymentBubbleGraph(title, observations) {
         currency.format(observations.reduce((sum, { expected, paid }) => sum + Math.max(expected - paid, 0), 0)))),
     el('div', { class: 'youlify-chart-scroll' },
       el('div', { class: 'youlify-bubble-chart' },
-        el('div', { class: 'youlify-bubble-y' }, yTicks.map((label) => el('span', null, label))),
-        plot, el('div', { class: 'youlify-bubble-x', 'aria-label': 'Expected allowed amount' },
-          xTicks.map((label) => el('span', null, label))))),
+        chartAxis(yTicks, { className: 'youlify-bubble-y' }),
+        plot, chartAxis(xTicks, { horizontal: true, className: 'youlify-bubble-x' }))),
     legend, output,
   ]);
 }
