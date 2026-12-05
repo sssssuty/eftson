@@ -2,6 +2,7 @@ import { allComponents, componentSlugs, slugRedirects } from '../data/components
 import { buttonModes, cardModes, chipModes, dropdownItemModes, inputElementModes, popupModes } from '../data/componentNav.js';
 import { docs, legacyDocRoutes } from '../data/design.js';
 import { findPattern } from '../data/patterns.js';
+import { templates } from '../data/templates.js';
 
 const componentModes = new Map([
   ['Chip', chipModes],
@@ -30,6 +31,10 @@ export function parseRoute(hash = window.location.hash) {
     if (pattern) return { section: 'patterns', title: pattern.name, params, pattern };
   }
   if (path === '/templates') return { section: 'templates', title: 'Templates', params };
+  if (path.startsWith('/templates/')) {
+    const template = templates.find(({ id }) => id === path.split('/').at(-1));
+    if (template) return { section: 'templates', title: template.name, params, template };
+  }
   if (path === '/playground') return { section: 'playground', title: 'Playground', params };
   if (path === '/components' || path === '/components/overview' || path === '/components/all') {
     return { section: 'components', type: path.endsWith('/all') ? 'all' : 'overview', title: 'Components', params };

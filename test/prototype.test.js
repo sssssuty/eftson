@@ -7,15 +7,39 @@ import { componentNameSuggestions, searchComponentSidebar } from '../src/data/co
 import { componentNavSections } from '../src/data/componentNav.js';
 import { agentWritingGuide, marketingWritingExamples, uxWritingExamples, workflowCopy } from '../src/data/writing-style.js';
 import { reviewPrototypeCopy } from '../src/prototype/copy-review.js';
-import { patterns } from '../src/data/patterns.js';
+import { indexedPatterns, patterns } from '../src/data/patterns.js';
 import { templates } from '../src/data/templates.js';
 import { componentHref, parseRoute } from '../src/lib/routing.js';
 import { applyPlaygroundBrief, createPrototype } from '../src/prototype/create.js';
 import { matchCatalog, playgroundCatalog } from '../src/prototype/catalog.js';
+import { designIndex, playgroundIndexContext } from '../src/prototype/design-index.js';
 import { parseLocalEdit } from '../src/prototype/edits.js';
 import { makePatternSpec } from '../src/prototype/patterns.js';
 import { resolveSharedReview } from '../src/prototype/share.js';
 import { makeSpec, validatePlaygroundSpec, validateSpec } from '../src/prototype/spec.js';
+
+test('the shared index covers routed templates, patterns, elements, and variants', () => {
+  assert.equal(new Set(designIndex.map(({ type, id }) => `${type}/${id}`)).size, designIndex.length);
+  assert.deepEqual(designIndex.filter(({ type }) => type === 'template').map(({ id }) => id), templates.map(({ id }) => id));
+  assert.deepEqual(designIndex.filter(({ type }) => type === 'pattern').map(({ id }) => id), indexedPatterns.map(({ id }) => id));
+  const components = designIndex.filter(({ page }) => page);
+  assert.equal(components.length, playgroundCatalog.length);
+  for (const { name, page, mode, required } of components) {
+    assert.ok(required, name);
+    assert.equal(parseRoute(componentHref(page, mode)).title, page);
+  }
+  for (const template of templates) {
+    assert.equal(parseRoute('#/templates/' + template.id).template, template);
+    assert.doesNotThrow(() => validatePlaygroundSpec(makeSpec(template.id)));
+  }
+  for (const pattern of indexedPatterns) {
+    assert.equal(parseRoute('#/patterns/' + pattern.id).pattern, pattern);
+    assert.doesNotThrow(() => validatePlaygroundSpec(makePatternSpec(pattern.id)));
+  }
+  const warning = playgroundIndexContext('Build a Warning Popup').relevantDefinitions.find(({ name }) => name === 'Warning Popup');
+  assert.equal(warning.required, 'Title, body text, and at least one CTA');
+  assert.ok(playgroundIndexContext('做一个确认弹窗').relevantDefinitions.some(({ name }) => name === 'Warning Popup'));
+});
 
 test('prototype platform survives validation and linked review templates', () => {
   for (const platform of ['rcm', 'onboarding', 'patient']) {

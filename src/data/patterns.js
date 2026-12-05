@@ -35,6 +35,8 @@ export const patterns = [
     use: 'Review service details and claim activity, manage clinical documents, and add notes from one panel.' },
 ];
 
+export const indexedPatterns = [...patterns, ...previousPatterns];
+
 export function findPattern(id) {
-  return patterns.find((pattern) => pattern.id === id) || previousPatterns.find((pattern) => pattern.id === id);
+  return indexedPatterns.find((pattern) => pattern.id === id);
 }

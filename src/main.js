@@ -6,14 +6,15 @@ import { selectionInput, shortTextInput } from './components/ui/input-elements.j
 import { navigationSectionLabel } from './components/ui/surfaces.js';
 import { searchComponentSidebar } from './data/component-search.js';
 import { docs } from './data/design.js';
-import { inventory } from './data/inventory.js';
-import { patterns } from './data/patterns.js';
+import { indexedPatterns as patterns } from './data/patterns.js';
+import { templates } from './data/templates.js';
 import { button, el, field, input } from './lib/dom.js';
 import { componentHref, parseRoute } from './lib/routing.js';
 import { catalogPage, componentPage, docPage, pageHeading } from './pages/library.js';
 import { patternLibrary, patternPage } from './pages/patterns.js';
 import { playground } from './pages/playground.js';
-import { homePage, templatesPage } from './pages/resources.js';
+import { homePage, templatePage, templatesPage } from './pages/resources.js';
+import { designIndex } from './prototype/design-index.js';
 import { renderPrototype } from './prototype/render.js';
 import { readSharedSpec, resolveSharedReview } from './prototype/share.js';
 
@@ -40,15 +41,20 @@ function openSearch() {
   if (document.querySelector('dialog[open]')) return;
   const items = [
     ...docs.map((doc) => ({ name: doc.title, detail: 'Docs', href: '#/docs/' + doc.id })),
-    ...inventory.map((item) => ({ name: item.name, detail: item.group, href: componentHref(item.name) })),
-    ...patterns.map(({ name, group, id }) => ({ name, detail: group, href: '#/patterns/' + id })),
+    ...designIndex.map(({ name, group, page, mode, type, id, description, required, optional, aliases }) => ({
+      name, detail: page ? group : `${type === 'template' ? 'Template' : 'Pattern'} · ${group}`, description,
+      terms: [required, optional, ...(aliases ?? [])].join(' '),
+      href: page ? componentHref(page, mode) : `#/${type}s/${id}`,
+    })),
     ...nav.slice(2).map(([, name, href]) => ({ name, detail: 'Workspace', href })),
   ];
   const query = input({ type: 'search', placeholder: 'Search Youlify Prototype', 'aria-label': 'Search Youlify Prototype', autofocus: true });
   const results = el('div', { class: 'search-results' });
   const modal = dialog('Search Youlify Prototype', el('div', { class: 'dialog-body' }, query, results), 'search-dialog');
   function update() {
-    const matching = items.filter(({ name, detail }) => (name + ' ' + detail).toLowerCase().includes(query.value.trim().toLowerCase()));
+    const term = query.value.trim().toLowerCase();
+    const matching = items.filter(({ name, detail, description, terms }) => [name, detail, description, terms].join(' ').toLowerCase().includes(term))
+      .sort((left, right) => Number(right.name.toLowerCase().includes(term)) - Number(left.name.toLowerCase().includes(term)));
     results.replaceChildren(...matching.slice(0, 12).map(({ name, detail, href }) =>
       el('a', { href, onClick: () => modal.close() }, el('span', null, name), el('small', null, detail))));
     if (!matching.length) results.append(el('p', { role: 'status' }, 'No results found.'));
@@ -85,7 +91,13 @@ function sideNavigation(route) {
         }, name)))));
   }
   if (route.section === 'templates') {
-    return sidebarNavigation('Templates', el('a', { href: '#/templates', 'aria-current': 'page' }, 'All templates'));
+    const groups = [...new Set(templates.map(({ category }) => category))];
+    return sidebarNavigation('Templates',
+      el('a', { href: '#/templates', 'aria-current': route.template ? null : 'page' }, 'All templates'),
+      groups.map((group) => el('div', { class: 'side-nav-group' }, navigationSectionLabel(group),
+        templates.filter(({ category }) => category === group).map(({ id, name }) => el('a', {
+          href: '#/templates/' + id, 'aria-current': id === route.template?.id ? 'page' : null,
+        }, name)))));
   }
   const results = el('div', { class: 'side-nav-groups' });
   const match = selectionInput([
@@ -135,7 +147,7 @@ function sideNavigation(route) {
 function content(route) {
   switch (route.section) {
     case 'home': return homePage();
-    case 'templates': return templatesPage();
+    case 'templates': return route.template ? templatePage(route.template) : templatesPage();
     case 'patterns': return route.pattern ? patternPage(route.pattern) : patternLibrary();
     case 'playground': return playground(route.params);
     case 'docs': return docPage(route.page);

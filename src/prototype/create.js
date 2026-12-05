@@ -5,6 +5,7 @@ import { makePatternSpec } from './patterns.js';
 import { makeSpec, prototypeRegistry, validatePlaygroundSpec, withComponentUsage } from './spec.js';
 import { atomKinds, atomsFromBrief } from './atom-composition.js';
 import { catalogComponent, matchCatalog, requestedPageSize } from './catalog.js';
+import { namedRecipe } from './design-index.js';
 import { popupFromBrief } from './popup-brief.js';
 import { editsNavigation, isNavigationRequest, navigationFromBrief } from './navigation-brief.js';
 import { screenParts, screenTitle } from './screen-brief.js';
@@ -184,6 +185,12 @@ function createFromCatalog(brief, usage, matches) {
   }
   const finish = (spec) => validatePlaygroundSpec(withComponentUsage(
     usage === 'foundations' ? spec : addCatalogComponents(spec, matches, text), usage));
+  const recipe = usage !== 'foundations' && namedRecipe(text);
+  if (recipe) {
+    const spec = recipe.type === 'template' ? makeSpec(recipe.id) : makePatternSpec(recipe.id);
+    spec.nodes[0].props = screenCopy(text, spec.nodes[0].props);
+    return validatePlaygroundSpec(withComponentUsage(spec, usage));
+  }
   if (usage !== 'foundations' && isNavigationRequest(text)
     && (editsNavigation(text) || matches.every(({ entry }) => entry.page === 'Primary Navigation'))) return finish({
     ...makeSpec(), template: 'navigation-preview',

@@ -80,7 +80,7 @@ export function popupFromBrief(text, { requireSuppliedCopy = false, requireCompl
   const confirmLabel = variant !== 'loading' && (copy?.confirmLabel || actionLabel(remainder, 'confirm'));
   const cancelLabel = variant !== 'loading' && (copy?.cancelLabel || actionLabel(remainder, 'cancel'));
   if (requireCompleteWarningCopy && variant === 'warning' && !(title && description && cancelLabel && confirmLabel)) return null;
-  const body = copy ? description : description || defaults[variant].description;
+  const body = copy && variant !== 'warning' ? description : description || defaults[variant].description;
   return {
     variant,
     title: title || defaults[variant].title,

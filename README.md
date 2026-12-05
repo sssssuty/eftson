@@ -10,7 +10,7 @@ The app uses HTML, CSS, JavaScript, and existing Youlify fonts and artwork. Use 
 | --- | --- |
 | Components | Foundations, atoms, molecules, components, and a filterable coverage inventory |
 | Docs | Getting started, design guidelines, writing examples, a downloadable agent guide, and the prototype specification |
-| Patterns | Fifteen workflow examples spanning analytics, records, review, data entry, and conversational follow-up |
+| Patterns | Nineteen workflow examples spanning analytics, records, review, data entry, and conversational follow-up |
 | Templates | Fourteen examples covering payment analysis, denial reporting, claims queues, resolution workflows, and conversational follow-up |
 | Playground | Brief-based creation for supported workflows, local edits, copy review, preview sizes, validated JSON, and interactive review HTML export |
 
@@ -23,6 +23,8 @@ In an exported review HTML file, links between the included templates open in th
 ## Conversational Playground deployment
 
 The GitHub Pages build can send Playground turns to a Cloudflare Worker. The Worker uses the OpenAI Responses API to choose a reply or a supported prototype action. The existing Youlify builder and validator apply actions, and the browser renders the validated result. The conversation stays in the current tab and sends the last six exchanges and the current prototype with each turn. Use synthetic data.
+
+The shared index covers templates, patterns, and every catalog element and named variant. Catalog detail pages display the same required and optional content used for agent retrieval. For a new prototype, Playground checks templates first, then patterns, then catalog elements. Choose a matching entry that fits the requested scope or honor the user’s named choice.
 
 1. Create an OpenAI API project with model access and billing enabled. Create a project API key and store it as the Worker's `OPENAI_API_KEY` secret.
 2. In the Cloudflare account that will host the API, use Wrangler 4.36 or newer to run `wrangler deploy` from this repository. Set the secret in Cloudflare Workers or by running `wrangler secret put OPENAI_API_KEY` and entering the key at its prompt. `wrangler.toml` lists permitted browser origins and configures per-client and site-wide rate limits. The limits apply per Cloudflare location.

@@ -14,6 +14,7 @@ import { catalogSpecimen, hasVariantExamples, specimen } from '../components/spe
 import { button, el } from '../lib/dom.js';
 import { componentHref } from '../lib/routing.js';
 import { prototypeRegistry } from '../prototype/spec.js';
+import { designIndex } from '../prototype/design-index.js';
 
 export function pageHeading(title, description, { compact = false } = {}) {
   return el('header', { class: 'page-heading' }, el('h1', { class: compact ? 'youlify-type-h6' : null }, title),
@@ -32,6 +33,8 @@ export function docPage(page) {
 
 const levels = ['Token reference', 'Interactive example', 'Static specimen'];
 const previewScales = { Foundations: 0.9, Atoms: 0.75, Molecules: 0.55, Components: 0.43, Graphs: 0.32 };
+const catalogSearchText = new Map(inventory.map(({ name }) => [name, designIndex.filter(({ page }) => page === name)
+  .flatMap(({ name: entry, description, required, optional, aliases }) => [entry, description, required, optional, ...aliases]).join(' ').toLowerCase()]));
 
 export function catalogPage() {
   const grid = el('div', { class: 'component-grid' });
@@ -50,7 +53,7 @@ export function catalogPage() {
     const visible = inventory.filter((record) =>
       (category.value === 'All groups' || record.group === category.value) &&
       (level.value === 'All coverage' || level.value === record.level) &&
-      (record.name + ' ' + record.description).toLowerCase().includes(query));
+      catalogSearchText.get(record.name).includes(query));
     result.textContent = visible.length + ' of ' + inventory.length + ' entries';
     grid.replaceChildren(...visible.map(({ name }) => entries.get(name)));
     if (!visible.length) grid.append(el('p', null, 'No components match these filters.'));
@@ -331,7 +334,11 @@ export function componentPage(title, routeMode, platformId) {
     : null;
   const mode = platform ? { ...routeMode, platform: platform.id } : routeMode;
   const record = inventory.find((item) => item.name === title);
+  const definition = designIndex.find((entry) => entry.page === title && entry.mode === mode?.id);
   const registry = record.registry && prototypeRegistry[record.registry];
+  const registryProperties = registry && Object.entries(registry.props)
+    .filter(([key]) => title !== 'Popup Window' || (mode?.id === 'input' || key !== 'fields')
+      && (mode?.id !== 'loading' || !['confirmLabel', 'cancelLabel'].includes(key)));
   const dropdownItemMode = title === 'Dropdown Menu Item' && mode;
   const iconOnly = title === 'Button' && mode?.id === 'icon-only-button';
   const isDateButton = title === 'Button' && mode?.id === 'date-button';
@@ -406,6 +413,13 @@ export function componentPage(title, routeMode, platformId) {
       practices && el('div', { class: 'practice-grid' },
         el('div', null, el('h3', null, 'Use'), el('ul', null, practices.do.map((label) => el('li', null, label)))),
         practices.dont && el('div', null, el('h3', null, 'Avoid'), el('ul', null, practices.dont.map((label) => el('li', null, label)))))),
+    definition && el('section', { class: 'reading-section' }, el('h2', null, 'Definition'),
+      dataTable(['Property', 'Value'], [
+        ['Catalog group', record.group],
+        ['Index ID', el('code', null, definition.id)],
+        ['Required', definition.required],
+        ...(definition.optional ? [['Optional or Conditional', definition.optional]] : []),
+      ], { wrap: true })),
     !isFoundation && compositionSection(title, mode),
     iconVariants && el('section', { class: 'reading-section' }, el('h2', null, 'Icon Variants'),
       el('div', { class: 'detail-tabs' }, tabs(iconVariants, { label: 'Icon Variants' }))),
@@ -418,6 +432,13 @@ export function componentPage(title, routeMode, platformId) {
       el('h2', null, 'Anatomy'), dataTable(['Part', 'Purpose'], anatomy, { wrap: true })),
     registry && el('section', { class: 'reading-section' },
       el('h2', null, 'Prototype Registry'), el('p', null, registry.use),
-      dataTable(['Property', 'Value'], Object.entries(registry.props).map(([key, [, description, optional]]) =>
-        [el('code', null, key), description + (optional ? ' (optional)' : '')]), { wrap: true })));
+      dataTable(['Property', 'Value'], registryProperties.map(([key, [, description, optional]]) => {
+        if (title === 'Popup Window' && mode?.id === 'warning' && key === 'description') {
+          return [el('code', null, key), 'Required body text'];
+        }
+        if (title === 'Popup Window' && mode?.id === 'input' && key === 'fields') {
+          return [el('code', null, key), 'One to eight labeled text, number, or date fields'];
+        }
+        return [el('code', null, key), description + (optional ? ' (optional)' : '')];
+      }), { wrap: true })));
 }

@@ -152,13 +152,13 @@ export function playground(params) {
 
   try {
     const template = params.get('template');
-    const initial = makePatternSpec(writingExample?.pattern || params.get('pattern'))
-      || (templates.some(({ id }) => id === template) ? makeSpec(template, { claim: params.get('claim') }) : null);
+    const initial = templates.some(({ id }) => id === template) ? makeSpec(template, { claim: params.get('claim') })
+      : makePatternSpec(writingExample?.pattern || params.get('pattern'));
     if (initial) {
       platform.value = initial.platform ?? 'rcm';
       componentUsage.value = initial.componentUsage ?? 'catalog';
       appendTurn(validatePlaygroundSpec(initial),
-        params.get('pattern') === askAIConversation.id ? askAIConversation.examplePrompt : null, example);
+        !template && params.get('pattern') === askAIConversation.id ? askAIConversation.examplePrompt : null, example);
     }
   } catch (error) {
     tell(error.message, 'error');

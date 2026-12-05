@@ -2,7 +2,7 @@ import { selectionInput } from '../components/ui/input-elements.js';
 import { askAIConversationComponents, askAIConversationExamples } from '../components/ask-ai-specimens.js';
 import { breadcrumbs, pageHeader } from '../components/ui/surfaces.js';
 import { catalogCard } from '../components/catalog-card.js';
-import { askAIConversation, patterns } from '../data/patterns.js';
+import { askAIConversation, indexedPatterns as patterns } from '../data/patterns.js';
 import { button, el, field } from '../lib/dom.js';
 import { makePatternSpec } from '../prototype/patterns.js';
 import { renderPrototype } from '../prototype/render.js';
