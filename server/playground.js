@@ -1,17 +1,29 @@
 import { agentWritingGuide } from '../src/data/writing-style.js';
 import { patterns } from '../src/data/patterns.js';
 import { playgroundCatalog } from '../src/prototype/catalog.js';
-import { applyPlaygroundBrief, createPrototype } from '../src/prototype/create.js';
+import { applyPlaygroundBrief, createPrototype, makePopupSpec } from '../src/prototype/create.js';
 import { editPopupCopy, UnsupportedPrototypeEdit } from '../src/prototype/edits.js';
 import { makePatternSpec } from '../src/prototype/patterns.js';
 import { popupFromBrief } from '../src/prototype/popup-brief.js';
-import { componentUsageOptions, prototypePlatformOptions, validatePlaygroundSpec } from '../src/prototype/spec.js';
+import { componentUsageOptions, prototypePlatformOptions, validatePlaygroundSpec, withComponentUsage } from '../src/prototype/spec.js';
 
 const maxBodyBytes = 64 * 1024;
 const maxTurns = 12;
 const maxMessage = 1200;
 const quickInfoTabs = ['Service', 'Claim', 'Notes'];
-const actions = ['reply', 'build', 'build_pattern', 'edit', 'quick_info_tab'];
+const actions = ['reply', 'build', 'build_pattern', 'build_warning_popup', 'edit', 'quick_info_tab'];
+const warningFields = {
+  title: ['title', '标题'], description: ['body', '正文'], cancelLabel: ['secondary button label', '次要按钮文案'],
+  confirmLabel: ['primary button label', '主要按钮文案'],
+};
+const warningFieldSchema = { anyOf: [
+  {
+    type: 'object', additionalProperties: false,
+    properties: { text: { type: 'string' }, source: { type: 'string', enum: ['verbatim', 'draft'] } },
+    required: ['text', 'source'],
+  },
+  { type: 'null' },
+] };
 const actionSchema = {
   type: 'object',
   additionalProperties: false,
@@ -21,8 +33,16 @@ const actionSchema = {
     brief: { type: ['string', 'null'] },
     pattern: { type: ['string', 'null'], enum: [...patterns.map(({ id }) => id), null] },
     tab: { type: ['string', 'null'], enum: [...quickInfoTabs, null] },
+    warningPopup: { anyOf: [
+      {
+        type: 'object', additionalProperties: false,
+        properties: Object.fromEntries(Object.keys(warningFields).map((key) => [key, warningFieldSchema])),
+        required: Object.keys(warningFields),
+      },
+      { type: 'null' },
+    ] },
   },
-  required: ['action', 'message', 'brief', 'pattern', 'tab'],
+  required: ['action', 'message', 'brief', 'pattern', 'tab', 'warningPopup'],
 };
 
 const instructions = [
@@ -31,6 +51,9 @@ const instructions = [
   'Choose reply for questions, design guidance, or clarification. Only change a prototype when the user asks you to.',
   'When asked what the current prototype can do, describe only behaviors supported by the supplied spec and the pattern descriptions below. Do not infer features from similar products. If the user asks for ideas, identify them as proposed additions.',
   'For a request to show an installed pattern as provided, choose build_pattern and set pattern to its ID. For example, "做一个 Quick Info 原型" or "Build Quick Info" uses build_pattern with pattern "quick-info".',
+  'For a new standalone warning or confirmation popup, always choose build_warning_popup. Fill warningPopup.title, description, cancelLabel (secondary action), and confirmLabel (primary action) from the user’s request regardless of their order. Leave brief null.',
+  'For any copy or button label explicitly provided, copy its exact characters from the latest message, excluding quotation marks that delimit it, and use source verbatim. Preserve punctuation, case, internal line breaks, and language, even when the surrounding instructions use a different language. If the user gives two consecutive lines of copy without labels, use the first for title and the rest for description. For a CTA pair use the first label as secondary and the second as primary unless stated otherwise.',
+  'Draft task-specific copy in the requested language only where the user describes what it should communicate without giving final wording. For unspecified actions use existing Cancel and Confirm defaults by returning null. A description can be null only when the user wants a title-only popup or provides no body or purpose. If the intended content of one field is genuinely unclear, choose reply and ask specifically about it. Never say the popup was built in a reply-only action.',
   'For a custom prototype choose build. Supply a clear English brief of at most 600 characters using exact catalog or pattern names. Preserve user-provided labels and copy. If the user wants additions to an installed pattern, name the pattern and only the requested additions. The builder includes the pattern’s own components.',
   'For a targeted edit choose edit. Outside popup copy edits, supply one English command such as Rename the title to "Claim Review", Add a Date Picker, or Remove the Payer column.',
   'To edit popup copy, choose edit and put each replacement on a separate line in brief, for example Change the popup title to "Confirm Submission" and on the next line Change the popup body to "This will submit the claim." Supported fields are title, body, cancel button, and confirm button. Preserve the user’s exact wording.',
@@ -123,6 +146,7 @@ function applyAction(turn, plan) {
   if (!actions.includes(plan?.action) || !isText(plan.message, maxMessage)) throw new Error('Invalid model response.');
   const reply = { message: plan.message.trim(), spec: null };
   if (plan.action === 'reply') return reply;
+  if (plan.action === 'build_warning_popup') return applyWarningPopup(turn, plan.warningPopup);
   try {
     let next;
     if (plan.action === 'quick_info_tab') {
@@ -135,7 +159,10 @@ function applyAction(turn, plan) {
       next = makePatternSpec(plan.pattern);
     } else {
       if (!isText(plan.brief, 600)) throw new Error();
-      if (plan.action === 'build') next = createPrototype(plan.brief, turn.usage);
+      if (plan.action === 'build') {
+        if (popupFromBrief(plan.brief)?.variant === 'warning') return applyWarningPopup(turn, null);
+        next = createPrototype(plan.brief, turn.usage);
+      }
       else {
         if (!turn.spec) throw new Error();
         const update = applyPlaygroundBrief(plan.brief, turn.spec, turn.usage);
@@ -155,6 +182,41 @@ function applyAction(turn, plan) {
   return reply;
 }
 
+function applyWarningPopup(turn, fields) {
+  const chinese = /[\p{Script=Han}]/u.test(turn.message);
+  const clarification = (key) => ({
+    message: chinese ? `这次没能确认警告弹窗的${warningFields[key][1]}。你希望显示什么？`
+      : `I couldn’t confirm the warning popup’s ${warningFields[key][0]}. What should it say?`,
+    spec: null,
+  });
+  if (!fields) return clarification('title');
+
+  const ctaPair = /(?:^|\n)[ \t]*(?:CTAs?|buttons?|actions?|按钮)[ \t]*[:：][ \t]*([\p{L}\p{N} &'’–-]+)\/([\p{L}\p{N} &'’–-]+)(?=\r?\n|$)/iu.exec(turn.message);
+  const quotedTitle = /(?:\b(?:title|headline)\s+(?:(?:should\s+)?(?:read|say|be)\s+)?|标题(?:写成|用|为)\s*)["“]([^"”]+)["”]/iu.exec(turn.message)?.[1];
+  const quotedBody = /(?:\b(?:body|description)\s+(?:(?:should\s+)?(?:read|say|be)\s+)?|正文(?:写成|用|为)\s*)["“]([^"”]+)["”]/iu.exec(turn.message)?.[1];
+  const explicit = { title: quotedTitle, description: quotedBody, cancelLabel: ctaPair?.[1].trim(), confirmLabel: ctaPair?.[2].trim() };
+  const popup = { variant: 'warning' };
+  for (const key of Object.keys(warningFields)) {
+    const field = explicit[key] ? { text: explicit[key], source: 'verbatim' } : fields[key];
+    if (field == null && key !== 'title') continue;
+    if (!isText(field?.text, key === 'description' ? 600 : 180)
+      || !['verbatim', 'draft'].includes(field.source)
+      || (field.source === 'verbatim' && !turn.message.includes(field.text))) return clarification(key);
+    popup[key] = field.text;
+  }
+
+  try {
+    const spec = validatePlaygroundSpec(withComponentUsage({ ...makePopupSpec(popup, turn.usage), platform: turn.platform }, turn.usage));
+    return { message: chinese ? '已生成警告弹窗。' : 'Built the Warning Popup.', spec };
+  } catch {
+    return {
+      message: chinese ? '这次没能生成有效的警告弹窗。请检查文案长度和格式。'
+        : 'The Warning Popup could not be built with those fields. Check the copy length and formatting.',
+      spec: null,
+    };
+  }
+}
+
 function applyExplicitPopupTurn(turn) {
   const chinese = /[\p{Script=Han}]/u.test(turn.message);
   try {
@@ -168,7 +230,7 @@ function applyExplicitPopupTurn(turn) {
         spec: validatePlaygroundSpec({ ...edited, platform: turn.platform }),
       };
     }
-    if (!popupFromBrief(turn.message, { requireSuppliedCopy: true })) return null;
+    if (!popupFromBrief(turn.message, { requireSuppliedCopy: true, requireCompleteWarningCopy: true })) return null;
     return {
       message: chinese ? '已用你提供的文案生成弹窗。' : 'Built the popup with your supplied copy.',
       spec: validatePlaygroundSpec({ ...createPrototype(turn.message, turn.usage), platform: turn.platform }),

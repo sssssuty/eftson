@@ -54,7 +54,7 @@ function popupFields(text) {
   }));
 }
 
-export function popupFromBrief(text, { requireSuppliedCopy = false } = {}) {
+export function popupFromBrief(text, { requireSuppliedCopy = false, requireCompleteWarningCopy = false } = {}) {
   const request = text.match(popupRequest);
   if (!request) return null;
   const remainder = text.slice(request[0].length);
@@ -79,6 +79,7 @@ export function popupFromBrief(text, { requireSuppliedCopy = false } = {}) {
     || (variant !== 'input' && purpose && formatDescription(purpose));
   const confirmLabel = variant !== 'loading' && (copy?.confirmLabel || actionLabel(remainder, 'confirm'));
   const cancelLabel = variant !== 'loading' && (copy?.cancelLabel || actionLabel(remainder, 'cancel'));
+  if (requireCompleteWarningCopy && variant === 'warning' && !(title && description && cancelLabel && confirmLabel)) return null;
   const body = copy ? description : description || defaults[variant].description;
   return {
     variant,

@@ -111,6 +111,17 @@ export function createPrototype(brief, usage = 'catalog') {
   return createFromCatalog(brief, usage, matchCatalog(brief));
 }
 
+export function makePopupSpec(popup, usage) {
+  if (usage === 'foundations') return makeComposedScreen('', {}, popup);
+  return {
+    ...makeSpec(), template: 'popup-window',
+    nodes: [
+      { id: 'page-heading', type: 'heading', props: { title: 'Popup Preview' } },
+      { id: 'popup', type: 'popup', props: popup },
+    ],
+  };
+}
+
 function addCatalogComponents(spec, matches, brief) {
   const covered = new Set();
   const queue = spec.nodes.find(({ type }) => type === 'queue');
@@ -181,20 +192,14 @@ function createFromCatalog(brief, usage, matches) {
       { id: 'navigation', type: 'navigation', props: { groups: navigationFromBrief(text) } },
     ],
   });
-  const parts = popup ? null : screenParts(text);
-  if (usage === 'foundations' && (popup || parts.atoms.length || parts.columns || parts.metrics)) {
-    return finish(makeComposedScreen(text, parts ?? undefined, popup));
+  if (popup) return finish(makePopupSpec(popup, usage));
+  const parts = screenParts(text);
+  if (usage === 'foundations' && (parts.atoms.length || parts.columns || parts.metrics)) {
+    return finish(makeComposedScreen(text, parts));
   }
   if (usage === 'foundations') {
     throw new Error('Describe the fields, actions, checklist items, or table columns for the Foundations-only screen.');
   }
-  if (popup) return finish({
-    ...makeSpec(), template: 'popup-window',
-    nodes: [
-      { id: 'page-heading', type: 'heading', props: { title: 'Popup Preview' } },
-      { id: 'popup', type: 'popup', props: popup },
-    ],
-  });
   const atoms = atomsFromBrief(text);
   if (usage === 'atoms' && atoms.length) return finish(makeAtomComposition(text, atoms));
   const normalized = text.toLowerCase();

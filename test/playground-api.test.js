@@ -13,11 +13,11 @@ const env = {
   PLAYGROUND_SITE_LIMIT: permitted,
 };
 
-function request(message, { spec = null, history = [], site = origin } = {}) {
+function request(message, { spec = null, history = [], site = origin, usage = 'catalog' } = {}) {
   return new Request(endpoint, {
     method: 'POST',
     headers: { Origin: site, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, history, spec, usage: 'catalog', platform: 'rcm' }),
+    body: JSON.stringify({ message, history, spec, usage, platform: 'rcm' }),
   });
 }
 
@@ -29,7 +29,7 @@ function model(plan, inspect = () => {}) {
     assert.equal(body.text.format.strict, true);
     inspect(body);
     return Response.json({ status: 'completed', output: [{ type: 'message', content: [
-      { type: 'output_text', text: JSON.stringify({ brief: null, pattern: null, tab: null, ...plan }) },
+      { type: 'output_text', text: JSON.stringify({ brief: null, pattern: null, tab: null, warningPopup: null, ...plan }) },
     ] }] });
   };
 }
@@ -118,4 +118,50 @@ test('Playground API handles upstream failures without returning a prototype or 
   const failed = await handlePlaygroundRequest(request('hello'), env, async () => new Response('Private upstream details', { status: 401 }));
   assert.equal(failed.status, 502);
   assert.deepEqual(await failed.json(), { error: 'The Playground AI service could not respond. Please try again.' });
+});
+
+test('structured Warning Popup requests keep supplied copy across natural-language variations', async () => {
+  const title = 'This claim will be moved to the Claim Review Work Queue.';
+  const description = 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.';
+  const popup = { variant: 'warning', title, description, cancelLabel: 'Back', confirmLabel: 'Confirm' };
+  const literal = (text) => ({ text, source: 'verbatim' });
+  const warningPopup = { title: literal(title), description: literal(description), cancelLabel: literal('Back'), confirmLabel: literal('Confirm') };
+  for (const message of [
+    `Can we show a warning before moving a claim? Say "${title}" and then "${description}". Buttons are Back and Confirm.`,
+    `请用 Back 和 Confirm 做按钮。做一个 warning popup，标题用“${title}” 正文用“${description}”`,
+    `Start with Back and Confirm as the actions for a warning popup. The title should read "${title}". The body should say "${description}"`,
+  ]) {
+    const result = await handlePlaygroundRequest(request(message), env,
+      model({ action: 'build_warning_popup', message: 'Model status should not be used.', warningPopup }, ({ input, text }) => {
+        assert.equal(JSON.parse(input.at(-1).content).message, message);
+        assert.ok(text.format.schema.properties.warningPopup);
+      }));
+    assert.equal(result.status, 200);
+    const response = await result.json();
+    assert.deepEqual(response.spec?.nodes.map(({ type }) => type), ['heading', 'popup']);
+    assert.deepEqual(response.spec.nodes[1].props, popup);
+    assert.equal(response.message, message.includes('请') ? '已生成警告弹窗。' : 'Built the Warning Popup.');
+  }
+
+  const partial = await handlePlaygroundRequest(request(`I need a warning popup about reviewing the claim. The title should read "${title}".\nCTA: Back / Confirm`), env,
+    model({ action: 'build_warning_popup', message: 'Done.', warningPopup: { title: null, description: null, cancelLabel: null, confirmLabel: null } }));
+  assert.deepEqual((await partial.json()).spec.nodes[1].props, { variant: 'warning', title, cancelLabel: 'Back', confirmLabel: 'Confirm' });
+
+  const changed = await handlePlaygroundRequest(request(`Show a warning popup that says "${title}" and then "${description}". Use Back and Confirm.`), env,
+    model({ action: 'build_warning_popup', message: 'Done.', warningPopup: { ...warningPopup, description: literal('Edited by the model.') } }));
+  assert.deepEqual(await changed.json(), { message: 'I couldn’t confirm the warning popup’s body. What should it say?', spec: null });
+
+  const intent = 'Before submitting the claim, show a warning popup about sending the claim for review.';
+  const drafted = { ...warningPopup, title: { text: 'Send Claim for Review', source: 'draft' },
+    description: { text: 'This sends the claim to the review queue.', source: 'draft' }, cancelLabel: null, confirmLabel: null };
+  const foundations = await handlePlaygroundRequest(request(intent, { usage: 'foundations' }), env,
+    model({ action: 'build_warning_popup', message: 'Done.', warningPopup: drafted }));
+  const { spec } = await foundations.json();
+  assert.equal(spec.componentUsage, 'foundations');
+  assert.deepEqual(spec.nodes[0].props, { title: drafted.title.text, description: drafted.description.text });
+  assert.deepEqual(spec.nodes[1].props.atoms.map(({ label }) => label), ['Cancel', 'Confirm']);
+
+  const fallback = await handlePlaygroundRequest(request(intent), env,
+    model({ action: 'build', message: 'Built with the requested copy.', brief: 'Build a Warning Popup.' }));
+  assert.equal((await fallback.json()).spec, null);
 });
