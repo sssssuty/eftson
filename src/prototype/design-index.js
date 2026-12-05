@@ -1,6 +1,6 @@
 import { componentContract } from '../data/component-contracts.js';
-import { indexedPatterns } from '../data/patterns.js';
-import { templates } from '../data/templates.js';
+import { patterns } from '../data/patterns.js';
+import { publishedTemplates } from '../data/templates.js';
 import { playgroundCatalog } from './catalog.js';
 
 const catalogTypes = { Components: 'component', Graphs: 'component', Molecules: 'molecule', Atoms: 'atom', Foundations: 'foundation' };
@@ -18,8 +18,8 @@ const aliases = {
 };
 
 export const designIndex = [
-  ...templates.map(({ id, name, category, description }) => ({ type: 'template', id, name, group: category, description })),
-  ...indexedPatterns.map(({ id, name, group, use }) => ({ type: 'pattern', id, name, group, description: use })),
+  ...publishedTemplates.map(({ id, name, category, description }) => ({ type: 'template', id, name, group: category, description })),
+  ...patterns.map(({ id, name, group, use }) => ({ type: 'pattern', id, name, group, description: use })),
   ...playgroundCatalog.map(({ name, page, mode, record, usage }) => ({
     type: catalogTypes[record.group], id: [slug(page), mode?.id].filter(Boolean).join('/'),
     name, group: record.group, page, mode: mode?.id, description: usage, aliases: aliases[name] ?? [],

@@ -23,7 +23,7 @@ function handleDismissal(modal) {
 // Warning popup 2474:5702. Form content can expand the shell vertically.
 export function popupWindow(title, description, content, actions, { tone = 'warning', side = false, inline = false } = {}) {
   const top = el('header', { role: tone === 'loading' ? 'status' : null },
-    tone && alertIcon(tone), el('h2', null, title), description && el('p', null, description));
+    tone && alertIcon(tone), title && el('h2', null, title), description && el('p', null, description));
   const popup = el(inline ? 'section' : 'dialog', {
     class: 'youlify-popup-window' + (inline ? ' is-inline' : ' native-dialog') + (side ? ' is-side' : '')
       + (tone === 'loading' ? ' is-loading' : ''),

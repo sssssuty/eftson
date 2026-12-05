@@ -13,11 +13,11 @@ const env = {
   PLAYGROUND_SITE_LIMIT: permitted,
 };
 
-function request(message, { spec = null, history = [], site = origin, usage = 'catalog' } = {}) {
+function request(message, { spec = null, history = [], site = origin, usage = 'catalog', popupDraft = null } = {}) {
   return new Request(endpoint, {
     method: 'POST',
     headers: { Origin: site, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, history, spec, usage, platform: 'rcm' }),
+    body: JSON.stringify({ message, history, spec, usage, platform: 'rcm', popupDraft }),
   });
 }
 
@@ -93,6 +93,11 @@ test('explicit Warning Popup copy and multi-field edits survive the full Playgro
     assert.equal(result.status, 200);
     assert.deepEqual(popup((await result.json()).spec), expected);
   }
+  const screenshot = `create a warning message popup with text below:\n\n${title}\n${description}\n\nBack\n\nConfirm`;
+  const stackedButtons = await handlePlaygroundRequest(request(screenshot), env, noModel);
+  assert.deepEqual(popup((await stackedButtons.json()).spec), expected);
+  const oneButton = await handlePlaygroundRequest(request(brief.replace('Back / Confirm', 'Confirm')), env, noModel);
+  assert.deepEqual(popup((await oneButton.json()).spec), { variant: 'warning', title, description, confirmLabel: 'Confirm', suppliedActionsOnly: true });
 
   const original = createPrototype('Build a Warning Popup.\nCancel: Back\nConfirm: Confirm');
   const updated = await handlePlaygroundRequest(request(edit, { spec: original }), env, noModel);
@@ -124,7 +129,7 @@ test('structured Warning Popup requests keep supplied copy across natural-langua
   const title = 'This claim will be moved to the Claim Review Work Queue.';
   const description = 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.';
   const popup = { variant: 'warning', title, description, cancelLabel: 'Back', confirmLabel: 'Confirm' };
-  const literal = (text) => ({ text, source: 'verbatim' });
+  const literal = (text) => ({ text });
   const warningPopup = { title: literal(title), description: literal(description), cancelLabel: literal('Back'), confirmLabel: literal('Confirm') };
   for (const message of [
     `Can we show a warning before moving a claim? Say "${title}" and then "${description}". Buttons are Back and Confirm.`,
@@ -140,45 +145,56 @@ test('structured Warning Popup requests keep supplied copy across natural-langua
     const response = await result.json();
     assert.deepEqual(response.spec?.nodes.map(({ type }) => type), ['heading', 'popup']);
     assert.deepEqual(response.spec.nodes[1].props, popup);
-    assert.equal(response.message, message.includes('请') ? '已生成警告弹窗。' : 'Built the Warning Popup.');
+    assert.equal(response.message, message.includes('请') ? '已用你提供的文案生成警告弹窗。' : 'Built the Warning Popup with your supplied copy.');
   }
 
-  const incomplete = await handlePlaygroundRequest(request(`I need a warning popup about reviewing the claim. The title should read "${title}".\nCTA: Back / Confirm`), env,
-    model({ action: 'build_warning_popup', message: 'Done.', warningPopup: { title: null, description: null, cancelLabel: null, confirmLabel: null } }));
-  assert.deepEqual(await incomplete.json(), { message: 'I couldn’t confirm the warning popup’s body. What should it say?', spec: null });
+  const incomplete = await handlePlaygroundRequest(request(`Build a warning popup with text below:\n${description}\n\nBack / Confirm`), env,
+    () => assert.fail('The explicit partial draft should not need a model'));
+  const draft = await incomplete.json();
+  assert.deepEqual(draft, { message: 'Please provide the title for this popup.', spec: null, popupDraft: { description, cancelLabel: 'Back', confirmLabel: 'Confirm' } });
 
-  const changed = await handlePlaygroundRequest(request(`Show a warning popup that says "${title}" and then "${description}". Use Back and Confirm.`), env,
+  const completed = await handlePlaygroundRequest(request(`Use "${title}" as the title.`, { popupDraft: draft.popupDraft }), env,
+    model({ action: 'build_warning_popup', message: 'Done.', warningPopup: { title: literal(title) } }, ({ input }) => {
+      assert.deepEqual(JSON.parse(input.at(-1).content).currentPopupDraft, draft.popupDraft);
+    }));
+  assert.deepEqual((await completed.json()).spec.nodes[1].props, popup);
+
+  const changed = await handlePlaygroundRequest(request(`Can we get a warning popup for this review? Say "${title}" and then "${description}". Use Back and Confirm.`), env,
     model({ action: 'build_warning_popup', message: 'Done.', warningPopup: { ...warningPopup, description: literal('Edited by the model.') } }));
-  assert.deepEqual(await changed.json(), { message: 'I couldn’t confirm the warning popup’s body. What should it say?', spec: null });
+  assert.deepEqual(await changed.json(), { message: 'Please provide the body text for this popup.', spec: null, popupDraft: { title, cancelLabel: 'Back', confirmLabel: 'Confirm' } });
 
   const intent = 'Before submitting the claim, show a warning popup about sending the claim for review.';
-  const drafted = { ...warningPopup, title: { text: 'Send Claim for Review', source: 'draft' },
-    description: { text: 'This sends the claim to the review queue.', source: 'draft' }, cancelLabel: null, confirmLabel: null };
+  const drafted = { ...warningPopup, title: literal('Send Claim for Review'),
+    description: literal('This sends the claim to the review queue.'), cancelLabel: null, confirmLabel: null };
   const foundations = await handlePlaygroundRequest(request(intent, { usage: 'foundations' }), env,
     model({ action: 'build_warning_popup', message: 'Done.', warningPopup: drafted }));
-  const { spec } = await foundations.json();
+  assert.deepEqual((await foundations.json()).popupDraft, {});
+
+  const single = await handlePlaygroundRequest(request(`Make a warning popup for the review. Say "${title}" and then "${description}". The only button is Confirm.`, { usage: 'foundations' }), env,
+    model({ action: 'build_warning_popup', message: 'Done.', warningPopup: { ...warningPopup, cancelLabel: null } }));
+  const { spec } = await single.json();
   assert.equal(spec.componentUsage, 'foundations');
-  assert.deepEqual(spec.nodes[0].props, { title: drafted.title.text, description: drafted.description.text });
-  assert.deepEqual(spec.nodes[1].props.atoms.map(({ label }) => label), ['Cancel', 'Confirm']);
+  assert.deepEqual(spec.nodes[0].props, { title, description });
+  assert.deepEqual(spec.nodes[1].props.atoms.map(({ label }) => label), ['Confirm']);
 
   const fallback = await handlePlaygroundRequest(request(intent), env,
     model({ action: 'build', message: 'Built with the requested copy.', brief: 'Build a Warning Popup.' }));
   assert.equal((await fallback.json()).spec, null);
 });
 
-test('the Playground prefers template matches, then patterns, then catalog components', async () => {
-  const named = await handlePlaygroundRequest(request('Build Payment Analysis'), env, () => assert.fail('A named recipe should be resolved directly'));
-  assert.equal((await named.json()).spec.template, 'payment-analysis');
+test('the Playground searches only published recipes before falling back to catalog components', async () => {
+  const named = await handlePlaygroundRequest(request('Build Quick Info'), env, () => assert.fail('A named recipe should be resolved directly'));
+  assert.ok((await named.json()).spec.nodes.some(({ type }) => type === 'quick-info'));
 
   const both = await handlePlaygroundRequest(request('Build a claim-review workspace for charting submissions.'), env,
     model({ action: 'build_pattern', message: 'Done.', template: 'claim-review-dashboard', pattern: 'analytics-dashboard' }, ({ input }) => {
       const { designIndex } = JSON.parse(input.at(-1).content);
-      assert.ok(designIndex.templates.some(({ id }) => id === 'claim-review-dashboard'));
-      assert.ok(designIndex.patterns.some(({ id }) => id === 'analytics-dashboard'));
+      assert.deepEqual(designIndex.templates, []);
+      assert.deepEqual(designIndex.patterns.map(({ id }) => id), ['payment-summary', 'charges', 'quick-info']);
       assert.ok(designIndex.catalog.Foundations.some(({ id }) => id === 'typography'));
       assert.ok(designIndex.catalog.Atoms.some(({ id }) => id === 'button/icon-only-button'));
     }));
-  assert.equal((await both.json()).spec.template, 'claim-review-dashboard');
+  assert.equal((await both.json()).spec, null);
 
   const pattern = await handlePlaygroundRequest(request('Show procedure codes and modifiers in a small editable list.'), env,
     model({ action: 'build', message: 'Done.', pattern: 'charges', brief: 'Build a Primary Table.' }));

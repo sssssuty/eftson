@@ -23,7 +23,7 @@ export function editPopupCopy(brief, current) {
   const popup = current?.nodes.find(({ type }) => type === 'popup');
   if (!popup) return null;
   const existing = { ...popup.props };
-  if (existing.variant !== 'loading') {
+  if (existing.variant !== 'loading' && !existing.suppliedActionsOnly) {
     existing.cancelLabel ||= 'Cancel';
     existing.confirmLabel ||= 'Confirm';
   }

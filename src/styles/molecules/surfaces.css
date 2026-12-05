@@ -127,6 +127,7 @@
 .youlify-popup-fields input { width: 100%; min-width: 0; }
 .youlify-popup-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--youlify-spacing-16); }
 .youlify-popup-actions .youlify-btn { max-width: 100%; white-space: normal; }
+.youlify-popup-actions > .is-solid:only-child { margin-inline-start: auto; }
 .youlify-popup-price-grid { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: var(--youlify-spacing-12) var(--youlify-spacing-32); }
 .youlify-popup-price-total { font: var(--youlify-type-label-large-semibold); }
 .popup-preview-control, .popup-specimens { display: grid; justify-items: start; gap: var(--youlify-spacing-16); min-width: 0; }

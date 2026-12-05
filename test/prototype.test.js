@@ -7,7 +7,7 @@ import { componentNameSuggestions, searchComponentSidebar } from '../src/data/co
 import { componentNavSections } from '../src/data/componentNav.js';
 import { agentWritingGuide, marketingWritingExamples, uxWritingExamples, workflowCopy } from '../src/data/writing-style.js';
 import { reviewPrototypeCopy } from '../src/prototype/copy-review.js';
-import { indexedPatterns, patterns } from '../src/data/patterns.js';
+import { patterns } from '../src/data/patterns.js';
 import { templates } from '../src/data/templates.js';
 import { componentHref, parseRoute } from '../src/lib/routing.js';
 import { applyPlaygroundBrief, createPrototype } from '../src/prototype/create.js';
@@ -20,8 +20,8 @@ import { makeSpec, validatePlaygroundSpec, validateSpec } from '../src/prototype
 
 test('the shared index covers routed templates, patterns, elements, and variants', () => {
   assert.equal(new Set(designIndex.map(({ type, id }) => `${type}/${id}`)).size, designIndex.length);
-  assert.deepEqual(designIndex.filter(({ type }) => type === 'template').map(({ id }) => id), templates.map(({ id }) => id));
-  assert.deepEqual(designIndex.filter(({ type }) => type === 'pattern').map(({ id }) => id), indexedPatterns.map(({ id }) => id));
+  assert.deepEqual(designIndex.filter(({ type }) => type === 'template'), []);
+  assert.deepEqual(designIndex.filter(({ type }) => type === 'pattern').map(({ id }) => id), patterns.map(({ id }) => id));
   const components = designIndex.filter(({ page }) => page);
   assert.equal(components.length, playgroundCatalog.length);
   for (const { name, page, mode, required } of components) {
@@ -29,10 +29,10 @@ test('the shared index covers routed templates, patterns, elements, and variants
     assert.equal(parseRoute(componentHref(page, mode)).title, page);
   }
   for (const template of templates) {
-    assert.equal(parseRoute('#/templates/' + template.id).template, template);
+    assert.equal(parseRoute('#/templates/' + template.id).section, 'missing');
     assert.doesNotThrow(() => validatePlaygroundSpec(makeSpec(template.id)));
   }
-  for (const pattern of indexedPatterns) {
+  for (const pattern of patterns) {
     assert.equal(parseRoute('#/patterns/' + pattern.id).pattern, pattern);
     assert.doesNotThrow(() => validatePlaygroundSpec(makePatternSpec(pattern.id)));
   }

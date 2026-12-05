@@ -1,6 +1,6 @@
 import { conversationReply, conversationTextBlurb, conversationThread } from '../components/ui/conversation.js';
 import { icon } from '../components/ui/icon.js';
-import { popupPreview } from '../components/ui/popup-preview.js';
+import { popupPreview, popupSnapshot } from '../components/ui/popup-preview.js';
 import { response } from '../components/ui/input-feedback.js';
 import { selectionInput, textAreaInput } from '../components/ui/input-elements.js';
 import { messageBox } from '../components/ui/message-box.js';
@@ -10,15 +10,18 @@ import { uxWritingExamples, writingStyleHref } from '../data/writing-style.js';
 import { button, el, field } from '../lib/dom.js';
 import { applyPlaygroundBrief } from '../prototype/create.js';
 import { makePatternSpec } from '../prototype/patterns.js';
+import { popupFromBrief } from '../prototype/popup-brief.js';
 import { makeRuntime, renderPrototype } from '../prototype/render.js';
 import { exportReview } from '../prototype/share.js';
 import { componentUsageOptions, makeSpec, prototypePlatformOptions, validatePlaygroundSpec } from '../prototype/spec.js';
+import { finishWarningPopup } from '../prototype/warning-popup.js';
 
 export function playground(params) {
   const writingExample = uxWritingExamples.find(({ id }) => id === params.get('writing'));
   const endpoint = location.protocol === 'file:' ? null : document.querySelector('meta[name="youlify-playground-api"]')?.content;
   const history = [];
   let spec = null;
+  let popupDraft = null;
   try {
     localStorage.removeItem('youlify-build.prototype.v1');
   } catch {
@@ -101,18 +104,26 @@ export function playground(params) {
         const result = await fetch(endpoint, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           signal: AbortSignal.timeout(45_000),
-          body: JSON.stringify({ message, history: history.slice(-12), spec, usage: componentUsage.value, platform: platform.value }),
+          body: JSON.stringify({ message, history: history.slice(-12), spec, popupDraft, usage: componentUsage.value, platform: platform.value }),
         });
         const data = await result.json().catch(() => null);
         if (!result.ok) throw new Error(data?.error || 'The Playground AI service is unavailable.');
         if (typeof data?.message !== 'string' || !data.message.trim()) throw new Error('The Playground AI service returned an empty reply.');
         if (!conversation.isConnected) return false;
-        appendTurn(data.spec && validatePlaygroundSpec(data.spec), message, el('p', { class: 'playground-agent-message' }, data.message));
+        appendTurn(data.spec && validatePlaygroundSpec(data.spec), message, el('p', { class: 'playground-agent-message' }, data.message), data.popupDraft);
         history.push({ role: 'user', content: message }, { role: 'assistant', content: data.message });
         if (history.length > 12) history.splice(0, 2);
       } else {
-        const draft = applyPlaygroundBrief(message, spec, componentUsage.value);
-        appendTurn({ ...draft.spec, platform: platform.value }, message);
+        const direct = popupFromBrief(message, { suppliedWarningOnly: true });
+        const continuation = popupDraft && !direct && popupFromBrief('Warning Popup\n' + message, { suppliedWarningOnly: true });
+        if (direct?.variant === 'warning' || continuation?.variant === 'warning' || popupFromBrief(message)?.variant === 'warning') {
+          const { variant, ...copy } = direct || continuation || {};
+          const result = finishWarningPopup({ ...(continuation ? popupDraft : null), ...copy }, { message, usage: componentUsage.value, platform: platform.value });
+          appendTurn(result.spec, message, el('p', { class: 'playground-agent-message' }, result.message), result.popupDraft);
+        } else {
+          const draft = applyPlaygroundBrief(message, spec, componentUsage.value);
+          appendTurn({ ...draft.spec, platform: platform.value }, message);
+        }
       }
       tell('');
       return true;
@@ -123,7 +134,7 @@ export function playground(params) {
     }
   }
 
-  function appendTurn(next, brief, introduction) {
+  function appendTurn(next, brief, introduction, draft) {
     const snapshot = next && { ...next, platform: next.platform ?? 'rcm' };
     const popupAction = snapshot?.template === 'popup-window' && button('Download HTML', {
       onClick: async () => {
@@ -138,11 +149,14 @@ export function playground(params) {
     const artifact = snapshot && el('div', { class: 'playground-artifact' }, renderPrototype(snapshot, makeRuntime(), { embedded: true,
       renderPopup: (props) => popupPreview(props, { action: popupAction }),
     }));
-    const reply = conversationReply(introduction, artifact);
+    const draftPreview = draft && Object.keys(draft).length > 0 && el('div', { class: 'playground-artifact' },
+      popupSnapshot({ ...draft, variant: 'warning', suppliedActionsOnly: true }));
+    const reply = draftPreview ? conversationReply(draftPreview, introduction) : conversationReply(introduction, artifact);
     const userTurn = brief && el('div', { class: 'playground-user-turn' }, conversationTextBlurb(brief));
     if (userTurn) conversation.append(userTurn);
     conversation.append(reply);
     if (snapshot) spec = snapshot;
+    if (snapshot || draft) popupDraft = draft ?? null;
     intro.hidden = true;
     conversation.hidden = false;
     prompt.prepend(feedback);

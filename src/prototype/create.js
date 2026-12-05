@@ -77,9 +77,9 @@ function makeComposedScreen(text, { atoms = [], columns, metrics } = {}, popup) 
   const controls = popup ? [
     ...(popup.fields || []).map(({ label, kind }) => ({ label, kind })),
     ...(popup.variant === 'loading' ? [] : [
-      { kind: 'button', label: popup.cancelLabel || 'Cancel' },
-      { kind: 'button', label: popup.confirmLabel || (popup.variant === 'input' ? 'Submit' : 'Confirm') },
-    ]),
+      popup.cancelLabel ?? (popup.suppliedActionsOnly ? null : 'Cancel'),
+      popup.confirmLabel ?? (popup.suppliedActionsOnly ? null : popup.variant === 'input' ? 'Submit' : 'Confirm'),
+    ].filter(Boolean).map((label) => ({ kind: 'button', label }))),
   ] : atoms;
   return {
     ...makeSpec(), template: 'screen-composition',

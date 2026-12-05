@@ -1,7 +1,7 @@
 import { icon } from '../components/ui/icon.js';
 import { breadcrumbs, card } from '../components/ui/surfaces.js';
 import { categoryTag } from '../components/ui/feedback.js';
-import { templates } from '../data/templates.js';
+import { publishedTemplates as templates } from '../data/templates.js';
 import { button, el } from '../lib/dom.js';
 import { renderPrototype } from '../prototype/render.js';
 import { makeSpec } from '../prototype/spec.js';
@@ -32,8 +32,8 @@ export function homePage() {
 
 export function templatesPage() {
   return el('article', { class: 'resource-page templates-page' },
-    pageHeading('Templates', 'Start from an existing workflow with sample data.', { compact: true }),
-    el('div', { class: 'component-grid' }, templates.map(({ id, name, category, description }) =>
+    pageHeading('Templates', templates.length ? 'Start from an existing workflow with sample data.' : 'No templates are listed.', { compact: true }),
+    Boolean(templates.length) && el('div', { class: 'component-grid' }, templates.map(({ id, name, category, description }) =>
       card(el('a', { href: '#/templates/' + id }, name), [
         categoryTag(category, 'gray', { size: 'small', glyph: null }), el('p', null, description),
       ], { heading: 'h2' }))));

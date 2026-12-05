@@ -124,6 +124,7 @@ export const prototypeRegistry = {
       'One to eight labeled text, number, or date fields', true],
       confirmLabel: [text, 'Confirm button label', true],
       cancelLabel: [text, 'Cancel button label', true],
+      suppliedActionsOnly: [(value) => typeof value === 'boolean', 'Show only supplied action buttons', true],
     },
   },
   metrics: {

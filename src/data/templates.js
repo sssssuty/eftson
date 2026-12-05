@@ -47,6 +47,9 @@ export const referenceTemplates = [
 
 export const templates = [...starterTemplates, ...referenceTemplates];
 
+// The existing fixtures still support shared review links and saved prototypes.
+export const publishedTemplates = [];
+
 export function referenceNodeType({ area, view }) {
   if (area !== 'denial') return 'analytics-report';
   return view === 'denial-queue' ? 'denial-queue' : 'denial-resolution';

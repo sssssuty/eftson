@@ -6,8 +6,8 @@ import { selectionInput, shortTextInput } from './components/ui/input-elements.j
 import { navigationSectionLabel } from './components/ui/surfaces.js';
 import { searchComponentSidebar } from './data/component-search.js';
 import { docs } from './data/design.js';
-import { indexedPatterns as patterns } from './data/patterns.js';
-import { templates } from './data/templates.js';
+import { patterns } from './data/patterns.js';
+import { publishedTemplates as templates } from './data/templates.js';
 import { button, el, field, input } from './lib/dom.js';
 import { componentHref, parseRoute } from './lib/routing.js';
 import { catalogPage, componentPage, docPage, pageHeading } from './pages/library.js';

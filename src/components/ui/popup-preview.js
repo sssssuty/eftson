@@ -12,9 +12,11 @@ export function popupPanel(props, { inline, onConfirm } = {}) {
     return field(label, control, feedback && response(feedback, 'success'));
   });
   const content = props.content?.() || (fields?.length && el('div', { class: 'youlify-popup-fields is-input-popup' }, fields));
-  const actions = props.variant !== 'loading' && [
-    button(props.cancelLabel || 'Cancel', { onClick: inline ? undefined : () => panel.close() }),
-    button([icon('check'), props.confirmLabel || 'Confirm'], {
+  const cancelLabel = props.suppliedActionsOnly ? props.cancelLabel : props.cancelLabel || 'Cancel';
+  const confirmLabel = props.suppliedActionsOnly ? props.confirmLabel : props.confirmLabel || 'Confirm';
+  const actions = props.variant !== 'loading' && (cancelLabel || confirmLabel) && [
+    cancelLabel && button(cancelLabel, { onClick: inline ? undefined : () => panel.close() }),
+    confirmLabel && button([icon('check'), confirmLabel], {
       tone: 'solid',
       onClick: inline ? undefined : () => {
         const invalid = panel.querySelector('input:invalid');
