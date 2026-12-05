@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handlePlaygroundRequest } from '../server/playground.js';
+import { applyPlaygroundBrief, createPrototype } from '../src/prototype/create.js';
 
 const origin = 'https://eftson.com';
 const endpoint = 'https://playground.example/api/playground';
@@ -69,6 +70,42 @@ test('Playground API rejects disallowed origins, missing configuration, and rate
   const preflight = await handlePlaygroundRequest(new Request(endpoint, { method: 'OPTIONS', headers: { Origin: origin } }), env, noModel);
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get('Access-Control-Allow-Methods'), 'POST, OPTIONS');
+});
+
+test('explicit Warning Popup copy and multi-field edits survive the full Playground API path', async () => {
+  const title = 'This claim will be moved to the Claim Review Work Queue.';
+  const description = 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.';
+  const brief = `generate a prototype of a warning popup with text below:\n${title}\n${description}\n\nCTA: Back / Confirm`;
+  const edit = `I want you to change the "Confirm Action" to "${title}"\n\nchange "Review this action before continuing." to "${description}"`;
+  const expected = { variant: 'warning', title, description, cancelLabel: 'Back', confirmLabel: 'Confirm' };
+  const popup = (spec) => spec.nodes.find(({ type }) => type === 'popup').props;
+  let upstreamCalls = 0;
+  const noModel = async () => { upstreamCalls += 1; throw new Error('Unexpected model call'); };
+
+  const built = await handlePlaygroundRequest(request(brief), env, noModel);
+  assert.equal(built.status, 200);
+  const { spec } = await built.json();
+  assert.deepEqual(popup(spec), expected);
+  assert.deepEqual(popup(createPrototype(brief)), expected);
+
+  const original = createPrototype('Build a Warning Popup.\nCancel: Back\nConfirm: Confirm');
+  const updated = await handlePlaygroundRequest(request(edit, { spec: original }), env, noModel);
+  assert.equal(updated.status, 200);
+  assert.deepEqual(popup((await updated.json()).spec), expected);
+  assert.equal(popup(original).title, 'Confirm Action');
+  assert.deepEqual(popup(applyPlaygroundBrief(edit, original).spec), expected);
+
+  const repeated = await handlePlaygroundRequest(request(edit, { spec }), env, noModel);
+  assert.deepEqual(await repeated.json(), { message: 'The current popup already uses that copy.', spec: null });
+
+  const rejected = await handlePlaygroundRequest(request('Change the popup title to "New Title"\nChange "Unknown text" to "New body"', { spec }), env, noModel);
+  assert.equal((await rejected.json()).spec, null);
+  assert.equal(popup(spec).title, title);
+  assert.equal(upstreamCalls, 0);
+
+  const interpreted = await handlePlaygroundRequest(request('Can you shorten both messages?', { spec }), env,
+    model({ action: 'edit', message: 'Updated the title and body.', brief: 'Change the popup title to "Move Claim"\nChange the popup body to "Confirm to send the claim to review."' }));
+  assert.deepEqual(popup((await interpreted.json()).spec), { ...expected, title: 'Move Claim', description: 'Confirm to send the claim to review.' });
 });
 
 test('Playground API handles upstream failures without returning a prototype or provider details', async () => {

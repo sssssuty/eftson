@@ -3,6 +3,65 @@ import { makeSpec, validateSpec } from './spec.js';
 
 export class UnsupportedPrototypeEdit extends Error {}
 
+const popupFields = {
+  title: 'title',
+  heading: 'title',
+  body: 'description',
+  description: 'description',
+  message: 'description',
+  'cancel button': 'cancelLabel',
+  'secondary button': 'cancelLabel',
+  'confirm button': 'confirmLabel',
+  'primary button': 'confirmLabel',
+};
+const popupCopyKeys = [...new Set(Object.values(popupFields))];
+const popupEditPrefix = /^(?:(?:please|I (?:want|need|would like) you to|(?:can|could|would) you)\s+)*(?:rename|change|set|replace)\s+(?:the\s+)?(?:pop[ -]?up(?: window)?\s+)?/i;
+const quotedPopupEdit = /^(?:["“]([^"”]+)["”]|(title|heading|body|description|message|(?:cancel|secondary|confirm|primary) button)(?: label)?)\s+(?:to|with)\s+["“]([^"”]+)["”]/i;
+const popupEditSeparator = /^(?:\s*[,;.]?\s+and\s+|\s*[,;]\s*|[. \t]*\r?\n\s*)/i;
+
+export function editPopupCopy(brief, current) {
+  const popup = current?.nodes.find(({ type }) => type === 'popup');
+  if (!popup) return null;
+  const existing = { ...popup.props };
+  if (existing.variant !== 'loading') {
+    existing.cancelLabel ||= 'Cancel';
+    existing.confirmLabel ||= 'Confirm';
+  }
+  const changes = {};
+  let remaining = brief.trim();
+  while (remaining) {
+    const prefix = popupEditPrefix.exec(remaining);
+    const command = prefix && remaining.slice(prefix[0].length);
+    const quoted = command && quotedPopupEdit.exec(command);
+    const plain = !quoted && command && /^(title|heading|body|description|message)\s+(?:to|with)\s+([^"“\r\n][^\r\n]*)$/i.exec(command);
+    if (!quoted && !plain) {
+      if (!Object.keys(changes).length) return null;
+      throw new UnsupportedPrototypeEdit('Each popup edit needs a field name or its exact current text, followed by the new text.');
+    }
+    const [matched, old, name, replacement] = quoted || [plain[0], null, plain[1], plain[2]];
+    const value = replacement.trim();
+    if (!value) throw new UnsupportedPrototypeEdit('Enter replacement text for the popup field.');
+    const previousMatches = old ? popupCopyKeys.filter((field) => existing[field] === old) : [];
+    const matches = old && !previousMatches.length ? popupCopyKeys.filter((field) => existing[field] === value) : previousMatches;
+    const field = name ? popupFields[name.toLowerCase()] : matches.length === 1 ? matches[0] : null;
+    if (!field) throw new UnsupportedPrototypeEdit('The quoted text must match one field in the current popup.');
+    if (Object.hasOwn(changes, field)) throw new UnsupportedPrototypeEdit('Give each popup field one replacement per message.');
+    if (existing.variant === 'loading' && (field === 'cancelLabel' || field === 'confirmLabel')) {
+      throw new UnsupportedPrototypeEdit('Loading popups don’t have action buttons.');
+    }
+    changes[field] = value;
+    remaining = command.slice(matched.length);
+    if (/^\s*[.!?]?\s*$/.test(remaining)) break;
+    const separator = popupEditSeparator.exec(remaining);
+    if (!separator) throw new UnsupportedPrototypeEdit('Separate popup edits with a new line or "and".');
+    remaining = remaining.slice(separator[0].length);
+  }
+  if (!Object.keys(changes).length) return null;
+  const updated = Object.entries(changes).filter(([field, value]) => existing[field] !== value);
+  if (!updated.length) return current;
+  return { ...current, nodes: current.nodes.map((node) => node === popup ? { ...node, props: { ...popup.props, ...Object.fromEntries(updated) } } : node) };
+}
+
 export function parseLocalEdit(brief, current) {
   const query = brief.trim().toLowerCase();
   const next = structuredClone(current);

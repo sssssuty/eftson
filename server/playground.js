@@ -2,7 +2,9 @@ import { agentWritingGuide } from '../src/data/writing-style.js';
 import { patterns } from '../src/data/patterns.js';
 import { playgroundCatalog } from '../src/prototype/catalog.js';
 import { applyPlaygroundBrief, createPrototype } from '../src/prototype/create.js';
+import { editPopupCopy, UnsupportedPrototypeEdit } from '../src/prototype/edits.js';
 import { makePatternSpec } from '../src/prototype/patterns.js';
+import { popupFromBrief } from '../src/prototype/popup-brief.js';
 import { componentUsageOptions, prototypePlatformOptions, validatePlaygroundSpec } from '../src/prototype/spec.js';
 
 const maxBodyBytes = 64 * 1024;
@@ -30,7 +32,8 @@ const instructions = [
   'When asked what the current prototype can do, describe only behaviors supported by the supplied spec and the pattern descriptions below. Do not infer features from similar products. If the user asks for ideas, identify them as proposed additions.',
   'For a request to show an installed pattern as provided, choose build_pattern and set pattern to its ID. For example, "做一个 Quick Info 原型" or "Build Quick Info" uses build_pattern with pattern "quick-info".',
   'For a custom prototype choose build. Supply a clear English brief of at most 600 characters using exact catalog or pattern names. Preserve user-provided labels and copy. If the user wants additions to an installed pattern, name the pattern and only the requested additions. The builder includes the pattern’s own components.',
-  'For a targeted edit choose edit. Supply one English command such as Rename the title to "Claim Review", Add a Date Picker, or Remove the Payer column.',
+  'For a targeted edit choose edit. Outside popup copy edits, supply one English command such as Rename the title to "Claim Review", Add a Date Picker, or Remove the Payer column.',
+  'To edit popup copy, choose edit and put each replacement on a separate line in brief, for example Change the popup title to "Confirm Submission" and on the next line Change the popup body to "This will submit the claim." Supported fields are title, body, cancel button, and confirm button. Preserve the user’s exact wording.',
   'For changing the default tab of an existing Quick Info pattern choose quick_info_tab and set tab to Service, Claim, or Notes.',
   'Set unused fields to null. Write message as a short, user-facing reply about the requested action. Put instructions for the builder in brief. Never claim a save, deployment, or change outside the prototype.',
   'If a change cannot be expressed using these actions, explain the supported options. Never return HTML, code, or a prototype spec.',
@@ -152,6 +155,30 @@ function applyAction(turn, plan) {
   return reply;
 }
 
+function applyExplicitPopupTurn(turn) {
+  const chinese = /[\p{Script=Han}]/u.test(turn.message);
+  try {
+    const edited = editPopupCopy(turn.message, turn.spec);
+    if (edited) {
+      if (edited === turn.spec) {
+        return { message: chinese ? '当前弹窗已使用这段文案。' : 'The current popup already uses that copy.', spec: null };
+      }
+      return {
+        message: chinese ? '已更新当前弹窗的文案。' : 'Updated the copy in the current popup.',
+        spec: validatePlaygroundSpec({ ...edited, platform: turn.platform }),
+      };
+    }
+    if (!popupFromBrief(turn.message, { requireSuppliedCopy: true })) return null;
+    return {
+      message: chinese ? '已用你提供的文案生成弹窗。' : 'Built the popup with your supplied copy.',
+      spec: validatePlaygroundSpec({ ...createPrototype(turn.message, turn.usage), platform: turn.platform }),
+    };
+  } catch (error) {
+    if (error instanceof UnsupportedPrototypeEdit) return { message: error.message, spec: null };
+    return { message: chinese ? '无法应用这次弹窗修改。请检查文案长度和字段。' : 'The popup copy could not be applied. Check the length and fields of the supplied text.', spec: null };
+  }
+}
+
 export async function handlePlaygroundRequest(request, env, fetchModel = fetch) {
   const origin = request.headers.get('Origin');
   const allowed = (env.PLAYGROUND_ORIGINS ?? '').split(',').map((item) => item.trim()).filter(Boolean);
@@ -182,7 +209,7 @@ export async function handlePlaygroundRequest(request, env, fetchModel = fetch) 
     const client = await env.PLAYGROUND_CLIENT_LIMIT.limit({ key: ip });
     const site = client.success && await env.PLAYGROUND_SITE_LIMIT.limit({ key: 'playground' });
     if (!site?.success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
-    return json(applyAction(turn, await askOpenAI(turn, env, fetchModel)));
+    return json(applyExplicitPopupTurn(turn) ?? applyAction(turn, await askOpenAI(turn, env, fetchModel)));
   } catch (error) {
     if (error instanceof Error) console.warn('Playground request failed', { type: error.name });
     return json({ error: 'The Playground AI service could not respond. Please try again.' }, 502);

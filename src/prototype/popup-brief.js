@@ -19,7 +19,7 @@ function actionLabel(text, type) {
   return labeledValue(text, type + (type === 'confirm' ? '|确认按钮' : '|取消按钮')) || text.match(pattern)?.[1]?.trim();
 }
 
-function suppliedCopy(text, inferTitle) {
+function suppliedCopy(text, { inferLineTitle, inferSentenceTitle }) {
   const match = /(?:\bwith\s+(?:the\s+)?(?:text|copy|message)(?:\s+(?:below|following|and\s+(?:CTAs?|actions?|buttons?)))?|\bwith\s+(?:the\s+)?following\s+(?:text|copy|message)|(?:^|\n)\s*(?:text|copy)|文案如下)\s*[:：]/i.exec(text)
     || /^\s*with\s+(?:the\s+)?(?:text|copy|message)\s+and\s+(?:CTAs?|actions?|buttons?)\b(?=\s)/i.exec(text);
   if (!match) return null;
@@ -29,8 +29,8 @@ function suppliedCopy(text, inferTitle) {
     || /(?:^|\n|[ \t]{2,})[ \t]*([\p{L}\p{N}&'’-]+(?: [\p{L}\p{N}&'’-]+){0,7})[ \t]*\/[ \t]*([\p{L}\p{N}&'’-]+(?: [\p{L}\p{N}&'’-]+){0,7})\s*$/u.exec(body);
   if (pair) body = body.slice(0, pair.index).trimEnd();
   const heading = /^\*\*(.+?)\*\*(?:\s|$)/s.exec(body)
-    || (inferTitle && (/^([^\r\n]{1,180})\r?\n(?=\s*\S)/.exec(body)
-      || /^([^\r\n]{1,179}?[.!?])(?=\s+\S)/.exec(body)));
+    || (inferLineTitle ? /^([^\r\n]{1,180})\r?\n(?=\s*\S)/.exec(body) : null)
+    || (inferSentenceTitle ? /^([^\r\n]{1,179}?[.!?])(?=\s+\S)/.exec(body) : null);
   return {
     title: heading?.[1].trim(),
     description: heading ? body.slice(heading[0].length).trim() : body,
@@ -54,12 +54,18 @@ function popupFields(text) {
   }));
 }
 
-export function popupFromBrief(text) {
+export function popupFromBrief(text, { requireSuppliedCopy = false } = {}) {
   const request = text.match(popupRequest);
   if (!request) return null;
   const remainder = text.slice(request[0].length);
   const titleField = labeledValue(remainder, 'title|标题');
-  const copy = suppliedCopy(remainder, !titleField && /(?:warning|confirmation)\s+message$/i.test(request[0]));
+  const copy = suppliedCopy(remainder, {
+    inferLineTitle: !titleField && /\b(?:warning|confirmation)\b/i.test(request[0]),
+    inferSentenceTitle: !titleField && /(?:warning|confirmation)\s+message$/i.test(request[0]),
+  });
+  const labeledDescription = labeledValue(remainder, 'message|description|purpose|正文|说明');
+  const quotedDescription = remainder.match(/\b(?:that says|with (?:the )?(?:message|text))\s+["“]([^"”]+)["”]/i)?.[1]?.trim();
+  if (requireSuppliedCopy && !copy?.title && !copy?.description && !labeledDescription && !quotedDescription) return null;
   const fields = popupFields(remainder);
   const variant = /loading|progress|加载/i.test(request[0]) ? 'loading'
     : /warning|confirmation|警告|确认/i.test(request[0]) ? 'warning'
@@ -69,8 +75,7 @@ export function popupFromBrief(text) {
   const title = copy?.title || titleField
     || remainder.match(/\b(?:called|titled|named)\s+["“]([^"”]+)["”]/i)?.[1]?.trim();
   const purpose = remainder.match(/^\s*(?:(?:to|while|that)\s+|用于)([^.!?。;；\n]+)/i)?.[1];
-  const description = copy ? copy.description : labeledValue(remainder, 'message|description|purpose|正文|说明')
-    || remainder.match(/\b(?:that says|with (?:the )?(?:message|text))\s+["“]([^"”]+)["”]/i)?.[1]?.trim()
+  const description = copy ? copy.description : labeledDescription || quotedDescription
     || (variant !== 'input' && purpose && formatDescription(purpose));
   const confirmLabel = variant !== 'loading' && (copy?.confirmLabel || actionLabel(remainder, 'confirm'));
   const cancelLabel = variant !== 'loading' && (copy?.cancelLabel || actionLabel(remainder, 'cancel'));

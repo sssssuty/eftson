@@ -1,5 +1,5 @@
 import { referenceTemplates } from '../data/templates.js';
-import { parseLocalEdit, UnsupportedPrototypeEdit } from './edits.js';
+import { editPopupCopy, parseLocalEdit, UnsupportedPrototypeEdit } from './edits.js';
 import { formatDescription } from './copy-review.js';
 import { makePatternSpec } from './patterns.js';
 import { makeSpec, prototypeRegistry, validatePlaygroundSpec, withComponentUsage } from './spec.js';
@@ -241,6 +241,11 @@ function createFromCatalog(brief, usage, matches) {
 
 export function applyPlaygroundBrief(brief, current, usage = current?.componentUsage ?? 'catalog') {
   const text = brief.trim();
+  const popupEdit = editPopupCopy(text, current);
+  if (popupEdit) {
+    checkBrief(text, usage);
+    return { spec: validatePlaygroundSpec(withComponentUsage(popupEdit, usage)), newScreen: false };
+  }
   const matches = matchCatalog(text);
   const navigation = current?.nodes.find(({ type }) => type === 'navigation');
   if (navigation && !isNavigationRequest(text) && editsNavigation(text)) {
