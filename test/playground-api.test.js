@@ -75,7 +75,7 @@ test('Playground API rejects disallowed origins, missing configuration, and rate
 test('explicit Warning Popup copy and multi-field edits survive the full Playground API path', async () => {
   const title = 'This claim will be moved to the Claim Review Work Queue.';
   const description = 'If it passes all claim checks, it will be queued for submission. Otherwise, it will remain in Claim Review for your review.';
-  const brief = `generate a prototype of a warning popup with text below:\n${title}\n${description}\n\nCTA: Back / Confirm`;
+  const brief = `generate a prototype of a warning popup with text below\n${title}\n${description}\n\nCTA: Back / Confirm`;
   const edit = `I want you to change the "Confirm Action" to "${title}"\n\nchange "Review this action before continuing." to "${description}"`;
   const expected = { variant: 'warning', title, description, cancelLabel: 'Back', confirmLabel: 'Confirm' };
   const popup = (spec) => spec.nodes.find(({ type }) => type === 'popup').props;
@@ -87,6 +87,12 @@ test('explicit Warning Popup copy and multi-field edits survive the full Playgro
   const { spec } = await built.json();
   assert.deepEqual(popup(spec), expected);
   assert.deepEqual(popup(createPrototype(brief)), expected);
+  for (const separator of [':\n', '：\n', ' \r\n']) {
+    const formatted = brief.replace('below\n', 'below' + separator);
+    const result = await handlePlaygroundRequest(request(formatted), env, noModel);
+    assert.equal(result.status, 200);
+    assert.deepEqual(popup((await result.json()).spec), expected);
+  }
 
   const original = createPrototype('Build a Warning Popup.\nCancel: Back\nConfirm: Confirm');
   const updated = await handlePlaygroundRequest(request(edit, { spec: original }), env, noModel);

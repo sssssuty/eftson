@@ -20,7 +20,7 @@ function actionLabel(text, type) {
 }
 
 function suppliedCopy(text, { inferLineTitle, inferSentenceTitle }) {
-  const match = /(?:\bwith\s+(?:the\s+)?(?:text|copy|message)(?:\s+(?:below|following|and\s+(?:CTAs?|actions?|buttons?)))?|\bwith\s+(?:the\s+)?following\s+(?:text|copy|message)|(?:^|\n)\s*(?:text|copy)|文案如下)\s*[:：]/i.exec(text)
+  const match = /(?:\bwith\s+(?:the\s+)?(?:text|copy|message)(?:\s+(?:below|following|and\s+(?:CTAs?|actions?|buttons?)))?|\bwith\s+(?:the\s+)?following\s+(?:text|copy|message)|(?:^|\n)\s*(?:text|copy)|文案如下)[ \t]*(?:[:：]|\r?\n)/i.exec(text)
     || /^\s*with\s+(?:the\s+)?(?:text|copy|message)\s+and\s+(?:CTAs?|actions?|buttons?)\b(?=\s)/i.exec(text);
   if (!match) return null;
   let body = text.slice(match.index + match[0].length).replace(/&(?:#x20|#32|nbsp);/gi, ' ').trim();
