@@ -1,5 +1,5 @@
-import { button, el, input } from '../../lib/dom.js';
-import { icon } from './icon.js';
+import { el, input } from '../../lib/dom.js';
+import { iconOnlyButton } from './icon-only-button.js';
 import { response } from './input-feedback.js';
 
 export function messageBox({
@@ -12,13 +12,13 @@ export function messageBox({
   });
   const attachment = allowAttachments ? input({ type: 'file', hidden: true, disabled }) : null;
   const filename = attachment && el('small', { class: 'youlify-attachment-name', role: 'status' });
-  const attach = attachment && button(icon('Paperclip', { size: 12 }), {
-    tone: 'text', size: 'sm', class: 'is-icon-only', 'aria-label': 'Attach file', disabled,
+  const attach = attachment && iconOnlyButton('Paperclip', {
+    size: 'sm', label: 'Attach file', disabled,
     onClick: () => attachment.click(),
   });
   const message = el('div', { role: 'status' });
-  const send = button(icon('Send', { size: 12 }), {
-    class: 'is-icon-only youlify-message-box-send', 'aria-label': sendLabel ?? (onSend ? 'Send Message' : 'Send preview message'), disabled,
+  const send = iconOnlyButton('Send', {
+    size: 'sm', class: 'youlify-message-box-send', label: sendLabel ?? (onSend ? 'Send Message' : 'Send preview message'), disabled,
     onClick: async () => {
       if (!editor.value.trim() && !attachment?.files.length) {
         editor.focus();

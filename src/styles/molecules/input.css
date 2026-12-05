@@ -93,10 +93,7 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
 .youlify-message-box-surface { padding: var(--youlify-spacing-12) var(--youlify-spacing-16); gap: var(--youlify-spacing-8); }
 .youlify-message-box-editor { height: 26px; }
 .youlify-message-box-actions { display: flex; align-items: center; gap: var(--youlify-spacing-8); }
-.youlify-message-box-actions > .youlify-message-box-send {
-  width: 28px; height: 28px; min-height: 28px; min-width: 28px; padding: var(--youlify-spacing-0); border-radius: var(--youlify-corner-2);
-  margin-inline-start: auto; color: var(--youlify-color-gray-0); background: var(--youlify-color-gray-900); border-color: var(--youlify-color-gray-900);
-}
+.youlify-message-box-actions > .youlify-message-box-send { margin-inline-start: auto; }
 .youlify-attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .youlify-input-feedback {
   display: flex; justify-content: space-between; align-items: center; gap: var(--youlify-spacing-8);

@@ -166,7 +166,7 @@ export const componentDetails = {
     Tag: [['Minimum height', '36 px'], ['Content gap', '12 px'], ['Content', 'Category Tag']],
   }],
   'Form Input Element': inputElementDetails.selection,
-  'Message Box': ['.youlify-message-box-surface', 'Use Message Box to compose a message and optionally attach a file. Give the editor an accessible name.', {
+  'Message Box': ['.youlify-message-box-surface', 'Use Message Box to compose a message and optionally attach a file. Use Small Icon Only Buttons for Send and Attach. Give the editor and each action an accessible name.', {
     Default: fieldStates.Default, Filled: 'The message is ready to send.', Disabled: 'The message and actions are unavailable.',
   }, { Standard: [['Action size', '28 × 28 px'], ['Action icon size', '12 px']] }],
   'Inline Feedback': ['.youlify-input-feedback', 'Use Inline Feedback only with form fields such as Short Text Input, Text Area, and Form Input. Place it below the field and pair the character count with a message that explains how to fix an error.', {
