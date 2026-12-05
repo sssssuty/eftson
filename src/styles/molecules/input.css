@@ -6,7 +6,7 @@
   font: var(--youlify-type-label-medium-medium);
 }
 textarea.native-control { padding-block: var(--youlify-spacing-8); }
-.native-control:is(:hover, [data-preview-state='hover']):not(:disabled) { border-color: var(--youlify-color-gray-900); }
+.native-control:is(:hover, [data-preview-state='hover']):not(:disabled, [data-input-element]) { border-color: var(--youlify-color-gray-900); }
 .native-control:is(:focus, [data-preview-state='focus']):not(:disabled) { border-color: var(--youlify-color-blue-600); box-shadow: 0 0 0 3px var(--youlify-color-blue-100); outline: none; }
 .native-control:disabled { background: var(--youlify-color-gray-50); color: var(--youlify-color-gray-500); }
 .native-control:is(:user-invalid, [data-preview-state='invalid']) { border-color: var(--youlify-color-status-red-dark); }
@@ -20,7 +20,11 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
   font: var(--youlify-type-label-medium-medium);
 }
 .youlify-selection-input, .youlify-short-text-input { width: min(200px, 100%); }
-.youlify-short-text-input { height: 40px; padding-block: var(--youlify-spacing-0); }
+.youlify-selection-input > .youlify-dropdown-trigger,
+.youlify-multi-input,
+.youlify-short-text-input { max-height: 40px; }
+.youlify-selection-input > .youlify-dropdown-trigger,
+.youlify-short-text-input { padding-block: var(--youlify-spacing-8); }
 .youlify-short-text-input:focus { outline: none; }
 .youlify-autocomplete { position: relative; min-width: 0; }
 .youlify-autocomplete .youlify-short-text-input { width: 100%; }
@@ -28,7 +32,7 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
 .youlify-autocomplete-clear { position: absolute; inset-block-start: 50%; inset-inline-end: var(--youlify-spacing-4); translate: 0 -50%; }
 .youlify-selection-input [data-input-element] { border-color: var(--youlify-color-gray-100); }
 [data-input-element]:is(:hover, [data-input-state='hover'], [data-input-state='focus']) { border-color: var(--youlify-color-gray-400); }
-.youlify-multi-input:is(:hover, :focus-within, [data-input-state='hover'], [data-input-state='focus']) { border-color: var(--youlify-color-gray-900); }
+.youlify-multi-input:is(:focus-within, [data-input-state='focus']):not(:hover, [data-input-state='hover']) { border-color: var(--youlify-color-gray-900); }
 [data-input-element]:is(:focus-within, [data-input-state='focus']) { box-shadow: 0 0 0 3px var(--youlify-color-gray-200); }
 .youlify-selection-input .youlify-dropdown-trigger[data-input-element]:is(:hover, :focus-visible, [aria-expanded='true']):not(:disabled, [data-input-state='error']) {
   outline: none; border-color: var(--youlify-color-gray-400); background: var(--youlify-color-gray-0);
@@ -53,10 +57,17 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
   opacity: 1;
 }
 .youlify-multi-input {
-  width: min(552px, 100%); display: flex; flex-wrap: wrap; align-items: center;
-  padding: var(--youlify-spacing-8) var(--youlify-spacing-12); gap: var(--youlify-spacing-8);
+  width: min(552px, 100%); display: flex; align-items: center;
+  gap: var(--youlify-spacing-8);
 }
-.youlify-input-tags { display: contents; }
+.youlify-input-tags {
+  display: flex; align-items: center; min-width: 0; max-height: 100%;
+  gap: var(--youlify-spacing-8); padding-block: var(--youlify-spacing-4);
+  overflow: auto; scrollbar-width: thin;
+}
+.youlify-input-tags:empty { display: none; }
+.youlify-input-tags > .youlify-input-tag { flex: none; white-space: nowrap; }
+.youlify-multi-input > .youlify-dropdown { flex: none; }
 .youlify-multi-input .youlify-dropdown-trigger { padding: var(--youlify-spacing-0); border: 0; min-height: 1lh; background: transparent; }
 .youlify-multi-input .youlify-dropdown > .youlify-dropdown-trigger[aria-expanded='true'] { background: transparent; }
 :is(.youlify-textarea-input, .youlify-message-box-surface) {
@@ -76,9 +87,7 @@ textarea.native-control { padding-block: var(--youlify-spacing-8); }
 }
 .youlify-textarea-input {
   width: min(320px, 100%); height: 88px;
-  /* Align the first line with the centered text in a 40px field with a 1px border. */
-  padding-block: calc((var(--youlify-spacing-40) - 1lh) / 2 - 1px) var(--youlify-spacing-12);
-  padding-inline: var(--youlify-spacing-12);
+  padding: var(--youlify-spacing-12);
 }
 .youlify-message-box { width: min(320px, 100%); }
 .youlify-message-box-surface { padding: var(--youlify-spacing-12) var(--youlify-spacing-16); gap: var(--youlify-spacing-8); }

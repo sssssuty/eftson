@@ -31,6 +31,7 @@ export const inputElementModes = [
 
 export const cardModes = [
   { id: 'information-card', name: 'Information Card', description: 'Group related read-only fields in one surface.' },
+  { id: 'agentic-process-card', name: 'Agentic Process Card', description: 'Show a proposed resolution, compare a corrected claim, or collect missing documentation.' },
   { id: 'onboarding-progress-card', name: 'Onboarding Progress Card', description: 'Show the status and time estimate for an onboarding task.' },
   { id: 'metric-card', name: 'Metric Card', description: 'Show a prominent total, rate, or amount with optional context.' },
   { id: 'payment-card', name: 'Payment Card', description: 'Show a balance and its payment action.' },
@@ -38,8 +39,8 @@ export const cardModes = [
 
 export const chipModes = [
   { id: 'functional-chip', name: 'Functional Chip', description: 'Toggle a workflow option or filter.' },
-  { id: 'tag-chips', name: 'Tag Chips', description: 'Select labeled categories with a color and a checkmark.' },
-  { id: 'color-chips', name: 'Color Chips', description: 'Select a color from the Youlify palette.' },
+  { id: 'tag-chips', name: 'Tag Chip', description: 'Select labeled categories with a color and a checkmark.' },
+  { id: 'color-chips', name: 'Color Chip', description: 'Select a color from the Youlify palette.' },
 ];
 
 export const popupModes = [
@@ -64,7 +65,7 @@ export const componentNavSections = [
   {
     title: 'Atoms',
     items: [
-      { kind: 'item', name: 'Icon Symbol' },
+      { kind: 'group', name: 'Icon Symbol', children: ['Instruction Icon Symbol', 'Information Icon Symbol'] },
       { kind: 'item', name: 'Breadcrumbs Item' },
       { kind: 'item', name: 'Button', variants: buttonModes },
       { kind: 'item', name: 'Checkbox' },
@@ -72,6 +73,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Divider' },
       { kind: 'item', name: 'Inline Feedback' },
       { kind: 'item', name: 'Form Input Element', variants: inputElementModes },
+      { kind: 'item', name: 'Form Display Text' },
       { kind: 'item', name: 'Chip', variants: chipModes },
       { kind: 'item', name: 'Message Box' },
       { kind: 'group', name: 'Navigation Atoms', children: ['Primary Navigation Section Label', 'Navigation Profile', 'Primary Navigation Option', 'Secondary Navigation Option'] },
@@ -90,7 +92,6 @@ export const componentNavSections = [
     items: [
       { kind: 'item', name: 'Breadcrumbs' },
       { kind: 'item', name: 'Card', variants: cardModes },
-      { kind: 'item', name: 'Display Form Text' },
       { kind: 'item', name: 'Form Input' },
       { kind: 'item', name: 'Dropdown Menu' },
       { kind: 'item', name: 'Filter Item' },
@@ -103,7 +104,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Progress Indicator' },
       { kind: 'item', name: 'Steps' },
       { kind: 'item', name: 'Radio Selection' },
-      { kind: 'item', name: 'Form List Row & Section' },
+      { kind: 'item', name: 'Form List Row and Section' },
       { kind: 'group', name: 'Navigation Molecules', breadcrumbLabel: 'Navigation Molecule', children: ['Navigation Header', 'Navigation Section', 'Navigation Footer'] },
     ],
   },
@@ -122,7 +123,7 @@ export const componentNavSections = [
       { kind: 'item', name: 'Popup Window', variants: popupModes },
       { kind: 'group', name: 'Tabs', children: ['Underline Tab', 'Button Tab'] },
       { kind: 'group', name: 'Table', children: ['Primary Table', 'Secondary Table'] },
-      { kind: 'item', name: 'Upload File' },
+      { kind: 'item', name: 'File Upload' },
       ...Object.keys(referenceComponents).filter((name) => !graphNames.includes(name)).sort().map((name) => ({ kind: 'item', name })),
     ],
   },

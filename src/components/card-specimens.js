@@ -1,7 +1,7 @@
 import { button, el } from '../lib/dom.js';
 import { metricCard } from './ui/analytics.js';
 import { status } from './ui/feedback.js';
-import { resolutionSection } from './ui/workspace.js';
+import { agenticProcessExample } from './agentic-process-card-specimens.js';
 import { informationCard } from './ui/surfaces.js';
 
 const onboardingStatuses = [
@@ -32,21 +32,9 @@ function paymentCard(label, insuranceBased) {
     button('Pay', { tone: insuranceBased ? 'outline' : 'solid', 'data-button-platform': 'patient', inert: true }));
 }
 
-export function resolutionCardExample(variant, { open = variant !== 'Pending' } = {}) {
-  const title = variant === 'Pending' ? 'Pending' : 'Appeal Letter';
-  return resolutionSection('Resolution: ' + title,
-    el('p', null, 'Review the sample documentation before continuing.'),
-    { open, tone: variant.toLowerCase() });
-}
-
-export function metricCardSpecimen(withIcon = true) {
-  return metricCard('Denied claims submitted', '180', {
-    glyph: withIcon ? 'Denial' : null, detail: '$42,860.00 in denied charges',
-  });
-}
-
 export function cardExample(mode) {
-  if (mode === 'metric-card') return metricCardSpecimen();
+  if (mode === 'agentic-process-card') return agenticProcessExample();
+  if (mode === 'metric-card') return metricCard('Total Paid to Date (Insurance Based)', '$2,116,132.09', { glyph: 'wallet' });
   if (mode === 'onboarding-progress-card') {
     return el('div', { class: 'card-specimens is-onboarding' }, onboardingStatuses.map(onboardingCard));
   }

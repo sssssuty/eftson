@@ -7,7 +7,7 @@ export const askAIConversation = {
   examplePrompt: 'Show me the denial trend and summarize the latest reporting period.',
 };
 
-export const patterns = [
+const previousPatterns = [
   { id: 'analytics-dashboard', name: 'Analytics dashboard', group: 'Analytics', template: 'denial-insights', use: 'Start with summary metrics and a trend when a manager needs to see changes before opening records.' },
   { id: 'payer-drilldown', name: 'Chart-to-table drilldown', group: 'Analytics', template: 'underpayments', use: 'Let a chart selection narrow a related record list. Keep the applied filter visible and reversible.' },
   { id: 'period-comparison', name: 'Period comparison', group: 'Analytics', template: 'denial-insights', use: 'Show a continuous trend and label each period so the user can compare one point at a time.' },
@@ -25,3 +25,16 @@ export const patterns = [
   { id: 'denial-follow-up', name: 'Contextual follow-up', group: 'Conversational AI', template: 'denial-insights', use: 'Carry the selected period into a sample follow-up when reviewers want to inspect a point in the trend.' },
   askAIConversation,
 ];
+
+export const patterns = [
+  { id: 'payment-summary', name: 'Payment Summary', group: 'Record detail', template: 'underpayments',
+    use: 'Review payments by procedure, compare write-off categories, and see the patient’s responsibility.' },
+  { id: 'charges', name: 'Charges', group: 'Data entry', template: 'underpayments',
+    use: 'Review line charges or correct the procedure codes, modifiers, units, and diagnosis codes.' },
+  { id: 'quick-info', name: 'Quick Info', group: 'Record detail', template: 'underpayments',
+    use: 'Review service details and claim activity, manage clinical documents, and add notes from one panel.' },
+];
+
+export function findPattern(id) {
+  return patterns.find((pattern) => pattern.id === id) || previousPatterns.find((pattern) => pattern.id === id);
+}

@@ -3,7 +3,7 @@ import { icon } from './icon.js';
 import { response } from './input-feedback.js';
 
 export function messageBox({
-  label = 'Message Box', state, value = '', textareaAttributes, onSend, allowAttachments = true,
+  label = 'Message Box', state, value = '', textareaAttributes, onSend, allowAttachments = true, sendLabel,
 } = {}) {
   const disabled = state === 'disabled';
   const editor = el('textarea', {
@@ -18,23 +18,37 @@ export function messageBox({
   });
   const message = el('div', { role: 'status' });
   const send = button(icon('Send', { size: 12 }), {
-    class: 'is-icon-only youlify-message-box-send', 'aria-label': onSend ? 'Send Message' : 'Send preview message', disabled,
-    onClick: () => {
+    class: 'is-icon-only youlify-message-box-send', 'aria-label': sendLabel ?? (onSend ? 'Send Message' : 'Send preview message'), disabled,
+    onClick: async () => {
       if (!editor.value.trim() && !attachment?.files.length) {
         editor.focus();
         return;
       }
-      if (onSend) {
-        if (onSend(editor.value) === false) return;
-      } else {
-        message.replaceChildren(response('Message added to the preview.', 'success'));
+      try {
+        if (onSend) {
+          const result = onSend(editor.value, attachment?.files[0]);
+          if (result && typeof result.then === 'function') {
+            send.disabled = true;
+            editor.readOnly = true;
+            if (attach) attach.disabled = true;
+            if (await result === false) return;
+          } else if (result === false) return;
+        } else {
+          message.replaceChildren(response('Message added to the preview.', 'success'));
+        }
+        editor.value = '';
+        if (attachment) {
+          attachment.value = '';
+          filename.textContent = '';
+        }
+      } catch {
+        message.replaceChildren(response('The message could not be sent. Try again.', 'error'));
+      } finally {
+        send.disabled = disabled;
+        editor.readOnly = Boolean(textareaAttributes?.readOnly);
+        if (attach) attach.disabled = disabled;
+        if (editor.isConnected) editor.focus();
       }
-      editor.value = '';
-      if (attachment) {
-        attachment.value = '';
-        filename.textContent = '';
-      }
-      editor.focus();
     },
   });
   editor.addEventListener('keydown', (event) => {

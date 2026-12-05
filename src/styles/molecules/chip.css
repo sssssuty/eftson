@@ -1,57 +1,66 @@
 /* Chips 97:824, 2603:347, 8172:8508 and 8299:7761. */
 .youlify-chip {
-  --youlify-chip-border-color: var(--youlify-color-gray-100);
-  --youlify-chip-hover-border-color: var(--youlify-color-blue-200);
-  --youlify-chip-hover-background: var(--youlify-color-blue-50);
-  --youlify-chip-selected-background: var(--youlify-color-blue-200);
-  --youlify-chip-selected-hover-background: var(--youlify-color-blue-300);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--youlify-spacing-8);
-  padding: var(--youlify-spacing-12) var(--youlify-spacing-16); border: 0; border-radius: var(--youlify-corner-pill); white-space: nowrap;
+  padding: var(--youlify-spacing-8) var(--youlify-spacing-16); border: 0; border-radius: var(--youlify-corner-pill); white-space: nowrap;
   background: var(--youlify-color-gray-0); color: var(--youlify-color-gray-900);
-  box-shadow: inset 0 0 0 1px var(--youlify-chip-border-color);
   font: var(--youlify-type-label-medium-medium);
 }
-.youlify-chip.is-orange {
-  --youlify-chip-border-color: var(--youlify-color-orange-light-2);
-  --youlify-chip-hover-border-color: var(--youlify-color-orange-light-2);
-  --youlify-chip-hover-background: var(--youlify-color-orange-light);
-  --youlify-chip-selected-background: var(--youlify-color-orange-light-2);
-  --youlify-chip-selected-hover-background: var(--youlify-color-orange-medium);
+.youlify-chip:not(.is-tag-chip, .is-color-chip) {
+  --youlify-chip-hover-fill: var(--youlify-color-blue-50);
+  --youlify-chip-fill: var(--youlify-color-blue-200);
+  --youlify-chip-filled-hover-outline: var(--youlify-color-blue-300);
+  --youlify-chip-pressed-text: var(--youlify-color-blue-500);
+  box-shadow: inset 0 0 0 1px var(--youlify-color-gray-100);
 }
-.youlify-chip.is-large { padding-inline: var(--youlify-spacing-24); gap: var(--youlify-spacing-12); font: var(--youlify-type-label-large-medium); }
-.youlify-chip.is-small { font: var(--youlify-type-label-small-medium); }
-.youlify-chip:is(:hover, [data-preview-state='hover']):not(:disabled) { background: var(--youlify-chip-hover-background); box-shadow: inset 0 0 0 1px var(--youlify-chip-hover-border-color); }
-.youlify-chip:is([aria-pressed='true'], :active, [data-preview-state='pressed']):not(:disabled) { background: var(--youlify-chip-selected-background); box-shadow: none; }
-.youlify-chip[aria-pressed='true']:hover:not(:active, :disabled) { box-shadow: inset 0 0 0 1px var(--youlify-chip-selected-hover-background); }
-.youlify-chip:disabled { color: var(--youlify-color-gray-500); box-shadow: inset 0 0 0 1px var(--youlify-color-gray-100); }
-.youlify-chip[aria-pressed='true']:disabled { background: var(--youlify-color-gray-100); }
+.youlify-chip.is-orange:not(.is-tag-chip, .is-color-chip) {
+  --youlify-chip-hover-fill: var(--youlify-color-orange-light);
+  --youlify-chip-fill: var(--youlify-color-orange-light-2);
+  --youlify-chip-filled-hover-outline: var(--youlify-color-orange-medium);
+  --youlify-chip-pressed-text: var(--youlify-color-orange-dark);
+}
+.youlify-chip.is-large:not(.is-tag-chip, .is-color-chip) {
+  padding-inline: var(--youlify-spacing-24); gap: var(--youlify-spacing-12); font: var(--youlify-type-label-large-medium);
+}
+.youlify-chip.is-large:not(.is-tag-chip, .is-color-chip):has(> .youlify-chip-label:first-child) { gap: var(--youlify-spacing-8); }
+.youlify-chip:not(.is-color-chip) > .youlify-chip-label { inline-size: calc-size(max-content, round(up, size, 1px)); }
+.youlify-chip.is-small:not(.is-tag-chip, .is-color-chip) { font: var(--youlify-type-label-small-medium); }
+.youlify-chip:not(.is-tag-chip, .is-color-chip):is(:hover, [data-preview-state='hover']):not(:disabled) {
+  background: var(--youlify-chip-hover-fill); box-shadow: inset 0 0 0 1px var(--youlify-chip-fill);
+}
+.youlify-chip:not(.is-tag-chip, .is-color-chip):is([data-filled], [aria-pressed='true'], :active, [data-preview-state='pressed']):not(:disabled) {
+  background: var(--youlify-chip-fill); box-shadow: none;
+}
+.youlify-chip:not(.is-tag-chip, .is-color-chip):is([data-filled], [aria-pressed='true']):is(:hover, [data-preview-state='hover']):not(:active, [data-preview-state='pressed'], :disabled) {
+  box-shadow: inset 0 0 0 1px var(--youlify-chip-filled-hover-outline);
+}
+.youlify-chip:not(.is-tag-chip, .is-color-chip):is(:active, [data-preview-state='pressed']):not(:disabled) {
+  color: var(--youlify-chip-pressed-text);
+}
+.youlify-chip:not(.is-tag-chip, .is-color-chip):is([aria-invalid='true'], [data-preview-state='error']):not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--youlify-color-red-medium);
+}
+.youlify-chip:disabled { color: var(--youlify-color-gray-500); }
+.youlify-chip:not(.is-tag-chip, .is-color-chip):is([data-filled], [aria-pressed='true']):disabled {
+  background: var(--youlify-color-gray-100); box-shadow: none;
+}
 
 .youlify-chip.is-tag-chip {
-  color: var(--youlify-chip-palette-foreground);
-  --youlify-chip-border-color: transparent;
-  --youlify-chip-hover-border-color: var(--youlify-chip-palette-outline);
-  --youlify-chip-hover-background: var(--youlify-chip-palette-background);
-  --youlify-chip-selected-background: var(--youlify-chip-palette-background);
-  --youlify-chip-selected-hover-background: var(--youlify-chip-palette-outline);
-  background: var(--youlify-chip-palette-background);
+  min-height: 40px;
+  color: var(--youlify-chip-palette-foreground); background: var(--youlify-chip-palette-background);
 }
-.youlify-chip.is-tag-chip[aria-pressed='true']:not(:disabled) {
+.youlify-chip.is-tag-chip:is([aria-pressed='true'], :hover, :active, [data-preview-state='hover'], [data-preview-state='pressed']):not(:disabled) {
+  background: var(--youlify-chip-palette-selected);
+}
+.youlify-chip.is-tag-chip:is(:hover, :active, [data-preview-state='hover'], [data-preview-state='pressed']):not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--youlify-chip-palette-outline);
 }
 .youlify-chip.is-tag-chip:disabled {
   background: var(--youlify-color-gray-100); color: var(--youlify-color-gray-500);
 }
 .youlify-chip.is-color-chip {
-  --youlify-chip-border-color: var(--youlify-chip-palette-outline);
-  --youlify-chip-hover-border-color: var(--youlify-chip-palette-outline);
-  --youlify-chip-hover-background: var(--youlify-chip-palette-background);
-  --youlify-chip-selected-background: var(--youlify-chip-palette-background);
-  --youlify-chip-selected-hover-background: var(--youlify-chip-palette-outline);
+  box-shadow: inset 0 0 0 1px var(--youlify-chip-palette-outline);
   width: 40px; height: 40px; padding: var(--youlify-spacing-0); gap: var(--youlify-spacing-0); border-radius: var(--youlify-corner-round);
   background: var(--youlify-chip-palette-background); color: var(--youlify-chip-palette-foreground);
-}
-.youlify-chip.is-color-chip[aria-pressed='true']:not(:disabled) {
-  box-shadow: inset 0 0 0 1px var(--youlify-chip-palette-outline);
 }
 .youlify-chip .youlify-chip-indicator { display: none; }
 .youlify-chip[aria-pressed='true'] .youlify-chip-indicator { display: inline-flex; }

@@ -1,7 +1,8 @@
 import { writingStylePage } from './writing-style.js';
 import { cell, dataTable } from '../components/ui/data-table.js';
 import { iconVariantPreviews, sizePreviews, statePreview } from '../components/detail-specimens.js';
-import { select } from '../components/ui/dropdown.js';
+import { catalogCard } from '../components/catalog-card.js';
+import { selectionInput, shortTextInput } from '../components/ui/input-elements.js';
 import { pageHeader } from '../components/ui/surfaces.js';
 import { tabs } from '../components/ui/tabs.js';
 import { anatomyRows, bestPractices, navGroupForComponent } from '../data/components.js';
@@ -9,42 +10,40 @@ import { catalogComponentConsumers, compositionTags } from '../data/component-co
 import { componentUsage, detailsForComponent } from '../data/component-details.js';
 import { COLOR_GROUPS, CORNER_TOKENS, SPACING_TOKENS, TYPE_STYLES } from '../data/foundations.js';
 import { inventory } from '../data/inventory.js';
-import { hasVariantExamples, specimen } from '../components/specimens.js';
-import { button, el, input } from '../lib/dom.js';
+import { catalogSpecimen, hasVariantExamples, specimen } from '../components/specimens.js';
+import { button, el } from '../lib/dom.js';
 import { componentHref } from '../lib/routing.js';
 import { prototypeRegistry } from '../prototype/spec.js';
 
-export function pageHeading(title, description) {
-  return el('header', { class: 'page-heading' }, el('h1', null, title), description && el('p', null, description));
+export function pageHeading(title, description, { compact = false } = {}) {
+  return el('header', { class: 'page-heading' }, el('h1', { class: compact ? 'youlify-type-h6' : null }, title),
+    description && el('p', null, description));
 }
 
 export function docPage(page) {
   if (page.id === 'writing-style') return writingStylePage(page);
-  return el('article', { class: 'reading-page' },
-    pageHeading(page.title, page.description),
+  return el('article', { class: page.id === 'getting-started' ? 'reading-page getting-started-page' : 'reading-page' },
+    pageHeading(page.title, page.description, { compact: page.id === 'getting-started' }),
     page.groups.map((group) => el('section', { class: 'reading-section' },
       el('h2', null, group.title), el('p', null, group.copy),
       group.example && el('blockquote', null, group.example),
       group.links && el('div', { class: 'native-row' }, group.links.map(([label, href]) => button(label, { href }))))));
 }
 
-const levels = [
-  ['Token reference', 'Foundation values and samples'],
-  ['Interactive example', 'Native controls or demo behavior'],
-  ['Static specimen', 'Visual sample with behavior to review'],
-];
-
-export function levelTag(level) {
-  return el('span', { class: 'coverage-tag ' + (level === 'Interactive example' ? 'is-interactive' : '') }, level);
-}
+const levels = ['Token reference', 'Interactive example', 'Static specimen'];
+const previewScales = { Foundations: 0.9, Atoms: 0.75, Molecules: 0.55, Components: 0.43, Graphs: 0.32 };
 
 export function catalogPage() {
   const grid = el('div', { class: 'component-grid' });
   const result = el('p', { class: 'catalog-result', role: 'status' });
-  const search = input({ type: 'search', placeholder: 'Search components', 'aria-label': 'Search components' });
+  const search = shortTextInput({ type: 'search', placeholder: 'Search components', label: 'Search components' });
   const categories = ['All groups', ...new Set(inventory.map(({ group }) => group))];
-  const category = select(categories, { 'aria-label': 'Component group' });
-  const level = select(['All coverage', ...levels.map(([name]) => name)], { 'aria-label': 'Coverage' });
+  const category = selectionInput(categories, { label: 'Component group', value: 'All groups' });
+  const level = selectionInput(['All coverage', ...levels], { label: 'Coverage', value: 'All coverage' });
+  const entries = new Map(inventory.map((record) => [record.name, catalogCard({
+    name: record.name, group: record.group, href: componentHref(record.name),
+    preview: catalogSpecimen(record), scale: previewScales[record.group],
+  })]));
 
   function update() {
     const query = search.value.trim().toLowerCase();
@@ -53,10 +52,7 @@ export function catalogPage() {
       (level.value === 'All coverage' || level.value === record.level) &&
       (record.name + ' ' + record.description).toLowerCase().includes(query));
     result.textContent = visible.length + ' of ' + inventory.length + ' entries';
-    grid.replaceChildren(...visible.map((record) =>
-      el('a', { class: 'component-card', href: componentHref(record.name) },
-        el('div', { class: 'component-card-top' }, el('span', null, record.group), levelTag(record.level)),
-        el('h2', null, record.name), el('p', null, record.description))));
+    grid.replaceChildren(...visible.map(({ name }) => entries.get(name)));
     if (!visible.length) grid.append(el('p', null, 'No components match these filters.'));
   }
 
@@ -65,11 +61,7 @@ export function catalogPage() {
   level.addEventListener('change', update);
   update();
   return el('article', { class: 'catalog-page' },
-    pageHeading('Components', 'Inspect the existing catalog, try native examples, and see what still needs review.'),
-    el('div', { class: 'coverage-summary', 'aria-label': 'Coverage summary' },
-      levels.map(([name, description]) => el('div', null,
-        el('strong', null, inventory.filter((record) => record.level === name).length),
-        el('span', null, name), el('small', null, description)))),
+    pageHeader('Components', 'Inspect the existing catalog, try native examples, and see what still needs review.'),
     el('div', { class: 'catalog-toolbar' }, search, category, level), result, grid);
 }
 
@@ -108,11 +100,12 @@ function measurementRows(name, target) {
     ['Section gap', '32 px'], ['Corner radius', '4 px'],
     ['Title Typography', 'Label Large Semibold'],
     ...(target.querySelector('header p') ? [['Description Typography', 'Label Medium Medium']] : []),
-    ...(target.querySelector('.youlify-alert-icon') ? [['Icon Symbol', '24 × 24 px']] : []),
+    ...(target.querySelector('.youlify-alert-icon') ? [['Instruction Icon Symbol', '24 × 24 px']] : []),
   ];
   const css = getComputedStyle(target);
   const isIconOnlyButton = target.matches('.youlify-btn.is-icon-only');
   const isIconOnlyTab = target.matches('.youlify-tab-item.is-icon-only');
+  const isInformationSymbol = target.matches('.youlify-information-icon-symbol');
   const isTabGroup = target.matches('.youlify-tabs');
   const textTarget = name === 'Progress Indicator' ? target.querySelector('.youlify-progress-percentage')
     : name === 'Page Header' ? target.querySelector('.youlify-page-header-copy :is(h1, h2, h3)')
@@ -138,25 +131,34 @@ function measurementRows(name, target) {
     ['Background color', colorValue(css.backgroundColor)], ['Border', borders.join(' / ') || 'None'],
     ['Padding (top / right / bottom / left)', [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft].join(' / ')],
   ];
-  if (!isTabGroup) rows.splice(2, 0, [isIconOnlyTab ? 'Icon color' : 'Text color', colorValue(textStyle.color)]);
+  if (!isTabGroup) rows.splice(2, 0, [isInformationSymbol ? 'Glyph color' : isIconOnlyTab ? 'Icon color' : 'Text color', colorValue(textStyle.color)]);
   if (height) rows.push([name === 'Page Header' ? 'Height in this preview' : 'Height', Math.round(height) + ' px']);
   rows.push(['Corner radius', css.borderRadius]);
   if (isIconOnlyButton || isIconOnlyTab) {
     const glyph = target.querySelector('.youlify-icon');
     rows.push(['Width', Math.round(width) + ' px'], ['Icon size', getComputedStyle(glyph).width]);
-  } else if (!isTabGroup) rows.push(['Typography', typographyValue(textStyle)]);
+  } else if (!isTabGroup && !isInformationSymbol) rows.push(['Typography', typographyValue(textStyle)]);
   if (target.matches('.youlify-chip.is-color-chip')) {
     rows.push(['Width', Math.round(width) + ' px'], ['Selection icon', '16 × 16 px checkmark']);
   }
+  if (target.matches('.youlify-chip:not(.is-color-chip)')) {
+    rows.push(['Width in this preview', Math.round(width) + ' px'], ['Font size', textStyle.fontSize],
+      ['Content gap', css.columnGap], ['Icon size', getComputedStyle(target.querySelector('.youlify-icon')).width]);
+  }
   if (target.matches('.youlify-tab-item') && !isIconOnlyTab) {
     rows.push(['Font size / line height', textStyle.fontSize + ' / ' + textStyle.lineHeight]);
-    rows.push(['Icon size', getComputedStyle(target.querySelector('.youlify-icon')).width]);
+    const glyph = target.querySelector('.youlify-icon');
+    if (glyph) rows.push(['Icon size', getComputedStyle(glyph).width]);
   }
   if (isTabGroup) rows.push(['Item gap', css.columnGap]);
-  if (name === 'Icon Symbol') {
+  if (name === 'Instruction Icon Symbol') {
     rows.push(['Icon disc size', Math.round(width) + ' × ' + Math.round(height) + ' px']);
     const glyph = target.querySelector('.youlify-icon');
     if (glyph) rows.push(['Glyph size', getComputedStyle(glyph).width]);
+  }
+  if (isInformationSymbol) {
+    const glyph = target.querySelector('.youlify-icon').getBoundingClientRect();
+    rows.push(['Width', Math.round(width) + ' px'], ['Glyph size', `${glyph.width} × ${glyph.height} px`]);
   }
   if (target.matches('.native-alert')) {
     const disc = target.querySelector('.youlify-alert-icon').getBoundingClientRect();
@@ -164,9 +166,9 @@ function measurementRows(name, target) {
       ['Icon disc size', Math.round(disc.width) + ' × ' + Math.round(disc.height) + ' px']);
   }
   if (target.matches('.youlify-upload-file')) {
-    const glyph = target.querySelector('.youlify-upload-file-icon .youlify-icon');
+    const glyph = target.querySelector('.youlify-information-icon-symbol .youlify-icon');
     const progress = target.querySelector('progress');
-    rows.push(['File glyph size', getComputedStyle(glyph).width]);
+    if (glyph) rows.push(['File glyph size', getComputedStyle(glyph).width]);
     if (progress) rows.push(['Progress bar height', getComputedStyle(progress).height]);
   }
   if (shadows.length) rows.push(['Shadow', shadows.join(' / ')]);
@@ -253,7 +255,7 @@ function stateSection(title, states, palette, mode, selector, details) {
   if (!entries.length) return {};
   const snapshots = entries.length > 1 ? entries.map(([name]) => {
     const sample = statePreview(title, name, mode);
-    return sample && el('div', { class: 'specimen-frame status-preview', inert: true }, sample);
+    return sample && el('div', { class: 'specimen-frame status-preview', inert: title !== 'Form List' && mode?.id !== 'agentic-process-card' }, sample);
   }) : [];
   const hasMeasurements = snapshots.some((preview) => preview && measurementTarget(preview, selector));
   const content = snapshots.some(Boolean)
@@ -270,15 +272,16 @@ function stateSection(title, states, palette, mode, selector, details) {
 }
 
 function compositionSection(title, mode) {
-  const { atoms, foundations, molecules } = compositionTags(title, mode?.id);
+  const { atoms, foundations, molecules, components } = compositionTags(title, mode?.id);
   const categories = [['Foundations', foundations], ['Atoms', atoms]];
-  if (title === 'Primary Navigation') categories.push(['Molecules', molecules]);
+  if (title === 'Primary Navigation' || mode?.id === 'agentic-process-card') categories.push(['Molecules', molecules]);
+  if (mode?.id === 'agentic-process-card') categories.push(['Components', components]);
   const rows = categories.map(([label, dependencies]) => [
     label,
     dependencies.length
       ? el('ul', { class: 'component-composition-links', role: 'list' }, dependencies.map(({ name, page, mode: dependencyMode }) =>
         el('li', null, button(name, {
-          tone: 'link', size: 'sm', href: componentHref(page, dependencyMode),
+          tone: 'link', size: 'md', href: componentHref(page, dependencyMode),
         }))))
       : 'None',
   ]);
@@ -332,7 +335,7 @@ export function componentPage(title, routeMode, platformId) {
   const dropdownItemMode = title === 'Dropdown Menu Item' && mode;
   const iconOnly = title === 'Button' && mode?.id === 'icon-only-button';
   const isDateButton = title === 'Button' && mode?.id === 'date-button';
-  const practices = !iconOnly && !isDateButton && bestPractices[title];
+  const practices = !iconOnly && !isDateButton && (bestPractices[mode?.name] ?? bestPractices[title]);
   const [selector, , states, sizes] = detailsForComponent(title, mode);
   const anatomy = !iconOnly && !isDateButton && anatomyRows[title];
   const isFoundation = record.group === 'Foundations';
@@ -371,7 +374,7 @@ export function componentPage(title, routeMode, platformId) {
     });
     return { title: item.title, glyph: null, onShow: table.refresh, content: el('div', { class: 'detail-tab-content' }, preview,
       table.output) };
-  }), { label: 'Component variants', selectedIndex: mode?.variant === 'resolution-section' ? 1 : undefined }));
+  }), { label: 'Component variants' }));
   const variantSection = (sizeTabs || variants) && el('section', { class: 'reading-section' },
     el('h2', null, 'Variant Examples'), sizeTabs, variants);
   const measurementSection = measurements && el('section', { class: 'reading-section' },
@@ -394,16 +397,15 @@ export function componentPage(title, routeMode, platformId) {
           }, name))),
         el('div', { class: 'youlify-tab-panel' }, example)))
       : el('div', { class: 'reading-section' }, example),
-    el('section', { class: 'reading-section' }, el('h2', null, 'Usage'), el('p', null, componentUsage(title, mode)),
+    el('section', { class: 'reading-section component-usage' }, el('h2', null, 'Usage'), el('p', null, componentUsage(title, mode)),
       platform && el('p', null, 'Use ' + platform.primary + ' with white text for the default Primary button on ' + platform.name
         + '. Both palettes use Blue-600 for Primary hover and pressed, Gray-0 with a Gray-100 border for Secondary default, and underlined Gray-900 text for Tertiary.'),
-      title === 'Icon Symbol' && el('p', null, 'Do not stretch the disc to fill a layout row or column. In a Warning Popup it must stay a 24 × 24 px circle; if it grows to the full width, the colored background becomes a wide filled pill.'),
       componentUsageLinks(title, mode?.id),
       dropdownItemMode && el('p', null, mode.id === 'multi-select' ? 'Use checkboxes when options can be selected independently.' : 'Use a single selection when users must choose one option.'),
       dropdownItemMode && el('p', null, 'Show only available options.'),
       practices && el('div', { class: 'practice-grid' },
         el('div', null, el('h3', null, 'Use'), el('ul', null, practices.do.map((label) => el('li', null, label)))),
-        el('div', null, el('h3', null, 'Avoid'), el('ul', null, practices.dont.map((label) => el('li', null, label)))))),
+        practices.dont && el('div', null, el('h3', null, 'Avoid'), el('ul', null, practices.dont.map((label) => el('li', null, label)))))),
     !isFoundation && compositionSection(title, mode),
     iconVariants && el('section', { class: 'reading-section' }, el('h2', null, 'Icon Variants'),
       el('div', { class: 'detail-tabs' }, tabs(iconVariants, { label: 'Icon Variants' }))),

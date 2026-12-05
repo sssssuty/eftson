@@ -65,11 +65,27 @@ function openSearch() {
   showDialog(modal);
 }
 
+function sidebarNavigation(label, ...children) {
+  return el('aside', { class: 'side-nav' }, el('nav', { 'aria-label': label }, children));
+}
+
 function sideNavigation(route) {
   if (route.section === 'docs') {
-    return el('aside', { class: 'side-nav' }, el('nav', { 'aria-label': 'Documentation' },
+    return sidebarNavigation('Documentation',
       navigationSectionLabel('Guidance'), docs.map((page) =>
-        el('a', { href: '#/docs/' + page.id, 'aria-current': page.id === route.page.id ? 'page' : null }, page.title))));
+        el('a', { href: '#/docs/' + page.id, 'aria-current': page.id === route.page.id ? 'page' : null }, page.title)));
+  }
+  if (route.section === 'patterns') {
+    const groups = [...new Set(patterns.map((pattern) => pattern.group))];
+    return sidebarNavigation('Patterns',
+      el('a', { href: '#/patterns', 'aria-current': route.pattern ? null : 'page' }, 'All patterns'),
+      groups.map((group) => el('div', { class: 'side-nav-group' },
+        navigationSectionLabel(group), patterns.filter((pattern) => pattern.group === group).map(({ id, name }) => el('a', {
+          href: '#/patterns/' + id, 'aria-current': id === route.pattern?.id ? 'page' : null,
+        }, name)))));
+  }
+  if (route.section === 'templates') {
+    return sidebarNavigation('Templates', el('a', { href: '#/templates', 'aria-current': 'page' }, 'All templates'));
   }
   const results = el('div', { class: 'side-nav-groups' });
   const match = selectionInput([
@@ -111,9 +127,9 @@ function sideNavigation(route) {
   match.addEventListener('change', update);
   search.addEventListener('input', update);
   update();
-  return el('aside', { class: 'side-nav' }, el('nav', { 'aria-label': 'Component catalog' },
+  return sidebarNavigation('Component catalog',
     el('a', { href: '#/components/all', 'aria-current': ['all', 'overview'].includes(route.type) ? 'page' : null }, 'All components'),
-    el('div', { class: 'side-nav-filter' }, field('Logic', match), field(searchLabel, search)), results));
+    el('div', { class: 'side-nav-filter' }, field('Logic', match), field(searchLabel, search)), results);
 }
 
 function content(route) {
@@ -156,10 +172,11 @@ function renderRoute() {
   const oldSidebar = root.querySelector('.side-nav');
   const activeComponent = document.activeElement?.closest('.side-nav a')?.getAttribute('href');
   const sidebarScroll = oldSidebar?.scrollTop || 0;
-  const sidebar = route.section === 'docs' || route.section === 'components';
+  const sidebar = ['docs', 'components', 'patterns', 'templates'].includes(route.section);
   const mobile = actionDropdown('Menu', [
     ...nav.map(([, label, href]) => ({ label, href })),
     ...(route.section === 'docs' ? docs.slice(1).map((page) => ({ label: page.title, href: '#/docs/' + page.id })) : []),
+    ...(route.section === 'patterns' ? patterns.map(({ id, name }) => ({ label: name, href: '#/patterns/' + id })) : []),
   ], { class: 'mobile-nav' });
   const header = el('header', { class: 'site-header' },
     el('a', { class: 'brand', href: '#/', 'aria-label': 'Youlify Prototype home' },

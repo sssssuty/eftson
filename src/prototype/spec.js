@@ -44,6 +44,27 @@ const reportViews = referenceTemplates.filter((template) => referenceNodeType(te
 const denialViews = referenceTemplates.filter((template) => referenceNodeType(template) === 'denial-resolution').map(({ view }) => view);
 
 export const prototypeRegistry = {
+  'payment-summary': {
+    label: 'Payment Summary',
+    components: ['Primary Table', 'Underline Tab', 'Checkbox', 'Form Display Text'],
+    use: 'Review payments, write-offs, and patient responsibility for a claim.',
+    props: {},
+  },
+  charges: {
+    label: 'Charges',
+    components: ['Primary Table', 'Form Input Element', 'Button', 'Form Display Text'],
+    use: 'Review or correct charge lines before saving a claim.',
+    props: {},
+  },
+  'quick-info': {
+    label: 'Quick Info',
+    components: ['Underline Tab', 'Card', 'Divider', 'Form Display Text', 'Button', 'Message Box', 'File Upload', 'File Dropzone', 'Popup Window'],
+    use: 'Review service details and claim activity, manage documents, and add notes.',
+    props: {
+      emptyNotes: [(value) => typeof value === 'boolean', 'Start with an empty Notes tab', true],
+      initialTab: [oneOf('Service', 'Claim', 'Notes'), 'Open the selected Quick Info tab', true],
+    },
+  },
   'catalog-component': {
     label: 'Catalog component',
     use: 'Render a component or variant from the Youlify catalog.',
@@ -154,7 +175,7 @@ export const prototypeRegistry = {
   },
   record: {
     label: 'Record detail',
-    components: ['Card', 'Display Form Text', 'Status'],
+    components: ['Card', 'Form Display Text', 'Status'],
     use: 'Present the facts of one claim in a focused reading view.',
     props: { title: [text, 'Section title'], claim: [claim, 'A sample claim ID'] },
   },
@@ -166,7 +187,7 @@ export const prototypeRegistry = {
   },
   wizard: {
     label: 'Appeal draft steps',
-    components: ['Card', 'Steps', 'Form List', 'Display Form Text', 'Form Input', 'Toast', 'Button'],
+    components: ['Card', 'Steps', 'Form List', 'Form Display Text', 'Form Input', 'Toast', 'Button'],
     use: 'Separate claim context, reason entry, and confirmation for a longer appeal flow.',
     props: { title: [text, 'Flow title'], claim: [claim, 'A sample claim ID'] },
   },
@@ -187,7 +208,7 @@ export const prototypeRegistry = {
   'denial-resolution': {
     label: 'Denial resolution workspace',
     components: ['Primary Navigation', 'Page Header', 'Breadcrumbs', 'Card', 'File Dropzone',
-      'Response', 'Primary Table', 'Display Form Text', 'Button Tab', 'Underline Tab', 'Button', 'Form Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
+      'Response', 'Primary Table', 'Form Display Text', 'Button Tab', 'Underline Tab', 'Button', 'Form Input', 'Dropdown Menu', 'Checkbox', 'Toggle', 'Status', 'Category Tag',
       'Chip', 'Toast', 'Popup Window'],
     use: 'Review or update one denied encounter using a corrected claim, a medical-records appeal, or a pending documentation workflow.',
     props: {

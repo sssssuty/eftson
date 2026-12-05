@@ -14,15 +14,19 @@ const statusGlyphs = {
 const statusAliases = { info: 'quarter', success: 'done', warning: 'threeQuarters', error: 'denied', neutral: 'archived' };
 
 export function chip(label, {
-  selected = false, disabled = false, size = 'medium', tone = 'default', withIcon = false, variant = 'functional', palette, onChange,
+  selected = false, disabled = false, size = 'medium', tone = 'default', withIcon = false, withClear = withIcon,
+  filled = false, invalid = false, variant = 'functional', palette, onChange,
 } = {}) {
   const colorOnly = variant === 'color';
   const tagChip = variant === 'tag';
+  const iconSize = size === 'small' && variant === 'functional' ? 12 : 16;
   return el('button', {
     class: 'youlify-chip is-' + size + ' is-' + tone + (variant === 'functional' ? '' : ' is-' + variant + '-chip'),
     type: 'button', 'aria-pressed': selected, 'aria-label': colorOnly ? label : null, disabled,
+    'data-filled': filled, 'aria-invalid': invalid || null,
     style: palette && {
       '--youlify-chip-palette-background': 'var(--youlify-color-' + palette.background + ')',
+      '--youlify-chip-palette-selected': 'var(--youlify-color-' + (palette.selected || palette.background) + ')',
       '--youlify-chip-palette-foreground': 'var(--youlify-color-' + palette.foreground + ')',
       '--youlify-chip-palette-outline': 'var(--youlify-color-' + palette.outline + ')',
     },
@@ -31,8 +35,9 @@ export function chip(label, {
       currentTarget.setAttribute('aria-pressed', String(selected));
       onChange?.(selected);
     },
-  }, (withIcon || tagChip) && icon('Diamond'), !colorOnly && label,
-  withIcon && icon('close'),
+  }, (withIcon || tagChip) && icon('Diamond', { size: iconSize }),
+  !colorOnly && el('span', { class: 'youlify-chip-label' }, label),
+  withClear && icon('close', { size: iconSize }),
   (tagChip || colorOnly) && el('span', { class: 'youlify-chip-indicator', 'aria-hidden': true }, icon('check')));
 }
 
@@ -59,13 +64,18 @@ export function alertIcon(tone = 'info', label, { white = false, number } = {}) 
   });
 }
 
-function iconSymbol(glyph, { className, label, number } = {}) {
+export function informationIconSymbol(glyph, { tone = 'neutral', label, size = 'standard' } = {}) {
+  const small = size === 'small';
+  return iconSymbol(glyph, { className: 'youlify-information-icon-symbol is-' + tone + (small ? ' is-small' : ''), label, size: small ? 12 : 16 });
+}
+
+function iconSymbol(glyph, { className, label, number, size } = {}) {
   return el('span', {
     class: 'youlify-icon-symbol ' + className,
     role: label ? 'img' : null,
     'aria-label': label,
     'aria-hidden': label ? null : true,
-  }, number === undefined ? icon(glyph) : el('strong', null, number));
+  }, number === undefined ? icon(glyph, { size }) : el('strong', null, number));
 }
 
 export function alertBox(title, detail, tone = 'info') {

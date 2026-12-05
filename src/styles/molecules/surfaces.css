@@ -22,9 +22,6 @@
 .youlify-page-header-title .native-status { margin-inline-start: var(--youlify-spacing-24); }
 .youlify-page-header-controls { align-items: center; gap: var(--youlify-spacing-12); }
 .youlify-page-header-facts { align-items: start; gap: var(--youlify-spacing-16) var(--youlify-spacing-32); margin: 0; }
-.youlify-page-header-facts .youlify-display-form-text.is-small { gap: var(--youlify-spacing-4); }
-.youlify-page-header-facts .youlify-display-form-text.is-small dt { font: var(--youlify-type-label-small-medium); }
-.youlify-page-header-facts dt { color: var(--youlify-color-gray-500); }
 .youlify-page-header-field-label { display: inline-flex; align-items: center; gap: var(--youlify-spacing-8); }
 .youlify-page-header-facts dd > span { display: block; }
 .youlify-page-header-copy { display: grid; flex: 1 1 auto; min-width: 0; gap: var(--youlify-spacing-4); }
@@ -49,16 +46,29 @@
 }
 .youlify-product-footer small { color: var(--youlify-color-gray-400); font: var(--youlify-type-label-extra-small-medium); }
 
-/* Display Form Text 2222:1607 and Card - Information 3526:8225. */
+/* Form Display Text 2222:1607 and Card - Information 3526:8225. */
 .youlify-display-form-text { display: grid; align-content: start; gap: var(--youlify-spacing-8); min-width: 0; }
-.youlify-display-form-text dt { color: var(--youlify-color-gray-600); font: var(--youlify-type-label-medium-medium); }
-.youlify-display-form-text dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font: var(--youlify-type-label-large-medium); }
-.youlify-display-form-text.is-small dd { font: var(--youlify-type-label-medium-medium); }
+.youlify-display-form-text dt { color: var(--youlify-color-gray-500); font: var(--youlify-type-label-medium-medium); }
+.youlify-display-form-text dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--youlify-color-gray-900); font: var(--youlify-type-label-large-medium); }
+.youlify-display-form-text:is(.is-medium, .is-small) { gap: var(--youlify-spacing-4); }
+.youlify-display-form-text.is-medium dt, .youlify-display-form-text.is-small dd { font: var(--youlify-type-label-small-medium); }
+.youlify-display-form-text.is-medium dd { font: var(--youlify-type-label-medium-medium); }
+.youlify-display-form-text.is-small dt { font: var(--youlify-type-label-extra-small-medium); }
+.youlify-display-form-text.is-light dd { color: var(--youlify-color-gray-0); }
+.youlify-display-form-text.has-stacked-action { gap: var(--youlify-spacing-8); }
+.youlify-display-form-text.has-stacked-action dd { display: grid; }
+.youlify-display-form-text.has-stacked-action.is-small dd > span { font: var(--youlify-type-label-medium-medium); }
+.youlify-display-form-text .youlify-btn.youlify-form-display-action {
+  display: flex; width: fit-content; max-width: 100%; border: 0; font: inherit; color: inherit; text-decoration: none;
+  white-space: normal; text-align: start;
+}
+.youlify-display-form-text .youlify-btn.youlify-form-display-action:is(:hover, :active) { color: inherit; text-decoration: none; }
+.youlify-form-display-action > span:not(.youlify-icon) { text-decoration: underline; text-underline-offset: 2px; }
 .youlify-information-card {
   display: grid; gap: var(--youlify-spacing-24); padding: var(--youlify-spacing-24);
   background: var(--youlify-color-gray-0); border: 1px solid var(--youlify-color-gray-100); border-radius: var(--youlify-corner-4);
 }
-.youlify-information-card h3 { font: var(--youlify-type-label-large-semibold); }
+.youlify-information-card :is(h2, h3) { font: var(--youlify-type-label-large-semibold); }
 .youlify-information-card dl { display: flex; flex-wrap: wrap; gap: var(--youlify-spacing-16); margin: 0; }
 
 /* Warning Banner 7265:6127 and Tooltip 3643:5467. */

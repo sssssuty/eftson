@@ -127,7 +127,7 @@ export const pageHeaderExamples = {
     summary: facts([
       ['Billing Account Number', 'BA-001'], ['EHR ID', 'EHR-1001'], ['Date of Birth', '04/12/1984'],
       ['Gender', 'Female'], ['Mobile', '(202) 555-0142'], ['Email', '—'],
-    ], 'small'),
+    ], 'medium'),
     actions: el('div', { class: 'youlify-page-header-sync youlify-type-label-small-medium' },
       'Patient has updated info?', action('Sync the latest info', 'Refresh', { tone: 'link', trailing: true })),
   }, ['Overview', 'Claims', 'Notes', 'Documents', 'Activity']),

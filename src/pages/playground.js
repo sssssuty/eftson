@@ -16,6 +16,8 @@ import { componentUsageOptions, makeSpec, prototypePlatformOptions, validatePlay
 
 export function playground(params) {
   const writingExample = uxWritingExamples.find(({ id }) => id === params.get('writing'));
+  const endpoint = location.protocol === 'file:' ? null : document.querySelector('meta[name="youlify-playground-api"]')?.content;
+  const history = [];
   let spec = null;
   try {
     localStorage.removeItem('youlify-build.prototype.v1');
@@ -51,22 +53,29 @@ export function playground(params) {
     },
   });
   const brief = briefInput.querySelector('textarea');
+  const submit = button([icon('Send', { size: 16 }), endpoint ? 'Send Message' : 'Build Prototype'], { tone: 'solid', type: 'submit' });
   const composer = el('form', { class: 'playground-composer', autocomplete: 'off',
-    onSubmit: (event) => {
+    onSubmit: async (event) => {
       event.preventDefault();
-      if (submitPrompt(brief.value)) {
-        brief.value = '';
-        followUp.querySelector('textarea').focus({ preventScroll: true });
-      } else {
-        brief.focus();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      brief.readOnly = true;
+      try {
+        if (await submitPrompt(brief.value)) {
+          brief.value = '';
+          followUp.querySelector('textarea').focus({ preventScroll: true });
+        } else if (brief.isConnected) brief.focus();
+      } finally {
+        submit.disabled = false;
+        brief.readOnly = false;
       }
     } },
     field('Feature Details', briefInput),
-    button([icon('Send', { size: 16 }), 'Build Prototype'], { tone: 'solid', type: 'submit' }));
+    submit);
   const followUp = messageBox({
     label: 'Follow-Up', allowAttachments: false, onSend: submitPrompt,
     textareaAttributes: {
-      maxLength: 600, placeholder: 'Describe what you’d like to change.',
+      maxLength: 600, placeholder: endpoint ? 'Ask a question or describe a change.' : 'Describe what you’d like to change.',
       'aria-describedby': 'playground-feedback',
     },
   });
@@ -76,27 +85,47 @@ export function playground(params) {
     el('div', null, el('h3', null, writingExample.name),
       el('p', null, writingExample.after), el('p', null, writingExample.try)),
     button('Back to Writing Style', { href: writingStyleHref, size: 'sm' }));
-  const intro = el('header', { class: 'playground-intro' }, el('h1', null, 'What do you want to build?'),
-    el('p', { id: 'playground-guidance' }, 'Describe the screen, who uses it, and what they need to do. Include any fields, columns, or actions you want to see.'),
+  const intro = el('header', { class: 'playground-intro' }, el('h1', { class: 'youlify-type-h6' }, 'What do you want to build?'),
+    el('p', { id: 'playground-guidance' }, endpoint
+      ? 'Ask a question about Youlify or describe a screen to build. Use sample data only.'
+      : 'Describe the screen, who uses it, and what they need to do. Include any fields, columns, or actions you want to see.'),
     settings, composer, feedback);
   const conversation = conversationThread();
   conversation.hidden = true;
 
-  function submitPrompt(prompt) {
+  async function submitPrompt(message) {
+    if (!message.trim()) return false;
     try {
-      const draft = applyPlaygroundBrief(prompt, spec, componentUsage.value);
-      appendTurn({ ...draft.spec, platform: platform.value }, prompt);
+      if (endpoint) {
+        tell('Waiting for a reply…', 'loading');
+        const result = await fetch(endpoint, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45_000),
+          body: JSON.stringify({ message, history: history.slice(-12), spec, usage: componentUsage.value, platform: platform.value }),
+        });
+        const data = await result.json().catch(() => null);
+        if (!result.ok) throw new Error(data?.error || 'The Playground AI service is unavailable.');
+        if (typeof data?.message !== 'string' || !data.message.trim()) throw new Error('The Playground AI service returned an empty reply.');
+        if (!conversation.isConnected) return false;
+        appendTurn(data.spec && validatePlaygroundSpec(data.spec), message, el('p', { class: 'playground-agent-message' }, data.message));
+        history.push({ role: 'user', content: message }, { role: 'assistant', content: data.message });
+        if (history.length > 12) history.splice(0, 2);
+      } else {
+        const draft = applyPlaygroundBrief(message, spec, componentUsage.value);
+        appendTurn({ ...draft.spec, platform: platform.value }, message);
+      }
       tell('');
       return true;
     } catch (error) {
-      tell(error.message, 'error');
+      if (conversation.isConnected) tell(error.name === 'TimeoutError' ? 'The reply timed out. Try again.'
+        : error instanceof TypeError ? 'Could not reach the Playground AI service. Try again.' : error.message, 'error');
       return false;
     }
   }
 
   function appendTurn(next, brief, introduction) {
-    const snapshot = { ...next, platform: next.platform ?? 'rcm' };
-    const popupAction = snapshot.template === 'popup-window' && button('Download HTML', {
+    const snapshot = next && { ...next, platform: next.platform ?? 'rcm' };
+    const popupAction = snapshot?.template === 'popup-window' && button('Download HTML', {
       onClick: async () => {
         try {
           await exportReview(snapshot);
@@ -106,14 +135,14 @@ export function playground(params) {
         }
       },
     });
-    const artifact = el('div', { class: 'playground-artifact' }, renderPrototype(snapshot, makeRuntime(), { embedded: true,
+    const artifact = snapshot && el('div', { class: 'playground-artifact' }, renderPrototype(snapshot, makeRuntime(), { embedded: true,
       renderPopup: (props) => popupPreview(props, { action: popupAction }),
     }));
     const reply = conversationReply(introduction, artifact);
     const userTurn = brief && el('div', { class: 'playground-user-turn' }, conversationTextBlurb(brief));
     if (userTurn) conversation.append(userTurn);
     conversation.append(reply);
-    spec = snapshot;
+    if (snapshot) spec = snapshot;
     intro.hidden = true;
     conversation.hidden = false;
     prompt.prepend(feedback);

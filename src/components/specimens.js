@@ -17,7 +17,7 @@ import { formList, formListRow, formListSection } from './ui/form-list.js';
 import { datePicker } from './ui/date-picker.js';
 import { conversationTextBlurb } from './ui/conversation.js';
 import { messageBox } from './ui/message-box.js';
-import { alertIcon, alertBox, chip, status, categoryTag, inputTag } from './ui/feedback.js';
+import { alertIcon, alertBox, chip, status, categoryTag, informationIconSymbol, inputTag } from './ui/feedback.js';
 import { dropdownItem, dropdownMenu, select } from './ui/dropdown.js';
 import { icon, iconNames } from './ui/icon.js';
 import { youlifyLogo } from './ui/logo.js';
@@ -26,6 +26,7 @@ import { characterCount, countCharacters, inlineFeedback, response } from './ui/
 import { button, el, field, input, inputLabel } from '../lib/dom.js';
 import { COLOR_GROUPS, CORNER_TOKENS, DIVIDER_TOKENS, ICON_TOKENS, SHADOW_TOKENS, SPACING_TOKENS, TYPE_STYLES } from '../data/foundations.js';
 import { inputControlModes } from '../data/componentNav.js';
+import { documentTypeGlyphs } from '../data/document-type-icons.js';
 import { claimFixtures } from '../prototype/fixtures.js';
 
 const row = (...children) => el('div', { class: 'native-row specimen-row' }, children);
@@ -38,14 +39,14 @@ function reference(rows, headers) {
 function foundation(name) {
   if (name === 'Logo') {
     const variants = [
-      ['Primary Logo Full', 'primary-full', false],
-      ['Secondary Logo Full', 'secondary-full', true],
-      ['Main Pictorial', 'main-pictorial', false],
-      ['Secondary Pictorial', 'secondary-pictorial', true],
+      ['Primary Logo Full', 'primary-full'],
+      ['Secondary Logo Full', 'secondary-full'],
+      ['Main Pictorial', 'main-pictorial'],
+      ['Secondary Pictorial', 'secondary-pictorial'],
     ];
-    return el('div', { class: 'logo-specimens' }, variants.map(([label, variant, dark]) =>
+    return el('div', { class: 'logo-specimens' }, variants.map(([label, variant]) =>
       el('figure', { class: 'logo-specimen' },
-        el('div', { class: 'logo-specimen-surface' + (dark ? ' is-dark' : '') }, youlifyLogo({ variant })),
+        el('div', { class: 'logo-specimen-surface' }, youlifyLogo({ variant })),
         el('figcaption', null, label))));
   }
   if (name === 'Colors') {
@@ -142,7 +143,7 @@ const inputDemoText = ['Billing review', 'Appeals team', 'Payer follow-up'];
 export function inputElementExample(type, state, label) {
   const value = state === 'filled' ? 'Ready for review.' : '';
   if (type === 'tag-selection') {
-    const count = { hover: 3, focus: 3, filled: 3, error: 3, disabled: 3, wrapped: 8 }[state] || 0;
+    const count = { hover: 3, focus: 3, filled: 3, error: 3, disabled: 3, overflow: 8 }[state] || 0;
     return multiSelectionInput(inputDemoTags, { state, label, values: inputDemoTags.slice(0, count) });
   }
   if (type === 'short-text-input') return shortTextInput({ label, state, value });
@@ -242,6 +243,8 @@ function signInExample() {
   row(button('Try sample sign-in', { tone: 'solid', type: 'submit' })), message);
 }
 
+const claimPayers = ['Blue Shield', 'Aetna', 'Medicare'];
+
 function claimFormSection(note, payer) {
   return formListSection('Claim details',
     formListRow(field('Claim ID', input({ value: 'CLM-10482', readOnly: true })), field('Payer', payer),
@@ -249,37 +252,42 @@ function claimFormSection(note, payer) {
     formListRow(field('Review note', note)));
 }
 
-function formListExample(primary) {
+export function formListExample(primary, { initiallyEditing = false, compact = false } = {}) {
+  if (!primary) return formList([formListSection('Payment details', el('dl', null, displayFormText('Expected payment', '$240.00'),
+    displayFormText('Payment received', '$145.00')))], { state: 'view-only' });
   let saved = { payer: 'Blue Shield', note: 'Payment below expected amount' };
-  const payer = select(['Blue Shield', 'Aetna', 'Medicare'], { required: true });
+  const payer = compact ? null : selectionInput(claimPayers, { required: true });
   const note = input({ required: true });
-  const fields = el('fieldset', { class: 'youlify-form-list-fields' }, claimFormSection(note, payer));
+  const section = compact ? formListSection('Claim details', formListRow(field('Review note', note))) : claimFormSection(note, payer);
+  const fields = el('fieldset', { class: 'youlify-form-list-fields' }, section);
   const message = el('p', { role: 'status' });
   const submit = button('Save review', { tone: 'solid', type: 'submit' });
-  const edit = button('Edit review', { tone: 'solid', onClick: () => setEditing(true) });
+  const edit = button('Edit', { tone: 'solid', onClick: () => setEditing(true) });
   const cancel = button('Cancel', { onClick: () => { load(); setEditing(false); } });
   const form = formList([fields, el('div', { class: 'youlify-form-list-actions' }, edit, cancel, submit)], {
-    state: 'locked', onSubmit: (event) => {
+    state: 'saved', onSubmit: (event) => {
       event.preventDefault();
-      saved = { payer: payer.value, note: note.value };
+      saved = { payer: payer?.value, note: note.value };
       setEditing(false);
       message.textContent = 'Sample review saved.';
     },
   });
-  function load() { payer.value = saved.payer; note.value = saved.note; }
+  function load() {
+    if (payer) payer.value = saved.payer;
+    note.value = saved.note;
+  }
   function setEditing(editing, focus = true) {
     fields.disabled = !editing;
     form.classList.toggle('is-editing', editing);
-    form.classList.toggle('is-locked', !editing);
+    form.classList.toggle('is-saved', !editing);
     edit.hidden = editing;
     submit.hidden = cancel.hidden = !editing;
-    if (focus) (editing ? payer : edit).focus();
+    if (editing) message.textContent = '';
+    if (focus) (editing ? payer ?? note : edit).focus();
   }
   load();
-  setEditing(false, false);
-  const readOnly = () => formList([formListSection('Payment details', el('dl', null, displayFormText('Expected payment', '$240.00'),
-    displayFormText('Payment received', '$145.00')))], { state: 'view-only' });
-  return primary ? stack(form, message) : readOnly();
+  setEditing(initiallyEditing, false);
+  return stack(form, message);
 }
 
 export function sliderExample(state) {
@@ -340,7 +348,7 @@ export function notificationPopupExample(state) {
 const primaryExamples = {
   Shadow: () => el('div', { class: 'shadow-sample youlify-shadow-small' }, 'Small shadow'),
   Divider: () => el('hr', { class: 'youlify-divider youlify-divider-primary' }),
-  'Icon Symbol': () => alertIcon('warning', 'Warning'),
+  'Instruction Icon Symbol': () => alertIcon('warning', 'Warning'),
   Checkbox: () => checkboxLabel('Select claim for review'),
   Chips: () => chip('Needs review', { withIcon: true }),
   Status: () => status('Needs review', 'threeQuarters'),
@@ -358,18 +366,47 @@ const primaryExamples = {
   'Page Header': pageHeaderExamples['Claim Detail · Complex'],
 };
 
+export function catalogSpecimen(record) {
+  switch (record.name) {
+    case 'Typography': return el('span', { class: 'youlify-type-h1' }, 'Ag');
+    case 'Colors': return row(COLOR_GROUPS.find(({ name }) => name === 'Blue').tokens.slice(1, 6).map(({ className }) =>
+      el('span', { class: 'catalog-swatch ' + className })));
+    case 'Icon': return row(icon('search', { size: 12 }), icon('Diamond'), icon('chevronRight'));
+    case 'Spacing': return row(...SPACING_TOKENS.filter(({ size }) => ['8px', '16px', '24px', '32px'].includes(size)).map(({ cssVar }) =>
+      el('span', { class: 'space-sample', style: { width: 'var(' + cssVar + ')' } })));
+    case 'Corner Radius': return row(...CORNER_TOKENS.filter(({ size }) => ['2px', '4px', '8px'].includes(size)).map(({ className }) =>
+      el('span', { class: 'corner-sample ' + className })));
+    case 'Logo': return youlifyLogo({ variant: 'primary-full', decorative: true });
+    case 'Button': return button('Save Changes', { tone: 'solid' });
+    case 'Information Icon Symbol': return row(informationIconSymbol('PNG'), informationIconSymbol('file-text', { tone: 'blue' }));
+    case 'Popup Window': return popupExample('warning', { state: 'Open' });
+    default: return specimen(record, { primary: true });
+  }
+}
+
+export function informationIconExample(variant) {
+  if (variant === 'Compact Blue') return row(informationIconSymbol('PNG', { tone: 'blue', size: 'small', label: 'PNG' }));
+  const tone = variant === 'White' ? 'neutral' : variant.toLowerCase();
+  return row(informationIconSymbol('file-text', { tone, label: variant + ' document symbol' }),
+    tone === 'neutral' && Object.keys(documentTypeGlyphs).map((name) => informationIconSymbol(name, { label: name })));
+}
+
 export function specimen(record, { primary = false, mode } = {}) {
   if (record.name === 'Chip') return chipFamilyExample(mode, { primary });
   if (Object.hasOwn(referenceSpecimens, record.name)) return referenceSpecimens[record.name]();
   if (primary && Object.hasOwn(primaryExamples, record.name)) return primaryExamples[record.name]();
   if (record.group === 'Foundations' || record.name === 'Shadow' || record.name === 'Divider') return foundation(record.name);
   switch (record.name) {
-    case 'Icon Symbol': return row(
+    case 'Instruction Icon Symbol': return row(
       alertIcon('warning', 'Warning'), alertIcon('delete', 'Delete'), alertIcon('error', 'Alert'),
       alertIcon('pending', 'Pending'), alertIcon('success', 'Success'), alertIcon('loading', 'Loading'),
       alertIcon('timeout', 'Time Out'), alertIcon('info', 'Number', { number: 1 }), alertIcon('info', 'Information'),
       alertIcon('error', 'Alert on white', { white: true }), alertIcon('success', 'Success on white', { white: true }),
       alertIcon('step-active', 'Step Active', { number: 1 }), alertIcon('step-inactive', 'Step Inactive', { number: 1 }));
+    case 'Information Icon Symbol': return stack(
+      row(...['neutral', 'blue', 'yellow', 'purple', 'green', 'pink'].map((tone) =>
+        informationIconSymbol('file-text', { tone, label: tone + ' document symbol' }))),
+      row(...Object.keys(documentTypeGlyphs).map((name) => informationIconSymbol(name, { label: name }))));
     case 'Profile Image': return profileImage();
     case 'Response': return response('Review saved.', 'success');
     case 'Breadcrumbs Item': return crumbs(true);
@@ -408,7 +445,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Radio Selection': return radioExample('Review team');
     case 'Toast': return stack(notificationPopupExample('Success'), notificationPopupExample('Failed'));
     case 'Card': return cardExample(mode?.id);
-    case 'Display Form Text': return el('dl', null, displayFormText('Payer', 'Blue Shield'));
+    case 'Form Display Text': return el('dl', null, displayFormText('Payer', 'Blue Shield'));
     case 'Filter Item': return filterExample(false);
     case 'Filter Bar & Dropdown Menu': return filterExample(true);
     case 'Slider': return sliderExample();
@@ -430,7 +467,8 @@ export function specimen(record, { primary = false, mode } = {}) {
     }
     case 'Progress Indicator': return progressExample(true);
     case 'Progress': return progressExample(false);
-    case 'Form List Row & Section': return claimFormSection(input({ value: 'Payment below expected amount' }), select(['Blue Shield', 'Aetna', 'Medicare']));
+    case 'Form List Row and Section': return claimFormSection(input({ value: 'Payment below expected amount' }),
+      selectionInput(claimPayers, { value: 'Blue Shield' }));
     case 'Conversation Text Blurb': return conversationTextBlurb('How many claims are awaiting review?');
     case 'Date Picker': return datePickerExample();
     case 'Page Header': return stack(Object.values(pageHeaderExamples).map((example) => example()));
@@ -439,7 +477,7 @@ export function specimen(record, { primary = false, mode } = {}) {
     case 'Message': return stack(el('p', { class: 'message-bubble' }, 'Show claims awaiting review.'), el('p', { class: 'message-bubble reply' }, '4 sample claims are awaiting review.'));
     case 'Pagination': return pagination({ total: 72 });
     case 'Popup Window': return popupExample(mode?.id, { primary });
-    case 'Upload File': return fileUploadExample();
+    case 'File Upload': return fileUploadExample();
     default: throw new Error('Missing specimen for ' + record.name);
   }
 }

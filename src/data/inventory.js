@@ -11,7 +11,7 @@ const interactive = new Set([
   'Radio Selection', 'Date Picker',
   'Log In', 'Filter Bar & Dropdown Menu', 'Form List', 'Primary Navigation', 'Secondary Navigation',
   'Analytics Chart', 'Heatmap', 'File Dropzone',
-  'Pagination', 'Popup Window', 'Upload File',
+  'Pagination', 'Popup Window', 'File Upload',
 ]);
 
 const registered = {

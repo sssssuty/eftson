@@ -10,12 +10,12 @@ const palette = ['primary-default', 'blue-600', 'blue-300', 'blue-400', 'purple-
 const color = (index) => graphColor(palette[index % palette.length]);
 const tint = (tone) => tone ? graphColor(tone) : null;
 
-export function metricCard(label, value, { glyph, detail } = {}) {
+export function metricCard(label, value, { glyph = 'Chart - Up', detail } = {}) {
   return el('div', { class: 'youlify-metric-card' },
-    glyph && icon(glyph),
-    el('span', { class: 'youlify-type-label-small-medium' }, label),
-    el('strong', { class: 'youlify-type-h6' }, value),
-    detail && el('small', { class: 'youlify-type-label-small-medium' }, detail));
+    el('div', { class: 'youlify-metric-card-heading' }, icon(glyph),
+      el('span', { class: 'youlify-type-label-medium-semibold' }, label)),
+    el('div', { class: 'youlify-metric-card-value' }, el('strong', { class: 'youlify-type-h4' }, value),
+      detail && el('small', { class: 'youlify-type-label-small-medium' }, detail)));
 }
 
 function lineOverlay(values, maximum, toneName) {

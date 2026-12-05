@@ -8,8 +8,8 @@
 .youlify-form-list-section { display: grid; justify-items: start; gap: var(--youlify-spacing-16); min-width: 0; }
 .youlify-form-list-section h3 { font: var(--youlify-type-label-xlarge-semibold); }
 .youlify-form-list-row { display: flex; flex-wrap: wrap; align-items: start; width: 100%; gap: var(--youlify-spacing-16); }
-.youlify-form-list-row > .native-field { flex: 1 1 min(220px, 100%); max-width: 220px; min-width: 0; }
-.youlify-form-list-row > .native-field:only-child { max-width: 692px; }
+.youlify-form-list-row > .native-field { flex: 1 1 min(12rem, 100%); min-width: 0; }
+.youlify-form-list-row > .native-field > .youlify-selection-input { width: 100%; }
 .youlify-form-list-actions { display: flex; justify-content: space-between; gap: var(--youlify-spacing-16); flex-wrap: wrap; }
 .youlify-form-list-fields { margin: 0; border: 0; padding: var(--youlify-spacing-0); min-width: 0; }
 .youlify-form-list-section dl { display: flex; flex-wrap: wrap; gap: var(--youlify-spacing-16); margin: 0; }

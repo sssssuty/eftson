@@ -1,8 +1,9 @@
 import { el } from '../../lib/dom.js';
 import { productGlyphs } from '../../data/product-icons.js';
 import { legacyGlyphs } from '../../data/legacy-icons.js';
+import { documentTypeGlyphs } from '../../data/document-type-icons.js';
 
-export const iconNames = [...Object.keys(productGlyphs), ...Object.keys(legacyGlyphs)];
+export const iconNames = [...Object.keys(productGlyphs), ...Object.keys(legacyGlyphs), ...Object.keys(documentTypeGlyphs)];
 
 const names = {
   add: 'Add',
@@ -32,19 +33,22 @@ export function icon(name, { size = 16, label } = {}) {
     'aria-label': label,
     role: label ? 'img' : null,
   };
-  if (Object.hasOwn(legacyGlyphs, glyph)) {
+  const isDocumentType = Object.hasOwn(documentTypeGlyphs, glyph);
+  if (isDocumentType || Object.hasOwn(legacyGlyphs, glyph)) {
     const namespace = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(namespace, 'svg');
-    for (const [attribute, value] of Object.entries({ ...attributes, viewBox: '0 0 24 24',
-      fill: 'none', stroke: 'currentColor', 'stroke-width': size === 12 ? '1' : '1.5',
-      'stroke-linecap': 'round', 'stroke-linejoin': 'round', focusable: 'false',
-    })) {
+    const appearance = isDocumentType ? { viewBox: '0 0 16 16', fill: 'currentColor' } : {
+      viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': size === 12 ? '1' : '1.5',
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    };
+    for (const [attribute, value] of Object.entries({ ...attributes, ...appearance, focusable: 'false' })) {
       if (value != null) svg.setAttribute(attribute, value);
     }
-    for (const [tag, geometry] of legacyGlyphs[glyph]) {
+    const shapes = isDocumentType ? documentTypeGlyphs[glyph].map((d) => ['path', { d }]) : legacyGlyphs[glyph];
+    for (const [tag, geometry] of shapes) {
       const shape = document.createElementNS(namespace, tag);
       for (const [attribute, value] of Object.entries(geometry)) shape.setAttribute(attribute, value);
-      shape.setAttribute('vector-effect', 'non-scaling-stroke');
+      if (!isDocumentType) shape.setAttribute('vector-effect', 'non-scaling-stroke');
       svg.append(shape);
     }
     return svg;

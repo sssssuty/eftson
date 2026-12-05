@@ -1,6 +1,3 @@
-import { button, el } from '../lib/dom.js';
-import { resolutionCardExample } from './card-specimens.js';
-import { appealLetterExample } from '../prototype/denial-workflow.js';
 import { analyticsChart, heatmap, rankedBreakdown } from './ui/analytics.js';
 import { heatmapSnapshot, paymentBubbleGraph } from './ui/alternate-graphs.js';
 import { fileDropzone } from './ui/workspace.js';
@@ -79,17 +76,3 @@ export const referenceStates = {
   'Ranked Breakdown': (state) => state === 'Selected' ? chosen(ranked()) : ranked(),
   'File Dropzone': dropzone,
 };
-
-export function referenceMiniature(view) {
-  if (view === 'payer-mix') return chart('Pie');
-  if (view === 'provider-payment') return chart('Horizontal');
-  if (view === 'denial-analysis') return matrix();
-  if (view === 'denial-dashboard') return chart('Semicircle');
-  if (view === 'claim-dashboard') return chart('Stacked');
-  if (view === 'procedure-price' || view === 'payment-overview') return chart('Vertical');
-  if (view === 'denial-queue') return el('div', { class: 'template-miniature-queue' },
-    ['ENC-10482 · Ready for submission', 'ENC-10483 · Missing information', 'ENC-10484 · Corrected claim'].map((label) =>
-      el('div', null, button(label, { tone: 'text', size: 'sm' }))));
-  if (view === 'medical-appeal') return appealLetterExample();
-  return resolutionCardExample(view === 'pending-resolution' ? 'Pending' : 'Review', { open: true });
-}

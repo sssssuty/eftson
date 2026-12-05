@@ -39,13 +39,14 @@ export function productFooter(primary, secondary) {
   return el('footer', { class: 'youlify-product-footer' }, el('span', null, primary), el('small', null, secondary));
 }
 
-export function displayFormText(label, value, { size = 'large' } = {}) {
-  return el('div', { class: 'youlify-display-form-text is-' + size },
-    el('dt', null, label), el('dd', null, value));
+export function displayFormText(label, value, { size = 'large', action, light = false } = {}) {
+  const stacked = action && value != null;
+  return el('div', { class: 'youlify-display-form-text is-' + size + (light ? ' is-light' : '') + (stacked ? ' has-stacked-action' : '') },
+    el('dt', null, label), el('dd', null, stacked ? el('span', null, value) : value, action));
 }
 
-export function card(title, content) {
-  return el('article', { class: 'youlify-information-card' }, el('h3', null, title), content);
+export function card(title, content, { heading = 'h3', href } = {}) {
+  return el(href ? 'a' : 'article', { class: 'youlify-information-card', href }, el(heading, null, title), content);
 }
 
 export function informationCard(title, entries) {

@@ -1,16 +1,22 @@
 import { workflowCopy } from '../data/writing-style.js';
-import { askAIConversation, patterns } from '../data/patterns.js';
+import { askAIConversation, findPattern } from '../data/patterns.js';
 import { makeSpec, validateSpec } from './spec.js';
 
 function block(id, type, props) {
   return { id, type, props };
 }
 
-export function makePatternSpec(id) {
-  const pattern = patterns.find((entry) => entry.id === id);
+export function makePatternSpec(id, { emptyNotes = false } = {}) {
+  const pattern = findPattern(id);
   if (!pattern) return null;
   const spec = makeSpec(pattern.template);
   const [heading] = spec.nodes;
+  heading.props.title = pattern.name;
+  heading.props.description = pattern.use;
+  if (['payment-summary', 'charges', 'quick-info'].includes(id)) {
+    spec.nodes = [heading, block(id, id, id === 'quick-info' && emptyNotes ? { emptyNotes } : {})];
+    return validateSpec(spec);
+  }
   const find = (type) => spec.nodes.find((node) => node.type === type);
   const queue = find('queue');
   const chart = find('chart');
@@ -23,9 +29,6 @@ export function makePatternSpec(id) {
   });
   const record = block('claim-record', 'record', { title: 'Payment details', claim: claimId });
   const form = block('claim-review', 'form', { title: 'Review missing information', claim: claimId, mode: 'review' });
-
-  heading.props.title = pattern.name;
-  heading.props.description = pattern.use;
 
   const layouts = {
     'analytics-dashboard': [metrics, chart],

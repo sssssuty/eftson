@@ -23,6 +23,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: npm test
       - run: npm run build
+        env:
+          YOULIFY_PLAYGROUND_API_URL: ${{ vars.YOULIFY_PLAYGROUND_API_URL }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

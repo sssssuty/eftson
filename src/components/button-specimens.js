@@ -4,9 +4,9 @@ import { icon } from './ui/icon.js';
 import { iconOnlyButton } from './ui/icon-only-button.js';
 
 const styles = [
-  { name: 'Primary', tone: 'solid', label: 'Save changes' },
+  { name: 'Primary', tone: 'solid', label: 'Save Changes' },
   { name: 'Secondary', tone: 'outline', label: 'Cancel' },
-  { name: 'Tertiary', tone: 'link', label: 'View details' },
+  { name: 'Tertiary', tone: 'link', label: 'View Details' },
 ];
 const stateClasses = { Hover: 'is-hover', Pressed: 'is-pressed', Focus: 'is-focus-preview' };
 

@@ -2,9 +2,9 @@ import { el, input } from '../../lib/dom.js';
 import { multiSelect, select } from './dropdown.js';
 import { inputTag, status, categoryTag } from './feedback.js';
 
-export function selectionInput(options, { label, value = '', state } = {}) {
+export function selectionInput(options, { label, value = '', state, required } = {}) {
   const control = select([{ value: '', label: 'Please select', disabled: true }, ...options], {
-    value, disabled: state === 'disabled', variant: 'input-element', trailingIcon: 'chevronRight',
+    value, required, disabled: state === 'disabled', variant: 'input-element', trailingIcon: 'chevronRight',
     'aria-label': label, 'aria-invalid': state === 'error' ? true : null,
     'data-input-element': '', 'data-input-state': state,
   });
@@ -12,15 +12,15 @@ export function selectionInput(options, { label, value = '', state } = {}) {
   return control;
 }
 
-export function shortTextInput({ label, value = '', state, inputMode } = {}) {
+export function shortTextInput({ label, value = '', state, inputMode, type = 'text', placeholder = 'Please enter' } = {}) {
   return input({
-    class: 'youlify-short-text-input', type: 'text', placeholder: 'Please enter', value, inputMode,
+    class: 'youlify-short-text-input', type, placeholder, value, inputMode,
     disabled: state === 'disabled', 'aria-label': label,
     'aria-invalid': state === 'error' ? true : null, 'data-input-element': '', 'data-input-state': state,
   });
 }
 
-export function multiSelectionInput(options, { state, values = [], label = 'Select tags' } = {}) {
+export function multiSelectionInput(options, { state, values = [], label = 'Select tags', onChange } = {}) {
   const disabled = state === 'disabled';
   const selected = new Set(values);
   const tags = el('div', { class: 'youlify-input-tags' });
@@ -31,6 +31,7 @@ export function multiSelectionInput(options, { state, values = [], label = 'Sele
     onToggle: (value) => {
       if (!selected.delete(value)) selected.add(value);
       sync();
+      onChange?.([...selected]);
     },
   });
   function sync() {
@@ -39,6 +40,7 @@ export function multiSelectionInput(options, { state, values = [], label = 'Sele
       onRemove: disabled ? undefined : () => {
         selected.delete(value);
         sync();
+        onChange?.([...selected]);
         picker.trigger.focus();
       },
     })));

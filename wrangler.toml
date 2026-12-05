@@ -1,0 +1,17 @@
+name = "youlify-playground"
+main = "server/playground.js"
+compatibility_date = "2026-12-04"
+
+[vars]
+OPENAI_MODEL = "gpt-5-mini"
+PLAYGROUND_ORIGINS = "https://eftson.com,https://www.eftson.com"
+
+[[ratelimits]]
+name = "PLAYGROUND_CLIENT_LIMIT"
+namespace_id = "202601"
+simple = { limit = 8, period = 60 }
+
+[[ratelimits]]
+name = "PLAYGROUND_SITE_LIMIT"
+namespace_id = "202602"
+simple = { limit = 40, period = 60 }

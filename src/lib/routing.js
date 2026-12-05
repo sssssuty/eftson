@@ -1,7 +1,7 @@
 import { allComponents, componentSlugs, slugRedirects } from '../data/components.js';
 import { buttonModes, cardModes, chipModes, dropdownItemModes, inputElementModes, popupModes } from '../data/componentNav.js';
 import { docs, legacyDocRoutes } from '../data/design.js';
-import { patterns } from '../data/patterns.js';
+import { findPattern } from '../data/patterns.js';
 
 const componentModes = new Map([
   ['Chip', chipModes],
@@ -26,7 +26,7 @@ export function parseRoute(hash = window.location.hash) {
   if (path === '/') return { section: 'home', title: 'Youlify Prototype', params };
   if (path === '/patterns') return { section: 'patterns', title: 'Patterns', params };
   if (path.startsWith('/patterns/')) {
-    const pattern = patterns.find(({ id }) => id === path.split('/').at(-1));
+    const pattern = findPattern(path.split('/').at(-1));
     if (pattern) return { section: 'patterns', title: pattern.name, params, pattern };
   }
   if (path === '/templates') return { section: 'templates', title: 'Templates', params };
@@ -48,11 +48,10 @@ export function parseRoute(hash = window.location.hash) {
     const modes = componentModes.get(title);
     if (modes) {
       const requestedMode = params.get('mode') || (slug === 'metric-card' ? 'metric-card' : title === 'Popup Window' ? 'warning' : null);
-      const mode = modes.find(({ id }) => id === requestedMode) || modes[0];
-      const resolutionVariant = title === 'Card' && mode.id === 'information-card'
-        && (slug === 'resolution-section' || params.get('variant') === 'resolution-section');
-      return { section: 'components', type: 'component', title, params,
-        mode: resolutionVariant ? { ...mode, variant: 'resolution-section' } : mode };
+      const agenticCard = title === 'Card' && (slug === 'agentic-process-card' || slug === 'resolution-section'
+        || (requestedMode === 'information-card' && params.get('variant') === 'resolution-section'));
+      const mode = modes.find(({ id }) => id === (agenticCard ? 'agentic-process-card' : requestedMode)) || modes[0];
+      return { section: 'components', type: 'component', title, params, mode };
     }
     if (title) return { section: 'components', type: 'component', title, params };
   }

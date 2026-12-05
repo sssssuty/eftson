@@ -39,18 +39,30 @@ async function inlineCss(path) {
   return stylesheet;
 }
 
-const [source, css] = await Promise.all([
-  file('index.html'), inlineCss(join(root, 'src/styles.css')), collectModules(entry),
+const [source, css, favicon] = await Promise.all([
+  file('index.html'), inlineCss(join(root, 'src/styles.css')), file('public/icons/diamond.svg'), collectModules(entry),
 ]);
 const html = source.replace(/\s*<!-- source-only:start -->[\s\S]*?<!-- source-only:end -->/g, '')
+  .replace('href="/icons/diamond.svg"', 'href="' + encode(mime.svg, favicon) + '"')
   .replace('<!-- standalone:head -->', () => '<style>\n' + css + '</style>\n    <script type="importmap">' + JSON.stringify({ imports }) + '</script>')
   .replace('<!-- standalone:body -->', () => '<script type="module">import ' + JSON.stringify(moduleName(entry)) + ';</script>');
 const standalone = 'Youlify Build.html';
 const output = join(root, 'dist');
+const api = process.env.YOULIFY_PLAYGROUND_API_URL;
+let publishedHtml = html;
+if (api) {
+  const endpoint = new URL(api);
+  const isLocalPreview = endpoint.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(endpoint.hostname);
+  if ((!isLocalPreview && endpoint.protocol !== 'https:') || endpoint.username || endpoint.password
+    || endpoint.pathname !== '/api/playground' || endpoint.search || endpoint.hash) {
+    throw new Error('YOULIFY_PLAYGROUND_API_URL must point to the HTTPS /api/playground endpoint.');
+  }
+  publishedHtml = html.replace('</head>', () => `  <meta name="youlify-playground-api" content="${endpoint.href}">\n  </head>`);
+}
 await mkdir(output, { recursive: true });
 await Promise.all([
   writeFile(join(root, standalone), html),
-  writeFile(join(output, 'index.html'), html),
+  writeFile(join(output, 'index.html'), publishedHtml),
   writeFile(join(output, standalone), html),
 ]);
 console.log('Created ' + standalone + ' (' + Math.round(Buffer.byteLength(html) / 1024) + ' KB).');

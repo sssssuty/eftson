@@ -10,6 +10,9 @@ import { editsNavigation, isNavigationRequest, navigationFromBrief } from './nav
 import { screenParts, screenTitle } from './screen-brief.js';
 
 const workflows = [
+  [/\bquick info\b/i, 'quick-info'],
+  [/\bpayment summary\b/i, 'payment-summary'],
+  [/\b(?:build|create|show|prototype)\s+(?:a\s+|the\s+)?charges\b|\bcharge (?:entry|correction)\b/i, 'charges'],
   [/eligibility checklist|prerequisite checklist|checklist|资格清单|检查清单/i, 'eligibility-checklist'],
   [/multi[ -]?step|wizard|分步|多步骤/i, 'appeal-wizard'],
   [/bulk (?:appeal|draft)|批量申诉/i, 'appeal-confirmation'],

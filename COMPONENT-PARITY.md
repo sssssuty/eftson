@@ -23,7 +23,8 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 
 | 条目 | 当前实现和核对范围 | 待核对 |
 | --- | --- | --- |
-| Icon Symbol | 11 个变体共用固定 24×24 容器（4px 内边距 + 16px 图标或数字），不随父级 grid/flex 拉宽。Loading 的沙漏每秒转动 180°，随后停留一秒。Loading / Warning Popup 和 Playground 复用同一个 Atom。 | 各业务场景中的引用。 |
+| Instruction Icon Symbol | 11 个变体共用固定 24×24 容器（4px 内边距 + 16px 图标或数字），不随父级 grid/flex 拉宽。Loading 的沙漏每秒转动 180°，随后停留一秒。Loading / Warning Popup 和 Playground 复用同一个 Atom。 | 各业务场景中的引用。 |
+| Information Icon Symbol | 32×32 圆角方形，包含描边款和五种配色。File Upload 使用文档类型图标。 | — |
 | Breadcrumbs Item | 有默认和当前项样式，使用现有 14/20 Elza。 | 选中、悬停、长标签截断。 |
 | Button | Text Button 的大、中、小高度为 48、40、28px。详情页按 RCM 和 Onboarding and Patient 切换，并保留无图标、前置图标和后置图标示例。已在浏览器核对两组 Primary 的默认色和 Primary、Secondary 的悬停、按下与禁用状态。 | 各业务页面使用的按钮是否已接入其平台配色。 |
 | Date Button | 18 × 20px，覆盖已选和未选的默认、悬停、按下六种状态。Date Picker 的日历日期复用此 Atom，数字下移 1px 以对齐视觉中心。已在浏览器核对状态、键盘移动和范围选择。 | 其余真实业务页面的日期选择场景。 |
@@ -62,7 +63,7 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Tooltips | Gray-800、16px 内边距、4px 圆角和 10×6px 指针。直接展示六个尖角方向。 | —。 |
 | Progress | 表格的 Progress 单元格复用 117×6px 线形进度条。 | — |
 | Progress Indicator | 直径 180px 和 64px 的环形示例，表格共用 117×6px 线形进度条。 | 精确弧端、动态阶段、百分比和颜色组合。 |
-| Steps | 纵向排列，编号复用 Icon Symbol 的 Step Active 和 Step Inactive 变体。 | — |
+| Steps | 纵向排列，编号复用 Instruction Icon Symbol 的 Step Active 和 Step Inactive 变体。 | — |
 | Radio Selection | 已共用 Radio，提供选项组。 | 字体、行高、行容器和说明文字。 |
 | Form List Row & Section | 分组标题 18/24、分组和多字段间距 16px。普通多字段宽 220px，单字段可展至 692px。 | 带附加操作的行、提示、必填和错误的组合。 |
 
@@ -86,7 +87,7 @@ Figma 记录可直接打开 [Typography](https://www.figma.com/design/jZ0HJLMQ4s
 | Button Tab | 双项示例为 108 × 40px，内边距和项间距均为 4px，仅用于同一数据的两种可视化。整组禁用时保留当前选中样式。 | — |
 | Primary Table | 由 Table Header Cell 和 Table Content Cell 组成。表头 60px、内容行 60px、复选框列 44px。 | — |
 | Secondary Table | 展开行内的明细表，复用表头与内容单元格。 | Figma 11 列二级表的完整内容、动作与窄屏视觉。 |
-| Upload File | 展示 Attached、Uploading、Complete、Failed 和 Disabled，支持样本文件下载及移除。 | 状态与实际上传服务的联动。 |
+| File Upload | 展示 Attached、Uploading、Complete、Failed 和 Disabled，支持样本文件下载及移除。 | 状态与实际上传服务的联动。 |
 
 ## Graphs
 

@@ -64,8 +64,8 @@ export const componentGroups = [
   {
     title: 'Atoms',
     items: [
-      'Icon Symbol', 'Breadcrumbs Item', 'Button', 'Button Tab Item', 'Checkbox',
-      'Dropdown Menu Item', 'Divider', 'Inline Feedback', 'Form Input Element', 'Chip', 'Message Box',
+      'Instruction Icon Symbol', 'Information Icon Symbol', 'Breadcrumbs Item', 'Button', 'Button Tab Item', 'Checkbox',
+      'Dropdown Menu Item', 'Divider', 'Inline Feedback', 'Form Input Element', 'Form Display Text', 'Chip', 'Message Box',
       'Primary Navigation Section Label', 'Navigation Profile',
       'Primary Navigation Option', 'Secondary Navigation Option', 'Response', 'Status', 'Input Tag', 'Category Tag', 'Underline Tabs Item',
       'Table Header Cell', 'Table Content Cell', 'Heatmap Cell',
@@ -75,10 +75,10 @@ export const componentGroups = [
   {
     title: 'Molecules',
     items: [
-      'Breadcrumbs', 'Card', 'Display Form Text', 'Form Input',
+      'Breadcrumbs', 'Card', 'Form Input',
       'Dropdown Menu', 'Filter Item', 'Slider', 'Toast', 'Warning Banner',
       'Footer', 'Tooltips', 'Progress', 'Progress Indicator', 'Steps',
-      'Radio Selection', 'Form List Row & Section', 'Navigation Header', 'Navigation Section', 'Navigation Footer',
+      'Radio Selection', 'Form List Row and Section', 'Navigation Header', 'Navigation Section', 'Navigation Footer',
     ],
   },
   {
@@ -86,7 +86,7 @@ export const componentGroups = [
     items: [
       'Button Tab', 'Conversation Text Blurb', 'Date Picker', 'Page Header', 'Log In',
       'Filter Bar & Dropdown Menu', 'Form List', 'Message', 'Primary Navigation', 'Secondary Navigation', 'Pagination',
-      'Popup Window', 'Primary Table', 'Secondary Table', 'Upload File',
+      'Popup Window', 'Primary Table', 'Secondary Table', 'File Upload',
       'Underline Tab',
     ],
   },
@@ -95,7 +95,6 @@ export const componentGroups = [
 
 export const componentSlugs = {
   'Date Picker': 'date-picker',
-  'Display Form Text': 'display-form-text',
   'Breadcrumbs Item': 'breadcrumbs-item',
   Breadcrumbs: 'breadcrumbs',
   'Dropdown Menu': 'dropdown-menu',
@@ -103,7 +102,7 @@ export const componentSlugs = {
   'Filter Bar & Dropdown Menu': 'filter-bar-dropdown-menu',
   'Filter Item': 'filter-item',
   'Form List': 'form-list',
-  'Form List Row & Section': 'form-list-row-section',
+  'Form List Row and Section': 'form-list-row-section',
   'Log In': 'log-in',
   'Page Header': 'page-header',
   'Popup Window': 'popup-window',
@@ -115,10 +114,13 @@ export const componentSlugs = {
 
 /** Previous component URLs mapped to current catalog titles */
 export const slugRedirects = {
+  'upload-file': 'File Upload',
+  'display-form-text': 'Form Display Text',
   navigation: 'Primary Navigation',
   'navigation-section-label': 'Primary Navigation Section Label',
   'character-count': 'Inline Feedback',
   'resolution-section': 'Card',
+  'agentic-process-card': 'Card',
   table: 'Primary Table',
   'data-table': 'Primary Table',
   'table-cell': 'Table Content Cell',
@@ -148,7 +150,8 @@ export const slugRedirects = {
   switch: 'Toggle',
   tooltip: 'Tooltips',
   tooltips: 'Tooltips',
-  'alert-icon': 'Icon Symbol',
+  'alert-icon': 'Instruction Icon Symbol',
+  'icon-symbol': 'Instruction Icon Symbol',
   'system-notification-popup': 'Toast',
   alert: 'Toast',
   modal: 'Popup Window',
@@ -197,7 +200,8 @@ export const componentDescriptions = {
   'Heatmap Cell': 'A read-only value or a drill-down action on a colored table cell.',
   'Secondary Table': 'Nested table for line items associated with a parent record.',
   'Toast': 'Feedback for successful and failed actions.',
-  'Icon Symbol': 'Status glyph paired with system notifications.',
+  'Instruction Icon Symbol': 'Signal an action or communicate a status alongside a message.',
+  'Information Icon Symbol': 'Identify a file type or other detail at a glance.',
   'Profile Image': 'A profile image for a person or account.',
   Logo: 'Official Youlify wordmarks and pictorial marks for light and dark surfaces.',
   'Primary Navigation Option': 'Icon and label for a destination in the dark navigation rail.',
@@ -215,13 +219,13 @@ export const componentDescriptions = {
   'Line Chart': 'Track trends over a continuous axis.',
   'Area Chart': 'Emphasize magnitude over time with a filled line series.',
   'Date Picker': 'Choose a date or date range.',
-  'Display Form Text': 'Read-only form field presentation for values and labels.',
+  'Form Display Text': 'Read-only form field presentation for values and labels.',
   'Dropdown Menu': 'A floating surface that groups related options or actions.',
   'Filter Bar & Dropdown Menu': 'Filter controls composed with dropdown menus for list refinement.',
   'Filter Item': 'A single filter chip or control inside a filter bar.',
   Footer: 'Page or app footer with secondary navigation and legal links.',
   'Form List': 'Stacked form sections for multi-field data entry.',
-  'Form List Row & Section': 'Row and section building blocks inside a form list.',
+  'Form List Row and Section': 'Row and section building blocks inside a form list.',
   Icon: 'Product symbols use a consistent scale and accessible labels when they communicate meaning.',
   'Form Input': 'Labeled fields for a single choice, multiple tags, short text, or longer notes.',
   'Form Input Element': 'Selection, tag selection, short text inputs, text areas, and input labels.',
@@ -248,7 +252,7 @@ export const componentDescriptions = {
   'Button Tab': 'Switch between two visualizations of the same data using a compact icon-only group.',
   Toggle: 'Toggle between two states.',
   Tooltips: 'A short explanation with a directional pointer.',
-  'Upload File': 'Displays an individual file, its upload status, and attachment actions.',
+  'File Upload': 'Displays an individual file, its upload status, and attachment actions.',
   'Warning Banner': 'Surface an important warning without blocking the task.',
 };
 
@@ -258,9 +262,9 @@ export const wideSpecimens = new Set([
   'Table Content Cell',
   'Secondary Table',
   'Form List',
-  'Form List Row & Section',
+  'Form List Row and Section',
   'Filter Bar & Dropdown Menu',
-  'Upload File',
+  'File Upload',
   'Log In',
   'Primary Navigation',
   'Page Header',
@@ -389,6 +393,23 @@ export const contrastRows = {
 };
 
 export const bestPractices = {
+  'Metric Card': {
+    do: ['Use Metric Cards only on data visualization dashboards. Show one KPI per card and include an icon that represents the measure.'],
+  },
+  'Form List Row and Section': {
+    do: [
+      'Group fields around one task and give each section a descriptive heading, such as Claim Details.',
+      'Use Spacing-16 (16 px) between fields on the same row, between rows and wrapped fields, and between the heading and the first row.',
+      'Keep labels visible above their inputs with Spacing-12 (12 px). Place help and error text directly below the field it describes.',
+      'Use one column by default. Put closely related short fields side by side when space allows, and preserve their reading and tab order when they wrap.',
+    ],
+    dont: [
+      'Put unrelated fields on the same row just to fill space.',
+      'Force fixed maximum widths or squeeze long entries into short fields. Give a review note its own row.',
+      'Use placeholder text as the only label or separate feedback from the field it describes.',
+      'Reorder fields on narrow screens or require horizontal scrolling to complete a section.',
+    ],
+  },
   default: {
     do: [
       'Keep labels short and action-oriented.',
@@ -413,7 +434,7 @@ export const bestPractices = {
       'Use icons alone for critical meaning without a text label.',
     ],
   },
-  'Icon Symbol': {
+  'Instruction Icon Symbol': {
     do: [
       'Keep the disc at 24 × 24 px with a 16 × 16 px glyph and 4 px padding.',
       'Place the disc above the title in Warning and Loading popups, or beside copy in Toast and Alert.',
@@ -422,7 +443,7 @@ export const bestPractices = {
     dont: [
       'Stretch the disc to fill a grid or flex track (width becomes a filled pill).',
       'Set width to 100% or remove the fixed disc size.',
-      'Use Icon Symbol as a decorative background strip.',
+      'Use the disc as a decorative background strip.',
     ],
   },
   Divider: {
@@ -475,6 +496,7 @@ export const bestPractices = {
   },
   Button: {
     do: [
+      'Always write Text Button labels in title case, as in “Save Changes” and “View Details.”',
       'Use Corner-4 on large buttons.',
       'Use Corner-2 on medium and small buttons only.',
       'Render leading and trailing icons with Icon foundation classes (.youlify-icon).',

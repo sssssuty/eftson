@@ -13,7 +13,8 @@ function catalogEntry(page, mode) {
 }
 
 export function catalogComponent(page, mode) {
-  const name = page === 'Navigation' ? 'Primary Navigation' : page;
+  const previousNames = { Navigation: 'Primary Navigation', 'Upload File': 'File Upload', 'Icon Symbol': 'Instruction Icon Symbol' };
+  const name = Object.hasOwn(previousNames, page) ? previousNames[page] : page;
   return playgroundCatalog.find((entry) => entry.page === name && entry.mode?.id === mode);
 }
 
@@ -27,7 +28,7 @@ const intents = {
   'Warning Banner': /\b(?:warn(?:ing)? (?:users )?(?:above|at the top)|show (?:an? )?(?:inline|dismissible) warning|keep (?:an? )?(?:actionable )?warning visible)\b|警告横幅/i,
   'Message Box': /\b(?:compose (?:a )?message|message composer)\b|消息输入框/i,
   'File Dropzone': /\bdrag (?:and drop |files?)|\bdrop files\b|拖拽上传/i,
-  'Upload File': /\b(?:attach|upload) (?:an? |supporting )?(?:file|document|attachment)s?\b|上传(?:文件|附件)/i,
+  'File Upload': /\b(?:attach|upload) (?:an? |supporting )?(?:file|document|attachment)s?\b|上传(?:文件|附件)/i,
   'Log In': /\b(?:sign in|login|log in|enter credentials)\b|登录/i,
   'Line Graph': /\b(?:line chart|trend over time)\b|折线图/i,
   'Vertical Bar Chart': /\bcolumn chart\b|柱状图/i,

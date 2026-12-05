@@ -1,4 +1,6 @@
 import { workflowCopy } from '../data/writing-style.js';
+import { chargesPattern, paymentSummaryPattern } from '../components/claim-payment-patterns.js';
+import { quickInfoPattern } from '../components/quick-info-pattern.js';
 import { dismissibleWarning, specimen } from '../components/specimens.js';
 import { catalogComponent } from './catalog.js';
 import { navigationExample } from '../components/navigation-specimens.js';
@@ -405,11 +407,12 @@ function renderChecklist({ id, props }, runtime) {
     }))));
 }
 
-export function renderPrototype(spec, runtime = makeRuntime(), { embedded = false, renderPopup = popupPreview } = {}) {
+export function renderPrototype(spec, runtime = makeRuntime(), { embedded = false, renderPopup = popupPreview, showHeading = true } = {}) {
   const hooks = {};
   const popupOnly = embedded && spec.template === 'popup-window';
   const workspace = spec.nodes.some(({ type }) => ['analytics-report', 'denial-queue', 'denial-resolution'].includes(type));
-  const parts = (popupOnly ? spec.nodes.slice(1) : spec.nodes).map((node) => {
+  const nodes = popupOnly ? spec.nodes.slice(1) : spec.nodes;
+  const parts = nodes.filter((node) => showHeading || node.type !== 'heading').map((node) => {
     const props = node.props;
     let piece;
     switch (node.type) {
@@ -419,6 +422,9 @@ export function renderPrototype(spec, runtime = makeRuntime(), { embedded = fals
             props.description && el('p', { class: 'youlify-type-label-medium-medium' }, props.description))
           : workspace ? renderWorkspaceHeading(spec, runtime) : pageHeader(props.title, props.description);
         break;
+      case 'payment-summary': piece = paymentSummaryPattern(); break;
+      case 'charges': piece = chargesPattern(); break;
+      case 'quick-info': piece = quickInfoPattern(props); break;
       case 'atom-section': piece = renderAtomSection(node, runtime); break;
       case 'catalog-component': piece = renderCatalogComponent(props); break;
       case 'navigation': piece = navigationExample({ groups: props.groups }); break;
@@ -441,10 +447,10 @@ export function renderPrototype(spec, runtime = makeRuntime(), { embedded = fals
     return piece;
   });
   if (hooks.currentPayer) hooks.showPayer?.(hooks.currentPayer());
-  const layout = !popupOnly && spec.layout ? spec.layout.map((row) => {
-    const blocks = row.map((id) => parts.find((part) => part.dataset.component === id));
-    return blocks.length === 1 ? blocks[0] : el('div', { class: 'prototype-layout-row' }, blocks);
-  }) : parts;
+  const layout = !popupOnly && spec.layout ? spec.layout
+    .map((row) => row.map((id) => parts.find((part) => part.dataset.component === id)).filter(Boolean))
+    .filter((row) => row.length)
+    .map((row) => row.length === 1 ? row[0] : el('div', { class: 'prototype-layout-row' }, row)) : parts;
   const channels = spec.appearance.primary.slice(1).match(/../g).map((hex) => Number.parseInt(hex, 16) / 255)
     .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];

@@ -19,3 +19,14 @@ The component registry is in `src/prototype/spec.js`. The local Playground build
 Use synthetic records in prototypes. The preview simulates state changes in the browser.
 
 In an exported review HTML file, links between the included templates open in the same file. Use **Back to shared prototype** to return to the original snapshot.
+
+## Conversational Playground deployment
+
+The GitHub Pages build can send Playground turns to a Cloudflare Worker. The Worker uses the OpenAI Responses API to choose a reply or a supported prototype action. The existing Youlify builder and validator apply actions, and the browser renders the validated result. The conversation stays in the current tab and sends the last six exchanges and the current prototype with each turn. Use synthetic data.
+
+1. Create an OpenAI API project with model access and billing enabled. Create a project API key and store it as the Worker's `OPENAI_API_KEY` secret.
+2. In the Cloudflare account that will host the API, use Wrangler 4.36 or newer to run `wrangler deploy` from this repository. Set the secret in Cloudflare Workers or by running `wrangler secret put OPENAI_API_KEY` and entering the key at its prompt. `wrangler.toml` lists permitted browser origins and configures per-client and site-wide rate limits. The limits apply per Cloudflare location.
+3. In the GitHub repository's Actions variables, set `YOULIFY_PLAYGROUND_API_URL` to the deployed Worker's HTTPS URL ending in `/api/playground`. Run **Deploy GitHub Pages** again so the website includes that endpoint. The URL is public configuration. Keep the API key in the Worker.
+4. On the deployed Playground, try **Build Quick Info**, **What can I do in Notes?**, and **Make Notes the default tab**. The middle turn should answer without adding a preview, and the last turn should open Notes in the revised preview.
+
+Without the endpoint variable, the site uses the local Playground builder. The standalone HTML download also uses the local builder.

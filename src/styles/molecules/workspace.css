@@ -11,6 +11,7 @@
 .youlify-resolution-section > summary::-webkit-details-marker { display: none; }
 .youlify-resolution-section[open] > summary .youlify-icon { transform: rotate(90deg); }
 .youlify-resolution-body { display: grid; gap: var(--youlify-spacing-24); padding: var(--youlify-spacing-0) var(--youlify-spacing-24) var(--youlify-spacing-24); }
+.youlify-resolution-body > p { color: var(--youlify-color-gray-500); font: var(--youlify-type-label-medium-medium); }
 .youlify-file-dropzone { display: grid; gap: var(--youlify-spacing-8); }
 .youlify-file-dropzone-target {
   display: grid; justify-items: center; align-content: center; min-height: 168px; gap: var(--youlify-spacing-8);
@@ -38,6 +39,18 @@
 .youlify-claim-comparison-fields { display: grid; gap: var(--youlify-spacing-12); min-width: 0; }
 .youlify-claim-comparison-fields dl { display: flex; flex-wrap: wrap; margin: 0; gap: var(--youlify-spacing-16); }
 .youlify-claim-comparison-row.is-new dd { color: var(--youlify-color-primary-default); }
+.agentic-claim-comparison { container-type: inline-size; }
+.agentic-recommendations { display: grid; gap: var(--youlify-spacing-16); margin: 0; }
+.agentic-claim-change { color: var(--youlify-color-primary-default); }
+.youlify-claim-comparison-fields .agentic-charge-line {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+}
+.agentic-statement { display: grid; justify-items: start; gap: var(--youlify-spacing-16); width: min(100%, 640px); }
+.agentic-statement > .youlify-tab-section { width: 100%; }
+.agentic-statement .youlify-information-card dl { display: grid; }
+@container (min-width: 730px) {
+  .agentic-charge-line + .agentic-charge-line dt { position: absolute; clip-path: inset(50%); }
+}
 @container (max-width: 520px) {
   .youlify-claim-comparison-row { grid-template-columns: minmax(0, 1fr); }
 }

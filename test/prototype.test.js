@@ -110,7 +110,7 @@ test('every catalog entry has a measurement target and usage', () => {
   assert.deepEqual(Object.keys(componentDetails).sort(), inventory.map(({ name }) => name).sort());
   for (const [name, [selector, usage, states]] of Object.entries(componentDetails)) {
     assert.ok(selector && usage, name);
-    if (['Tooltips', 'Dropdown Menu'].includes(name)) assert.deepEqual(states, {});
+    if (['Tooltips', 'Dropdown Menu', 'Information Icon Symbol'].includes(name)) assert.deepEqual(states, {});
     else assert.ok(Object.keys(states).length, name);
   }
 });
@@ -153,8 +153,9 @@ test('catalog usage resolves direct consumers across detail pages', () => {
   assert.deepEqual(catalogComponentConsumers('Breadcrumbs Item'), [{
     name: 'Breadcrumbs', page: 'Breadcrumbs', mode: null, group: 'Molecules',
   }]);
-  assert.deepEqual(catalogComponentConsumers('Form Input Element', 'selection').map(({ name }) => name), ['Form Input', 'Pagination']);
-  assert.ok(catalogComponentConsumers('Icon Symbol').some(({ mode }) => mode === 'warning'));
+  assert.deepEqual(catalogComponentConsumers('Form Input Element', 'selection').map(({ name }) => name), ['Form Input', 'Form List Row and Section', 'Pagination']);
+  assert.ok(catalogComponentConsumers('Instruction Icon Symbol').some(({ mode }) => mode === 'warning'));
+  assert.deepEqual(catalogComponentConsumers('Information Icon Symbol').map(({ name }) => name), ['File Upload']);
   assert.ok(catalogComponentConsumers('Profile Image').some(({ name }) => name === 'Navigation Profile'));
   assert.deepEqual(catalogComponentConsumers('Navigation Profile').map(({ name }) => name), ['Navigation Header', 'Navigation Footer']);
   assert.ok(compositionTags('Primary Navigation').atoms.some(({ name }) => name === 'Navigation Profile'));
@@ -168,14 +169,14 @@ test('sidebar suggests catalog names and filters selected names or dependencies'
   const items = (query, operator) => searchComponentSidebar(query, operator).flatMap(({ items }) => items);
   assert.equal(componentNameSuggestions(' PoP ')[0], 'Popup Window');
   assert.ok(componentNameSuggestions('toast').includes('Toast'));
-  assert.ok(componentNameSuggestions('symbol').includes('Icon Symbol'));
+  assert.ok(componentNameSuggestions('symbol').includes('Instruction Icon Symbol'));
   assert.ok(componentNameSuggestions('pop').includes('Warning Popup'));
   assert.ok(componentNameSuggestions('text').includes('Text Button'));
   assert.deepEqual(componentNameSuggestions('Typography'), []);
   const contains = items('Text Button', 'includes').map(({ name }) => name);
   assert.ok(contains.includes('Page Header'));
   assert.ok(items('Table Content Cell', 'includes').find(({ name }) => name === 'Table').children.includes('Primary Table'));
-  assert.ok(!contains.includes('Upload File'));
+  assert.ok(!contains.includes('File Upload'));
   assert.ok(!contains.includes('Button'));
   const checkbox = items('Checkbox', 'includes').find(({ name }) => name === 'Dropdown Menu Item');
   assert.deepEqual(checkbox.variants.map(({ name }) => name), ['Multi-Select']);
@@ -191,14 +192,21 @@ test('templates, patterns, and component routes resolve after the migration', ()
     assert.equal(parseRoute('#/patterns/' + id).pattern.id, id);
     assert.deepEqual(validateSpec(makePatternSpec(id)), makePatternSpec(id));
   }
+  assert.deepEqual(validatePlaygroundSpec(makePatternSpec('quick-info', { emptyNotes: true })).nodes.at(-1).props, { emptyNotes: true });
+  assert.equal(createPrototype('Build a Quick Info pattern.').nodes.at(-1).type, 'quick-info');
   for (const record of inventory) assert.equal(parseRoute(componentHref(record.name)).title, record.name);
   assert.equal(parseRoute('#/components/conversational-ai').title, 'Conversation Text Blurb');
   assert.equal(parseRoute('#/components/data-table').title, 'Primary Table');
-  assert.equal(parseRoute('#/components/resolution-section').mode.variant, 'resolution-section');
+  assert.equal(componentHref('File Upload'), '#/components/file-upload');
+  assert.equal(parseRoute('#/components/upload-file').title, 'File Upload');
+  for (const route of ['resolution-section', 'agentic-process-card', 'card?mode=information-card&variant=resolution-section']) {
+    assert.equal(parseRoute('#/components/' + route).mode.id, 'agentic-process-card');
+  }
   for (const slug of ['quick-info', 'data-visualization-axis', 'claim-comparison', 'document-preview', 'product-sidebar', 'upload-file-window', 'upload-download']) {
     assert.equal(parseRoute('#/components/' + slug).section, 'missing');
   }
-  assert.equal(parseRoute('#/components/alert-icon').title, 'Icon Symbol');
+  assert.equal(parseRoute('#/components/alert-icon').title, 'Instruction Icon Symbol');
+  assert.equal(parseRoute('#/components/icon-symbol').title, 'Instruction Icon Symbol');
   assert.equal(parseRoute('#/components/corner').title, 'Corner Radius');
   assert.equal(parseRoute('#/components/system-notification-popup').title, 'Toast');
   assert.equal(parseRoute('#/components/button').mode.name, 'Text Button');
@@ -287,10 +295,14 @@ test('Playground matches the complete catalog, including variants, by name and U
       assert.ok(playgroundCatalog.some((entry) => entry.page === family.name && entry.mode?.id === mode.id));
     }
   }
-  const draft = createPrototype('Build a screen with a Payment Card, Bar and Line Chart, and Upload File.');
+  const draft = createPrototype('Build a screen with a Payment Card, Bar and Line Chart, and File Upload.');
   assert.deepEqual(draft.nodes.slice(1).map(({ props }) => props), [
-    { page: 'Card', mode: 'payment-card' }, { page: 'Bar and Line Chart' }, { page: 'Upload File' },
+    { page: 'Card', mode: 'payment-card' }, { page: 'Bar and Line Chart' }, { page: 'File Upload' },
   ]);
+  assert.equal(createPrototype('Add Upload File.').nodes[1].props.page, 'File Upload');
+  const previous = structuredClone(draft);
+  previous.nodes.at(-1).props.page = 'Upload File';
+  assert.doesNotThrow(() => validatePlaygroundSpec(previous));
   const prompt = 'Keep frequent filters visible and make applied criteria reversible.';
   assert.ok(matchCatalog(prompt).some(({ entry, source }) => entry.name === 'Filter Bar & Dropdown Menu' && source === 'usage'));
   assert.equal(createPrototype(prompt).nodes[1].props.page, 'Filter Bar & Dropdown Menu');

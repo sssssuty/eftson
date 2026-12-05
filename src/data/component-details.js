@@ -5,19 +5,21 @@ const menuStates = {
   Hover: 'Blue-50 for an available option and Blue-200 for a selected option.',
   Pressed: 'Blue-100 for an available option and Blue-200 for a selected option.',
 };
-const chips = ['.youlify-chip', 'Use a chip for a compact option users can toggle.', {
-  Default: 'Outlined pill.', Hover: 'Light fill with a colored outline.', Pressed: 'Stronger tinted fill.',
-  Selected: 'Tinted fill remains after activation.', Disabled: 'Gray-500 text and Gray-100 outline.',
+const chips = ['.youlify-chip', 'Use Functional Chips for toggleable workflow options or filters. Use blue for RCM and orange for Claim Whisper. Size the width to the label and visible icons.', {
+  Default: 'Available in outlined and filled styles.', Hover: 'A platform-colored outline appears.',
+  Pressed: 'The platform tint and darker text indicate a press.', Selected: 'The platform fill indicates selection.',
+  Disabled: 'Gray-500 text with a Gray-100 outline or fill.', Error: 'An outlined chip uses a Red-Medium border.',
 }, {
-  Large: [['Content gap', '12 px']],
-  Medium: [['Content gap', '8 px']],
-  Small: [['Content gap', '8 px']],
+  Large: null,
+  Medium: null,
+  Small: null,
 }];
 export const chipFamilyDetails = {
-  'tag-chips': ['.youlify-chip', 'Use a Tag Chip to select a named category. Keep the label visible so the category does not depend on color.', {
-    Default: 'Tinted 40 px pill with a Diamond icon.',
-    Hover: 'A palette-colored outline appears.',
-    Selected: 'A trailing checkmark and outline indicate selection.',
+  'tag-chips': ['.youlify-chip', 'Use a Tag Chip to select a named category. Keep the label visible so the category does not depend on color. The width follows the label and expands to fit the checkmark when selected.', {
+    Default: 'Light tint with a leading Diamond icon.',
+    Hover: 'A deeper tint and palette-colored outline appear.',
+    Pressed: 'The deeper tint and outline stay visible during the press.',
+    Selected: 'A deeper tint and trailing checkmark indicate selection.',
     Disabled: 'Gray-100 fill and Gray-500 text.',
   }],
   'color-chips': ['.youlify-chip', 'Use a Color Chip to select a palette color. Give each swatch an accessible color name.', {
@@ -65,7 +67,7 @@ const table = ['.youlify-data-table', 'Use a Primary Table to scan and compare r
 
 const fieldStates = {
   Default: 'Gray-0 surface with a Gray-500 instruction.',
-  Hover: 'The border darkens while the instruction stays Gray-500.',
+  Hover: 'The border changes to Gray-400 while the instruction stays Gray-500.',
   Focus: 'A Gray-200 ring identifies the focused field.',
   Filled: 'The field displays the entered value.',
   Error: 'A Red-Dark border and a Red-Light ring identify the error.',
@@ -77,27 +79,31 @@ export const inputElementDetails = {
     { ...fieldStates, Filled: 'The selected text, tag, or status replaces the instruction.' },
     { Standard: [['Arrow size', '16 px'], ['Arrow direction', 'Right when closed, down when open']] }],
   'tag-selection': ['.youlify-multi-input', 'Use Tag Selection when the user can choose several tags.',
-    { ...fieldStates, Filled: 'Selected tags can be removed individually.', Wrapped: 'The field grows as tags wrap.' },
+    { ...fieldStates, Filled: 'Selected tags can be removed individually.', Overflow: 'Scroll horizontally to see more selected tags. The picker stays visible.' },
     { Standard: [['Tag height', '24 px'], ['Tag gap', '8 px']] }],
   'short-text-input': ['.youlify-short-text-input', 'Use Short Text Input for a single line of text.', fieldStates],
   'input-label': ['.youlify-input-label', 'Always use title case for Input Labels, as in “Review Note” or “Date of Service.” Place the visible label above its control and associate the two so assistive technology can identify the field.', { Default: 'Label Medium Semibold.' }],
   'text-area': ['.youlify-textarea-input', 'Use Text Area to enter several lines. Longer text scrolls within the field.', {
-    Default: fieldStates.Default, Filled: fieldStates.Filled, Disabled: fieldStates.Disabled,
+    Default: fieldStates.Default, Hover: fieldStates.Hover, Filled: fieldStates.Filled, Disabled: fieldStates.Disabled,
   }],
 };
 
 const informationCardDetails = ['.youlify-information-card', 'Group closely related read-only fields inside one surface.', { Default: 'Gray-0 surface with a Gray-100 outline.' }, { Standard: [['Section gap', '24 px'], ['Width', 'Follows the layout']] }];
 
 export const cardFamilyDetails = {
-  'information-card': [...informationCardDetails.slice(0, 3), {
-    ...informationCardDetails[3],
-    'Resolution Section': [['Default surface', 'Gray-0'], ['Review surface', 'Blue-50'], ['Pending surface', 'Red-Light']],
+  'information-card': informationCardDetails,
+  'agentic-process-card': ['.youlify-resolution-section', 'Use an Agentic Process Card to present a step in a claim resolution. Use Display for routine review, Highlight to draw attention to a recommendation, and Missing Information to request a supporting file.', {
+    Display: 'Gray-0 surface with a summary, corrected claim, or patient statement.',
+    Highlight: 'Blue-50 surface with the same three content variants.',
+    'Missing Information': 'Red-Light surface with one File Dropzone.',
   }],
   'onboarding-progress-card': ['.youlify-onboarding-card',
     'Show the task status above its title and the estimated time below. Use the status label and icon to distinguish states.',
     {}, { Standard: [['Maximum width', '228 px'], ['Minimum height', '228 px'], ['Status states', 'New, In Progress, Approved, In Review, Locked, Needs More Info']] }],
-  'metric-card': ['.youlify-metric-card', 'Use for a single KPI. Put the measure first and keep the supporting context short.',
-    { Default: 'Gray-0 surface, Gray-100 outline, and an H6 value.' }],
+  'metric-card': ['.youlify-metric-card', 'Summarize one KPI with an icon, a clear label, and a prominent value.',
+    { Default: 'Gray-0 surface, Gray-100 outline, and an H4 value.' }, { Standard: [
+      ['Icon size', '16 px'], ['Icon to label', '12 px'], ['Label to value', '24 px'], ['Label typography', 'Label Medium Semibold'], ['Value typography', 'H4'],
+    ] }],
   'payment-card': ['.youlify-payment-card',
     'Show the balance type and amount above a full-width Pay button. Use the primary blue surface for an insurance-based balance and Blue-100 for a self-pay balance.',
     {}, { Standard: [['Maximum width', '240 px'], ['Minimum height', '176 px'], ['Button height', '40 px']] }],
@@ -124,7 +130,10 @@ export const componentDetails = {
   'Corner Radius': ['.corner-sample', 'Apply the corner token for the component family.', { Reference: 'Corner Radius tokens have no interaction states.' }],
   Shadow: ['.shadow-sample', 'Use elevation to separate a floating surface from its background.', { Reference: 'The small shadow is used on floating surfaces including dropdown menus.' }],
   Divider: ['.youlify-divider', 'Separate related groups without creating a heavy visual boundary.', { Default: 'The divider uses the selected semantic stroke color.' }, { Standard: [['Stroke width', '1 px'], ['Width', 'Follows the container']] }],
-  'Icon Symbol': ['.youlify-alert-icon', 'Keep the status disc at a fixed 24 × 24 px. Pair it with clear copy when the message matters. Place it above the title in Warning and Loading popups, or beside the message in Toast and Alert.', { Informational: 'Blue surface and glyph.', Warning: 'Yellow surface and warning glyph.', Error: 'Red surface.', Success: 'Green surface.', Pending: 'Pending glyph.', Loading: 'Loading glyph.', Timeout: 'Timeout glyph.', Numbered: 'Shows a number in place of a glyph.', 'White surface': 'Error and success also have white-surface variants.', 'Step Active': 'White number on Gray-900 for the current step.', 'Step Inactive': 'White number on Gray-500 for inactive steps.' }, { Standard: [['Disc size', '24 × 24 px'], ['Glyph size', '16 × 16 px'], ['Icon padding', '4 px on each side']] }],
+  'Instruction Icon Symbol': ['.youlify-alert-icon', 'Use an Instruction Icon Symbol when a warning or status message guides the user to take an action. Pair the symbol with copy that tells the user what happened and what to do next. Keep the disc at 24 × 24 px.', { Informational: 'Blue surface and glyph.', Warning: 'Yellow surface and warning glyph.', Error: 'Red surface.', Success: 'Green surface.', Pending: 'Pending glyph.', Loading: 'Loading glyph.', Timeout: 'Timeout glyph.', Numbered: 'Shows a number in place of a glyph.', 'White surface': 'Error and success also have white-surface variants.', 'Step Active': 'White number on Gray-900 for the current step.', 'Step Inactive': 'White number on Gray-500 for inactive steps.' }, { Standard: [['Disc size', '24 × 24 px'], ['Glyph size', '16 × 16 px'], ['Icon padding', '4 px on each side']] }],
+  'Information Icon Symbol': ['.youlify-information-icon-symbol', 'Use an Information Icon Symbol to make a detail easy to recognize at a glance. In File Upload, use the file type glyph, such as PNG, beside the filename. Keep the filename visible so users can identify the file from text as well.', {}, {
+    White: [], Blue: [], Yellow: [], Purple: [], Green: [], Pink: [], 'Compact Blue': [],
+  }],
   'Profile Image': ['.native-avatar', 'Show a profile image next to the person or account it represents.', { Default: 'Cropped profile image.' }, { Standard: [['Image size', '24 × 24 px']] }],
   Logo: ['.youlify-logo', 'Use the supplied Youlify SVGs for product branding. Use Primary Logo Full or Main Pictorial on light surfaces and the secondary variants on dark surfaces. Use the pictorial mark where the full wordmark will not fit. Preserve the original colors and proportions.', { Reference: 'Logo artwork is static.' }],
   Response: ['.youlify-input-response', 'Place short feedback next to the field it refers to. Use an actionable message for errors and warnings.', {
@@ -224,7 +233,7 @@ export const componentDetails = {
     Medium: [['Icon size', '16 px'], ['Content gap', '12 px']],
     Small: [['Icon size', '12 px'], ['Content gap', '8 px'], ['Dark gray variant height', '32 px']],
   }],
-  Steps: ['.youlify-step', 'Stack step labels vertically. Pair each action with the Step Active or Step Inactive Icon Symbol and identify the current step.', {
+  Steps: ['.youlify-step', 'Stack step labels vertically. Use the Step Active or Step Inactive variant of Instruction Icon Symbol to identify the current step.', {
     Inactive: 'Gray-500 label and badge.',
     Current: 'Gray-900 label and badge. Use aria-current to identify the current step.',
   }, { Standard: [['Badge size', '24 × 24 px'], ['Badge text color', 'Gray-0'], ['Badge-to-label gap', '12 px'], ['Step gap', '24 px']] }],
@@ -236,7 +245,11 @@ export const componentDetails = {
   Breadcrumbs: ['.youlify-breadcrumbs', 'Use breadcrumbs when users need a path back to a parent page.', { Default: 'Parent links and separators use Gray-500.', Hover: 'Parent link uses Gray-700.', Current: 'Current page is Gray-900.' }, { Standard: [['Item height', '20 px'], ['Item gap', '12 px']] }],
   Card: informationCardDetails,
   Chip: chips,
-  'Display Form Text': ['.youlify-display-form-text dd', 'Pair a read-only field name with its displayed value.', { Default: 'Muted label above the value; the value can wrap.' }, { Large: [['Label typography', 'Label Medium Medium']], Small: [['Label typography', 'Label Medium Medium'], ['Label-to-value gap', '8 px']] }],
+  'Form Display Text': ['.youlify-display-form-text dd', 'Pair a read-only field name with its displayed value. Use a tertiary button when the field offers an action, and use the light variant on dark surfaces.', { Default: 'Gray-500 label above the Gray-900 value. The value can wrap.' }, {
+    Large: [['Label typography', 'Label Medium Medium'], ['Label-to-value gap', '8 px']],
+    Medium: [['Label typography', 'Label Small Medium'], ['Label-to-value gap', '4 px']],
+    Small: [['Label typography', 'Label Extra Small Medium'], ['Label-to-value gap', '4 px']],
+  }],
   'Form Input': ['[data-input-element]', 'Pair an Input Label and optional helper text with the Form Input Element that fits the task. Use Selection for one choice, Tag Selection for several choices, Short Text Input for a single line, or Text Area for longer text.',
     fieldStates, Object.fromEntries(inputControlModes.map(({ id, name }) => {
       const [,,, measurements] = inputElementDetails[id];
@@ -281,7 +294,10 @@ export const componentDetails = {
     Small: [['Ring dimensions', '64 × 64 px'], ['Arc width', '6 px'], ['Track width', '2 px']],
   }],
   'Radio Selection': radio,
-  'Form List Row & Section': ['.youlify-form-list-section', 'Group fields by topic and keep related fields on the same row.', { Default: 'Section heading with editable fields.', Focus: 'Focused field receives its own focus ring.' }, { Row: [['Field gap', '16 px'], ['Field maximum width in multi-field rows', '220 px'], ['Standalone field maximum width', '692 px']] }],
+  'Form List Row and Section': ['.youlify-form-list-section', 'Use a section to group fields that users complete together, such as the details of a claim.', {
+    Default: 'Section heading with editable fields.', Focus: 'The focused field shows its own focus ring.',
+  }, { Spacing: [['Horizontal spacing between fields', '16 px'], ['Vertical spacing between rows and wrapped fields', '16 px'],
+    ['Section heading to first row', '16 px'], ['Label to input', '12 px']] }],
   'Navigation Header': ['.youlify-navigation-header', 'Place the rail toggle above the organization and workspace rows. Use Medium Icon Only Buttons with accessible names for managing organizations, toggling the rail, and organization settings.',
     { Expanded: 'Wordmark, rail toggle, and labeled organization and workspace rows.', 'Rail Collapsed': 'The toggle and organization and workspace marks remain visible.' }],
   'Navigation Section': ['.youlify-navigation-group', 'Group related destinations with a Primary Navigation Section Label and mark the active option.',
@@ -311,7 +327,10 @@ export const componentDetails = {
   'Dropdown Menu': ['.youlify-dropdown-menu', 'Group related options or actions. Use Single Select items for one choice and Multi-Select items for independent choices.', {}, { Regular: [['Menu inset', '8 px'], ['Menu item gap', '4 px'], ['Menu item minimum height', '36 px']] }],
   'Log In': ['input', 'Use labeled credential fields and show validation next to the relevant input.', { Default: 'Email and password inputs are available.', Invalid: 'Native validation identifies invalid or missing values.', Submitted: 'The example confirms local validation.' }],
   'Filter Bar & Dropdown Menu': ['.is-filter', 'Keep frequent filters visible and make applied criteria reversible.', { Default: 'Search and filter controls are available.', Open: 'Dropdown opens for a filter.', Filled: 'Selected criteria narrow results; Clear restores the list.' }],
-  'Form List': ['.youlify-form-list', 'Group forms into sections and keep save and cancel actions together.', { Locked: 'Fields are disabled in the default preview.', Editing: 'Blue-50 surface with editable controls.', 'View only': 'Read-only payment data.', Saved: 'Status message confirms the local change.' }, { Standard: [['Section gap', '48 px'], ['Row gap', '16 px']] }],
+  'Form List': ['.youlify-form-list', 'Group forms into sections and keep save and cancel actions together. Always write status tab labels in title case, as in “View Only.”', {
+    Saved: 'Saved values are visible and editing is available from the Edit button at the bottom of the card.',
+    Editing: 'Blue-50 surface with editable controls.', 'View Only': 'Read-only data.',
+  }, { Standard: [['Section gap', '48 px'], ['Row gap', '16 px']] }],
   Message: ['.message-bubble', 'Use distinct message surfaces for the two speakers in a thread.', { Sent: 'Blue-tinted message bubble.', Received: 'Neutral reply bubble.' }, { Standard: null }],
   'Primary Navigation': ['.youlify-navigation', 'Use Navigation Header for workspace context, Navigation Section for destinations, and Navigation Footer for utilities and the signed-in profile.', {
     'RCM Expanded': 'The 260 px rail shows its section labels, destination labels, and profile.',
@@ -324,12 +343,12 @@ export const componentDetails = {
   Pagination: ['.youlify-pagination', 'Use a single Selection input for page size, a Short Text Input for Go to page, and Date Buttons for numbered pages.', { Default: 'Page size and page navigation are available.', Current: 'The active page uses the selected Date Button state.', Disabled: 'Previous or next is disabled at the boundary.' }, { Standard: [['Group minimum height', '40 px'], ['Size selector minimum width', '70 px'], ['Page entry width', '60 px']] }],
   'Popup Window': ['.youlify-popup-window', 'Use a popup to focus attention on progress, a decision, or required input.', { Closed: 'The trigger is available.', Open: 'The popup displays the task.' }],
   'Primary Table': table,
-  'Upload File': ['.youlify-upload-file', 'Show one card per file. Use the file type icon, filename, and size to identify an attachment.', {
+  'File Upload': ['.youlify-upload-file', 'Show one card per file. Use Standard to show size and upload status. Use Compact Download for read-only attachments in narrow panels, such as notes in Quick Info.', {
     Uploading: 'Shows transferred bytes and a blue progress bar.',
     Complete: 'Shows the total transferred and a full green progress bar.',
     Attached: 'Shows the file size with Download and Remove actions.',
     Failed: 'Shows the interrupted progress and labels the failure.',
     Disabled: 'Uses a muted surface and disables file actions.',
-  }],
+  }, { Standard: [], 'Compact Download': [] }],
   Progress: ['.youlify-progress-meter', 'Use a determinate bar when progress can be measured.', { Empty: 'Track only at 0%.', 'In progress': 'Dark fill and percentage show the current value.', Complete: 'The fill covers the track at 100%.' }, { Standard: [['Track dimensions', '117 × 6 px'], ['Track shape', 'Pill'], ['Value typography', 'Label Medium Medium']] }],
 };

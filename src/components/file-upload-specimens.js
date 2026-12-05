@@ -25,3 +25,8 @@ export function fileUploadExample(state = 'Attached', withIcon = true) {
   return el('div', { class: 'specimen-stack' }, shown.map((file) =>
     removableFile(file, state.toLowerCase(), () => { status.textContent = file.name + ' removed.'; }, withIcon)), status);
 }
+
+export function fileUploadVariant(variant) {
+  if (variant === 'Standard') return fileUploadExample();
+  return uploadFile(sampleFiles()[0], { variant: 'compact-download' });
+}
